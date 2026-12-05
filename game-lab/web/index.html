@@ -9,17 +9,33 @@
 <body>
 <header>
   <h1>Война за Сосиску</h1>
-  <p class="sub">Выберите персонажа и играйте против трёх ботов. Управление только с клавиатуры.</p>
+  <p class="sub">Выберите персонажа и играйте против трёх ботов. Управление работает и с клавиатуры, и мышью.</p>
 </header>
 
 <main>
   <section id="start" aria-labelledby="start-h">
     <h2 id="start-h">Выбор персонажа</h2>
-    <p>
-      <label for="char-select">Персонаж:</label>
-      <select id="char-select"></select>
-    </p>
-    <p id="char-info" class="info"></p>
+    <p class="sub">Стрелки вверх и вниз переводят выбор между персонажами, имя и характеристики читаются сразу.</p>
+
+    <fieldset class="chars">
+      <legend>Персонажи</legend>
+      <div id="char-list" role="radiogroup" aria-labelledby="start-h"></div>
+    </fieldset>
+
+    <p id="char-info" class="info" role="status" aria-live="polite"></p>
+
+    <fieldset class="opts">
+      <legend>Настройки</legend>
+      <p>
+        <input type="checkbox" id="auto-bots" checked>
+        <label for="auto-bots">Боты ходят сами через короткую паузу</label>
+      </p>
+      <p>
+        <input type="checkbox" id="sound-on">
+        <label for="sound-on">Звуковые сигналы на удар, щит и лечение (клавиша M)</label>
+      </p>
+    </fieldset>
+
     <p>
       <button type="button" id="start-button">Начать бой</button>
       <button type="button" id="resume-button" hidden>Продолжить бой</button>
@@ -62,17 +78,15 @@
     <h2 id="help-h">Управление</h2>
     <ul>
       <li>Цифры 1–6 — действия. Если действие требует выбора, следующие цифры выбирают цель, способность или артефакт.</li>
+      <li>Стрелки вверх и вниз — листать кнопки действий и варианты выбора.</li>
       <li>S — состояние стола: ваши числа, соперники, рука.</li>
       <li>R — повторить последнее сообщение.</li>
       <li>N — вернуться к выбору персонажа.</li>
       <li>C — продолжить сохранённую партию. Партия сохраняется сама после каждого хода.</li>
       <li>Escape — отменить выбор.</li>
       <li>Пробел — дать ход боту, если автопереход выключен.</li>
-      <li>H — эта справка.</li>
+      <li>M — звуковые сигналы. H — эта справка.</li>
     </ul>
-    <p class="sub">Боты ходят сами через короткую паузу. Если мешает — снимите галочку ниже, и ход будет по Пробелу.</p>
-    <p><label><input type="checkbox" id="auto-bots" checked> Боты ходят сами</label></p>
-    <p><label><input type="checkbox" id="sound-on"> Звуковые сигналы (клавиша M)</label></p>
   </section>
 
   <p id="announce" role="status" aria-live="polite" aria-atomic="true" class="visually-hidden"></p>

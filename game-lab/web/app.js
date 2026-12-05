@@ -54,7 +54,7 @@
   var el = {
     announce: document.getElementById('announce'),
     start: document.getElementById('start'),
-    charSelect: document.getElementById('char-select'),
+    charList: document.getElementById('char-list'),
     charInfo: document.getElementById('char-info'),
     startButton: document.getElementById('start-button'),
     game: document.getElementById('game'),
@@ -138,19 +138,50 @@
 
   /* ---------- старт ---------- */
 
+  function shortLine(c) {
+    return c.full + '. ' + c.hp + ' здоровья, урон ' + c.dmg + ', энергия ' + c.mana + '.';
+  }
+
   function fillCharacters() {
     D.CHARACTERS.forEach(function (c, i) {
-      var opt = document.createElement('option');
-      opt.value = String(i);
-      opt.textContent = c.full + ' — ' + c.hp + ' здоровья, урон ' + c.dmg + ', энергия ' + c.mana;
-      el.charSelect.appendChild(opt);
+      var wrap = document.createElement('p');
+      var input = document.createElement('input');
+      input.type = 'radio';
+      input.name = 'character';
+      input.id = 'char-' + c.id;
+      input.value = String(i);
+      if (i === 0) input.checked = true;
+
+      var label = document.createElement('label');
+      label.setAttribute('for', input.id);
+      label.textContent = ' ' + shortLine(c);
+
+      wrap.appendChild(input);
+      wrap.appendChild(label);
+      el.charList.appendChild(wrap);
+
+      /* при наведении мышью переводим фокус: экранный диктор читает имя */
+      [input, label].forEach(function (node) {
+        node.addEventListener('mouseenter', function () {
+          if (document.activeElement !== input) input.focus();
+        });
+      });
+
+      input.addEventListener('change', function () {
+        showCharacter();
+        say(shortLine(c) + ' ' + c.passive);
+      });
     });
-    el.charSelect.value = '0';
     showCharacter();
   }
 
+  function selectedIndex() {
+    var checked = el.charList.querySelector('input[name="character"]:checked');
+    return checked ? Number(checked.value) : 0;
+  }
+
   function showCharacter() {
-    var c = D.CHARACTERS[Number(el.charSelect.value) || 0];
+    var c = D.CHARACTERS[selectedIndex()];
     el.charInfo.textContent = c.full + '. Мир: ' + D.WORLDS[c.world] +
       '. Здоровье ' + c.hp + ', урон обычной атаки ' + c.dmg + ', менталка ' + c.mental +
       ', энергия ' + c.mana + ', рука ' + c.handLimit + ', ёмкость щита ' + (c.shieldCap || 5) +
@@ -158,7 +189,7 @@
   }
 
   function startGame() {
-    var idx = Number(el.charSelect.value) || 0;
+    var idx = selectedIndex();
     var myChar = D.CHARACTERS[idx];
 
     /* выбранный персонаж садится первым, остальные трое выбираются случайно */
@@ -568,7 +599,7 @@
       return;
     }
 
-    if (key === 'n') { el.start.hidden = false; el.game.hidden = true; say('Выбор персонажа.'); el.charSelect.focus(); return; }
+    if (key === 'n') { el.start.hidden = false; el.game.hidden = true; say('Выбор персонажа.'); var firstChar = document.querySelector('input[name="character"]'); if (firstChar) firstChar.focus(); return; }
 
     if (!state || E.isOver(state)) return;
 
@@ -612,7 +643,7 @@
     }
   }
 
-  el.charSelect.addEventListener('change', showCharacter);
+
   el.startButton.addEventListener('click', startGame);
 
   var autoBox = document.getElementById('auto-bots');
@@ -646,6 +677,17 @@
       finish: function () { render(); renderActions(); }
     };
   }
+
+  /* мышь: наведение на кнопку, флажок или подпись переводит на них фокус,
+     чтобы экранный диктор прочитал текст. Работает и для кнопок, созданных позже. */
+  document.addEventListener('mouseover', function (e) {
+    var node = e.target;
+    if (!node) return;
+    if (node.tagName === 'LABEL' && node.control) node = node.control;
+    else if (node.tagName !== 'BUTTON' && node.tagName !== 'INPUT') return;
+    if (node.disabled) return;
+    if (document.activeElement !== node) node.focus();
+  });
 
   say('Экран выбора персонажа. Выберите персонажа стрелками и нажмите кнопку «Начать бой».');
 })();

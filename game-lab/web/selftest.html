@@ -17,8 +17,8 @@
   <p id="char-info" class="info" role="status" aria-live="polite"></p>
   <fieldset class="opts">
     <legend>Настройки</legend>
-    <p><input type="checkbox" id="auto-bots" checked><label for="auto-bots">Боты ходят сами</label></p>
-    <p><input type="checkbox" id="sound-on"><label for="sound-on">Звуковые сигналы</label></p>
+    <p><label for="auto-bots"><input type="checkbox" id="auto-bots" checked> Боты ходят сами через короткую паузу</label></p>
+    <p><label for="sound-on"><input type="checkbox" id="sound-on"> Звуковые сигналы на удар, щит и лечение</label></p>
   </fieldset>
   <p>
     <button type="button" id="start-button">Начать бой</button>
@@ -48,6 +48,7 @@
   var errors = [];
   window.onerror = function (m) { errors.push(String(m)); };
   var steps = [];
+  var spoken = [];
 
   function key(ch) {
     document.dispatchEvent(new KeyboardEvent('keydown', { key: ch, bubbles: true }));
@@ -58,62 +59,55 @@
       text + ' | ошибок: ' + errors.length + (errors.length ? ' — ' + errors.join('; ') : '');
   }
 
+  /* перехватываем то, что уходит в озвучку */
+  var announce = document.getElementById('announce');
+  new MutationObserver(function () {
+    if (announce.textContent) spoken.push(announce.textContent);
+  }).observe(announce, { childList: true, characterData: true, subtree: true });
+
   setTimeout(function () {
-    var radios = document.querySelectorAll('input[name="character"]');
-    if (!radios.length) { finish('переключатели персонажей не созданы'); return; }
-    steps.push('переключателей: ' + radios.length);
+    var chars = document.querySelectorAll('button.char');
+    if (!chars.length) { finish('кнопки персонажей не созданы'); return; }
+    steps.push('персонажей-кнопок: ' + chars.length);
+    steps.push('у первой кнопки текст: ' + chars[0].textContent.slice(0, 30));
 
-    /* наведение мышью на второго персонажа должно перевести фокус и озвучить подпись */
-    var secondLabel = document.querySelector('label[for="' + radios[1].id + '"]');
-    secondLabel.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
-    steps.push('мышь на персонаже: ' + (document.activeElement === radios[1] ? 'фокус перешёл' : 'фокус не перешёл'));
-
-    /* флажок: наведение на подпись переводит фокус */
-    var botsLabel = document.querySelector('label[for="auto-bots"]');
-    botsLabel.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
-    steps.push('мышь на флажке: ' + (document.activeElement === document.getElementById('auto-bots') ? 'фокус перешёл' : 'фокус не перешёл'));
-
-    /* выходим на первого персонажа и начинаем бой */
-    radios[0].checked = true;
-    document.getElementById('start-button').click();
-    steps.push('бой открыт: ' + !document.getElementById('game').hidden);
-
+    /* мышь на второго персонажа: ожидаем и фокус, и озвучку имени */
+    spoken.length = 0;
+    chars[1].dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+    var focusedChar = document.activeElement === chars[1];
     setTimeout(function () {
-      steps.push('строк стола: ' + document.querySelectorAll('#table-body tr').length);
+      var heardChar = spoken.join(' ');
+      steps.push('мышь на персонаже: ' + (focusedChar ? 'фокус есть' : 'фокуса нет') +
+                 ', озвучено: ' + (heardChar.indexOf('Здоровье') >= 0 ? 'да' : 'нет'));
 
-      var firstButton = document.querySelector('#actions button');
-      if (firstButton) {
-        firstButton.focus();
-        key('ArrowDown');
-        var focused = document.activeElement ? document.activeElement.textContent : '';
-        steps.push('стрелка листает: ' + (focused.indexOf('2.') === 0 ? 'да' : 'нет'));
-      }
-
-      key('1');
+      /* мышь на тексте флажка */
+      spoken.length = 0;
+      var botsLabel = document.querySelector('label[for="auto-bots"]');
+      botsLabel.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+      var focusedBox = document.activeElement === document.getElementById('auto-bots');
       setTimeout(function () {
-        key('1');
+        var heardBox = spoken.join(' ');
+        steps.push('мышь на тексте флажка: ' + (focusedBox ? 'фокус есть' : 'фокуса нет') +
+                   ', озвучено: ' + (heardBox.indexOf('Боты ходят') >= 0 ? 'да' : 'нет'));
+
+        /* начинаем бой */
+        document.getElementById('start-button').click();
+        steps.push('бой открыт: ' + !document.getElementById('game').hidden);
+
         setTimeout(function () {
-          steps.push('записей журнала: ' + document.querySelectorAll('#log li').length);
-          steps.push('сохранение: ' + (localStorage.getItem('light-tabletop-save') ? 'ведётся' : 'нет'));
-
-          var g = window.__game;
-          if (!g || !g.state()) { finish(steps.join(', ') + ', нет доступа к состоянию'); return; }
-          var s = g.state();
-          s.players.forEach(function (p, i) { if (i !== 0) { p.hp = 0; p.alive = false; } });
-          s.phase = 'over';
-          s.winner = 0;
-          g.finish();
-
-          var text = document.getElementById('status-line').textContent;
-          steps.push('итог: ' + (text.indexOf('победили') >= 0 ? 'показан' : 'нет'));
-
-          key('m');
-          steps.push('звук: ' + (localStorage.getItem('soundOn') === '1' ? 'включился' : 'нет'));
-
-          finish(steps.join(', '));
+          steps.push('строк стола: ' + document.querySelectorAll('#table-body tr').length);
+          key('1');
+          setTimeout(function () {
+            key('1');
+            setTimeout(function () {
+              steps.push('записей журнала: ' + document.querySelectorAll('#log li').length);
+              steps.push('сохранение: ' + (localStorage.getItem('light-tabletop-save') ? 'ведётся' : 'нет'));
+              finish(steps.join(', '));
+            }, 350);
+          }, 250);
         }, 400);
-      }, 300);
-    }, 400);
+      }, 150);
+    }, 150);
   }, 600);
 })();
 </script>

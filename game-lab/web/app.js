@@ -138,54 +138,57 @@
 
   /* ---------- старт ---------- */
 
+  var chosenIndex = 0;
+
   function shortLine(c) {
     return c.full + '. ' + c.hp + ' здоровья, урон ' + c.dmg + ', энергия ' + c.mana + '.';
   }
 
-  function fillCharacters() {
-    D.CHARACTERS.forEach(function (c, i) {
-      var wrap = document.createElement('p');
-      var input = document.createElement('input');
-      input.type = 'radio';
-      input.name = 'character';
-      input.id = 'char-' + c.id;
-      input.value = String(i);
-      if (i === 0) input.checked = true;
-
-      var label = document.createElement('label');
-      label.setAttribute('for', input.id);
-      label.textContent = ' ' + shortLine(c);
-
-      wrap.appendChild(input);
-      wrap.appendChild(label);
-      el.charList.appendChild(wrap);
-
-      /* при наведении мышью переводим фокус: экранный диктор читает имя */
-      [input, label].forEach(function (node) {
-        node.addEventListener('mouseenter', function () {
-          if (document.activeElement !== input) input.focus();
-        });
-      });
-
-      input.addEventListener('change', function () {
-        showCharacter();
-        say(shortLine(c) + ' ' + c.passive);
-      });
-    });
-    showCharacter();
-  }
-
-  function selectedIndex() {
-    var checked = el.charList.querySelector('input[name="character"]:checked');
-    return checked ? Number(checked.value) : 0;
-  }
-
-  function showCharacter() {
-    var c = D.CHARACTERS[selectedIndex()];
-    el.charInfo.textContent = c.full + '. Мир: ' + D.WORLDS[c.world] +
+  function fullLine(c) {
+    return c.full + '. Мир: ' + D.WORLDS[c.world] +
       '. Здоровье ' + c.hp + ', урон обычной атаки ' + c.dmg + ', менталка ' + c.mental +
       ', энергия ' + c.mana + ', рука ' + c.handLimit + ', ёмкость щита ' + (c.shieldCap || 5) +
       '. Пассивка: ' + c.passive;
+  }
+
+  /* каждый персонаж — кнопка с собственным текстом: и фокус, и мышь читают одно и то же */
+  function fillCharacters() {
+    D.CHARACTERS.forEach(function (c, i) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'char';
+      btn.setAttribute('role', 'radio');
+      btn.setAttribute('aria-checked', i === 0 ? 'true' : 'false');
+      btn.textContent = shortLine(c);
+      btn.dataset.index = String(i);
+
+      btn.addEventListener('click', function () { choose(i); });
+      btn.addEventListener('mouseover', function () {
+        if (document.activeElement !== btn) btn.focus();
+        /* наведение мышью ещё и выбирает персонажа: иначе кнопка «Начать бой» возьмёт прежнего */
+        if (chosenIndex !== i) choose(i, true);
+        say(fullLine(c));
+      });
+      btn.addEventListener('focus', function () { say(fullLine(c)); });
+
+      el.charList.appendChild(btn);
+    });
+    choose(0, true);
+  }
+
+  function choose(index, quiet) {
+    chosenIndex = index;
+    var buttons = el.charList.querySelectorAll('button.char');
+    for (var i = 0; i < buttons.length; i++) {
+      buttons[i].setAttribute('aria-checked', i === index ? 'true' : 'false');
+    }
+    var c = D.CHARACTERS[index];
+    el.charInfo.textContent = fullLine(c);
+    if (!quiet) say(fullLine(c));
+  }
+
+  function selectedIndex() {
+    return chosenIndex;
   }
 
   function startGame() {
@@ -576,11 +579,32 @@
     if (e.ctrlKey || e.altKey || e.metaKey) return;
 
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      var delta = e.key === 'ArrowDown' ? 1 : -1;
+      if (!state || E.isOver(state)) {
+        var chars = Array.prototype.slice.call(document.querySelectorAll('button.char'));
+        if (chars.length) {
+          var cur = chars.indexOf(document.activeElement);
+          var next = cur < 0 ? 0 : (cur + delta + chars.length) % chars.length;
+          chars[next].focus();
+          choose(next, true);
+          e.preventDefault();
+          return;
+        }
+      }
       if (state && !E.isOver(state) && state.turn === human) {
-        if (moveFocus(e.key === 'ArrowDown' ? 1 : -1)) { e.preventDefault(); return; }
+        if (moveFocus(delta)) { e.preventDefault(); return; }
       }
     }
     var key = e.key.toLowerCase();
+
+    if ((key === 'enter' || key === ' ') && (!state || E.isOver(state))) {
+      var focusedChar = document.activeElement;
+      if (focusedChar && focusedChar.classList && focusedChar.classList.contains('char')) {
+        e.preventDefault();
+        choose(Number(focusedChar.dataset.index));
+        return;
+      }
+    }
 
     if (key === 'm') {
       soundOn = !soundOn;
@@ -599,7 +623,7 @@
       return;
     }
 
-    if (key === 'n') { el.start.hidden = false; el.game.hidden = true; say('Выбор персонажа.'); var firstChar = document.querySelector('input[name="character"]'); if (firstChar) firstChar.focus(); return; }
+    if (key === 'n') { el.start.hidden = false; el.game.hidden = true; say('Выбор персонажа.'); var firstChar = document.querySelector('button.char'); if (firstChar) firstChar.focus(); return; }
 
     if (!state || E.isOver(state)) return;
 
@@ -687,6 +711,13 @@
     else if (node.tagName !== 'BUTTON' && node.tagName !== 'INPUT') return;
     if (node.disabled) return;
     if (document.activeElement !== node) node.focus();
+
+    /* флажок при наведении проговариваем сами: диктор читает подпись и состояние */
+    if (node.tagName === 'INPUT' && node.type === 'checkbox') {
+      var lab = document.querySelector('label[for="' + node.id + '"]');
+      var text = lab ? lab.textContent.trim() : '';
+      say((node.checked ? 'Включено: ' : 'Выключено: ') + text);
+    }
   });
 
   say('Экран выбора персонажа. Выберите персонажа стрелками и нажмите кнопку «Начать бой».');

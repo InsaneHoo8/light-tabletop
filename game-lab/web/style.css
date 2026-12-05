@@ -129,3 +129,8 @@ button.char[aria-checked='true'] {
 }
 .opts { border: 1px solid var(--line); border-radius: 0.5rem; padding: 0.6rem 0.9rem; }
 .opts label { display: inline-block; padding: 0.3rem 0; }
+
+/* скрытое должно быть скрыто, даже если задан display: flex */
+#char-list[hidden], #game[hidden], [hidden] {
+  display: none !important;
+}

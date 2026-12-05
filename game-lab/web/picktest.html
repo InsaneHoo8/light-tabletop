@@ -63,8 +63,11 @@
 
   setTimeout(function () {
     var toggle = document.getElementById('char-toggle');
+    var toggleStart = toggle.textContent;
     var list = document.getElementById('char-list');
-    steps.push('список скрыт: ' + list.hidden);
+    var listStyle = getComputedStyle(list);
+    steps.push('список скрыт: ' + (list.hidden && listStyle.display === 'none'));
+    steps.push('высота списка: ' + Math.round(list.getBoundingClientRect().height));
     steps.push('подпись: ' + toggle.textContent.slice(0, 30));
 
     /* Enter на переключателе открывает список */
@@ -79,7 +82,7 @@
     key('ArrowDown', document.activeElement);
     var checked = document.querySelectorAll('button.char[aria-checked="true"]');
     steps.push('кандидат после двух стрелок: ' + (checked[0] ? checked[0].textContent.slice(0, 22) : 'нет'));
-    steps.push('подпись не изменилась до выбора: ' + (toggle.textContent.indexOf('не выбран') >= 0));
+    steps.push('подпись не изменилась до выбора: ' + (toggle.textContent === toggleStart));
 
     /* Enter на персонаже закрепляет и закрывает */
     document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));

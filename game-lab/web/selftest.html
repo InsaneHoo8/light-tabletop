@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Проверка интерфейса</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<p id="result">идёт проверка</p>
+
+<section id="start" aria-labelledby="start-h">
+  <h2 id="start-h">Выбор персонажа</h2>
+  <p><label for="char-select">Персонаж:</label> <select id="char-select"></select></p>
+  <p id="char-info" class="info"></p>
+  <p><button type="button" id="start-button">Начать бой</button></p>
+</section>
+
+<section id="game" hidden aria-labelledby="game-h">
+  <h2 id="game-h">Бой</h2>
+  <p id="status-line" role="status" aria-live="polite" class="status"></p>
+  <p id="turn-info"></p>
+  <div id="actions" class="actions"></div>
+  <p id="prompt"></p>
+  <div id="options" class="options"></div>
+  <table><tbody id="table-body"></tbody></table>
+  <ol id="log" class="log"></ol>
+</section>
+
+<section id="help"><h2 id="help-h">Управление</h2></section>
+
+<p><label><input type="checkbox" id="auto-bots" checked> Боты ходят сами</label></p>
+<p id="announce" role="status" aria-live="polite" class="visually-hidden"></p>
+
+<script src="bundle.js"></script>
+<script src="app.js"></script>
+<script>
+(function () {
+  var errors = [];
+  window.onerror = function (m) { errors.push(String(m)); };
+
+  function key(ch) {
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: ch, bubbles: true }));
+  }
+
+  function report(text) {
+    document.getElementById('result').textContent = text + ' | ошибок: ' + errors.length + (errors.length ? ' — ' + errors.join('; ') : '');
+  }
+
+  setTimeout(function () {
+    var select = document.getElementById('char-select');
+    if (!select || select.options.length === 0) { report('список персонажей пуст'); return; }
+
+    document.getElementById('start-button').click();
+    var gameHidden = document.getElementById('game').hidden;
+    var rows = document.querySelectorAll('#table-body tr').length;
+    var actions = document.querySelectorAll('#actions button').length;
+
+    /* пробуем первое действие и один выбор внутри него */
+    key('1');
+    setTimeout(function () {
+      key('1');
+      setTimeout(function () {
+        var log = document.querySelectorAll('#log li').length;
+        var status = document.getElementById('status-line').textContent.slice(0, 80);
+        report('персонажей ' + select.options.length + ', бой открыт: ' + (!gameHidden) +
+               ', строк стола ' + rows + ', кнопок действий ' + actions +
+               ', записей журнала ' + log + ', статус: ' + status);
+      }, 400);
+    }, 300);
+  }, 600);
+})();
+</script>
+</body>
+</html>

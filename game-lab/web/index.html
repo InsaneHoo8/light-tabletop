@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Война за Сосиску — браузерная игра</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Война за Сосиску</h1>
+  <p class="sub">Выберите персонажа и играйте против трёх ботов. Управление только с клавиатуры.</p>
+</header>
+
+<main>
+  <section id="start" aria-labelledby="start-h">
+    <h2 id="start-h">Выбор персонажа</h2>
+    <p>
+      <label for="char-select">Персонаж:</label>
+      <select id="char-select"></select>
+    </p>
+    <p id="char-info" class="info"></p>
+    <p>
+      <button type="button" id="start-button">Начать бой</button>
+    </p>
+  </section>
+
+  <section id="game" hidden aria-labelledby="game-h">
+    <h2 id="game-h">Бой</h2>
+
+    <p id="status-line" role="status" aria-live="polite" aria-atomic="true" class="status"></p>
+
+    <h3>Ваш ход</h3>
+    <p id="turn-info"></p>
+    <div id="actions" class="actions"></div>
+    <p id="prompt" aria-live="polite"></p>
+    <div id="options" class="options"></div>
+
+    <h3>Стол</h3>
+    <table>
+      <caption>Здоровье, щит, менталка и энергия всех участников</caption>
+      <thead>
+        <tr>
+          <th scope="col">Боец</th>
+          <th scope="col">Мир</th>
+          <th scope="col">Здоровье</th>
+          <th scope="col">Менталка</th>
+          <th scope="col">Энергия</th>
+          <th scope="col">Щит</th>
+          <th scope="col">Артефактов</th>
+        </tr>
+      </thead>
+      <tbody id="table-body"></tbody>
+    </table>
+
+    <h3>Журнал боя</h3>
+    <ol id="log" class="log"></ol>
+  </section>
+
+  <section id="help" aria-labelledby="help-h">
+    <h2 id="help-h">Управление</h2>
+    <ul>
+      <li>Цифры 1–6 — действия. Если действие требует выбора, следующие цифры выбирают цель, способность или артефакт.</li>
+      <li>S — состояние стола: ваши числа, соперники, рука.</li>
+      <li>R — повторить последнее сообщение.</li>
+      <li>N — вернуться к выбору персонажа.</li>
+      <li>Escape — отменить выбор.</li>
+      <li>Пробел — дать ход боту, если автопереход выключен.</li>
+      <li>H — эта справка.</li>
+    </ul>
+    <p class="sub">Боты ходят сами через короткую паузу. Если мешает — снимите галочку ниже, и ход будет по Пробелу.</p>
+    <p><label><input type="checkbox" id="auto-bots" checked> Боты ходят сами</label></p>
+  </section>
+
+  <p id="announce" role="status" aria-live="polite" aria-atomic="true" class="visually-hidden"></p>
+</main>
+
+<noscript><p>Для игры нужен JavaScript.</p></noscript>
+
+<script src="bundle.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

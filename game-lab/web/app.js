@@ -1,0 +1,455 @@
+/* Интерфейс браузерной игры. Управление только с клавиатуры,
+   каждое событие проговаривается через aria-live для экранного диктора.
+
+   Движок и данные приходят из bundle.js: window.Engine и window.GameData. */
+
+(function () {
+  'use strict';
+
+  var E = window.Engine;
+  var D = window.GameData;
+
+  var state = null;      /* партия */
+  var human = 0;         /* индекс вашего игрока */
+  var step = null;       /* текущий шаг выбора: { action, picks, options, prompt } */
+  var lastMessage = '';
+  var botTimer = null;
+  var autoBots = true;
+  var saidOver = false;
+
+  var el = {
+    announce: document.getElementById('announce'),
+    start: document.getElementById('start'),
+    charSelect: document.getElementById('char-select'),
+    charInfo: document.getElementById('char-info'),
+    startButton: document.getElementById('start-button'),
+    game: document.getElementById('game'),
+    turnInfo: document.getElementById('turn-info'),
+    actions: document.getElementById('actions'),
+    options: document.getElementById('options'),
+    prompt: document.getElementById('prompt'),
+    table: document.getElementById('table-body'),
+    log: document.getElementById('log'),
+    status: document.getElementById('status-line')
+  };
+
+  /* ---------- озвучка ---------- */
+
+  function say(text) {
+    lastMessage = text;
+    el.announce.textContent = '';
+    /* пауза нужна, чтобы диктор прочитал повтор одного и того же текста */
+    setTimeout(function () { el.announce.textContent = text; }, 40);
+    el.status.textContent = text;
+  }
+
+  function repeat() {
+    if (lastMessage) say(lastMessage);
+  }
+
+  /* ---------- старт ---------- */
+
+  function fillCharacters() {
+    D.CHARACTERS.forEach(function (c, i) {
+      var opt = document.createElement('option');
+      opt.value = String(i);
+      opt.textContent = c.full + ' — ' + c.hp + ' здоровья, урон ' + c.dmg + ', энергия ' + c.mana;
+      el.charSelect.appendChild(opt);
+    });
+    el.charSelect.value = '0';
+    showCharacter();
+  }
+
+  function showCharacter() {
+    var c = D.CHARACTERS[Number(el.charSelect.value) || 0];
+    el.charInfo.textContent = c.full + '. Мир: ' + D.WORLDS[c.world] +
+      '. Здоровье ' + c.hp + ', урон обычной атаки ' + c.dmg + ', менталка ' + c.mental +
+      ', энергия ' + c.mana + ', рука ' + c.handLimit + ', ёмкость щита ' + (c.shieldCap || 5) +
+      '. Пассивка: ' + c.passive;
+  }
+
+  function startGame() {
+    var idx = Number(el.charSelect.value) || 0;
+    var myChar = D.CHARACTERS[idx];
+
+    /* выбранный персонаж садится первым, остальные трое выбираются случайно */
+    var others = D.CHARACTERS.filter(function (c) { return c.id !== myChar.id; });
+    var seed = Math.floor(Math.random() * 1000000);
+
+    state = E.newGame({ count: 4, seed: seed, chars: [myChar.id].concat(shuffleIds(others, seed)) });
+    human = 0;
+
+    E.runBotsPick(state, -1);
+
+    el.start.hidden = true;
+    el.game.hidden = false;
+    el.log.innerHTML = '';
+    step = null;
+    saidOver = false;
+    say('Бой начался. Вы играете за ' + myChar.full + '. Против вас трое. Клавиша S — состояние стола, H — помощь.');
+    render();
+    maybeStep();
+  }
+
+  function shuffleIds(list, seed) {
+    var arr = list.map(function (c) { return c.id; });
+    var rnd = seed;
+    for (var i = arr.length - 1; i > 0; i--) {
+      rnd = (rnd * 1103515245 + 12345) & 0x7fffffff;
+      var j = rnd % (i + 1);
+      var t = arr[i];
+      arr[i] = arr[j];
+      arr[j] = t;
+    }
+    return arr;
+  }
+
+  /* ---------- стол ---------- */
+
+  function render() {
+    if (!state) return;
+    var p = state.players[human];
+
+    el.table.innerHTML = '';
+    state.players.forEach(function (q) {
+      var tr = document.createElement('tr');
+      tr.innerHTML =
+        '<td>' + q.name + (q.idx === human ? ' (вы)' : '') + '</td>' +
+        '<td>' + D.WORLDS[q.world] + '</td>' +
+        '<td>' + (q.alive ? q.hp + ' из ' + q.maxHp : 'выбыл') + '</td>' +
+        '<td>' + q.mental + ' из ' + q.maxMental + '</td>' +
+        '<td>' + q.mana + ' из ' + q.maxMana + '</td>' +
+        '<td>' + (q.shield > 0 ? q.shield : 0) + '</td>' +
+        '<td>' + q.hand.length + '</td>';
+      if (q.idx === human) tr.className = 'you';
+      el.table.appendChild(tr);
+    });
+
+    el.turnInfo.textContent = 'Круг ' + state.round + '. Ходов в вашей руке: ' +
+      p.abilities.length + ', артефактов: ' + p.hand.length + '.';
+  }
+
+  function statusSummary() {
+    var p = state.players[human];
+    var parts = [];
+    parts.push('Вы: здоровье ' + p.hp + ' из ' + p.maxHp + ', менталка ' + p.mental + ' из ' + p.maxMental +
+      ', энергия ' + p.mana + ' из ' + p.maxMana + (p.shield > 0 ? ', щит ' + p.shield : ''));
+    parts.push('Соперники: ' + state.players.filter(function (q) { return q.idx !== human; })
+      .map(function (q) { return q.alive ? q.name + ' ' + q.hp : q.name + ' выбыл'; }).join(', '));
+    parts.push('В руке способности: ' + (p.abilities.length ? p.abilities.map(function (a) { return a.name; }).join(', ') : 'пусто'));
+    parts.push('Артефакты: ' + (p.hand.length ? p.hand.map(function (id) { return E.artifactById(id).name; }).join(', ') : 'нет'));
+    say(parts.join('. '));
+  }
+
+  /* ---------- действия ---------- */
+
+  function currentTurnMine() {
+    return state && !E.isOver(state) && state.turn === human;
+  }
+
+  function actionsFor(p) {
+    var list = [];
+    var nb = E.neighbors(state, p.idx);
+    list.push({ id: 'attack', label: 'Атаковать соседа', disabled: nb.length === 0, kind: 'attack', targets: nb });
+    list.push({ id: 'ability', label: 'Способность из руки', disabled: p.abilities.length === 0, kind: 'ability' });
+    list.push({ id: 'artifact', label: 'Применить артефакт', disabled: p.hand.length === 0, kind: 'artifact' });
+    list.push({ id: 'exchange', label: 'Обменять артефакт', disabled: p.hand.length === 0, kind: 'exchange' });
+    list.push({ id: 'take', label: 'Взять артефакт из колоды', disabled: false, kind: 'take' });
+    list.push({ id: 'pass', label: 'Пропустить ход', disabled: false, kind: 'pass' });
+    return list;
+  }
+
+  function renderActions() {
+    el.actions.innerHTML = '';
+    el.options.innerHTML = '';
+    el.prompt.textContent = '';
+
+    if (E.isOver(state)) {
+      if (!saidOver) {
+        saidOver = true;
+        say(E.statusText(state) + ' Клавиша N — новый бой.');
+      }
+      el.turnInfo.textContent = 'Бой окончен.';
+      return;
+    }
+
+    if (!currentTurnMine()) {
+      var who = state.players[state.turn].name;
+      el.turnInfo.textContent = 'Сейчас ходит ' + who + '.';
+      return;
+    }
+
+    var p = state.players[human];
+    var list = actionsFor(p);
+    list.forEach(function (a, i) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = (i + 1) + '. ' + a.label;
+      b.disabled = a.disabled;
+      b.addEventListener('click', function () { chooseAction(a); });
+      el.actions.appendChild(b);
+    });
+
+    var first = el.actions.querySelector('button:not([disabled])');
+    if (first) first.focus({ preventScroll: true });
+
+    el.turnInfo.textContent = 'Ваш ход. Действий: ' + list.filter(function (a) { return !a.disabled; }).length +
+      '. Выберите цифрой от 1 до ' + list.length + '.';
+  }
+
+  function clearStep() {
+    step = null;
+  }
+
+  function menu(options, prompt) {
+    step = { options: options };
+    el.prompt.textContent = prompt;
+    el.options.innerHTML = '';
+    options.forEach(function (o, i) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = (i + 1) + '. ' + o.label;
+      b.addEventListener('click', function () { optionPicked(i); });
+      el.options.appendChild(b);
+    });
+    say(prompt + ' ' + options.map(function (o, i) { return (i + 1) + ', ' + o.label; }).join('. '));
+  }
+
+  function optionPicked(i) {
+    if (!step) return;
+    var o = step.options[i];
+    if (!o) return;
+    var pending = step;
+    clearStep();
+    if (o.run) o.run();
+    else if (pending.after) pending.after(o);
+  }
+
+  function chooseAction(a) {
+    var p = state.players[human];
+
+    if (a.kind === 'attack') {
+      menu(a.targets.map(function (t) {
+        return { label: state.players[t].name + ', ' + state.players[t].hp + ' здоровья', run: function () { doApply('attack', { target: t }); } };
+      }), 'Кого атаковать?');
+      return;
+    }
+
+    if (a.kind === 'take') { doApply('take', {}); return; }
+    if (a.kind === 'pass') { doApply('pass', {}); return; }
+
+    if (a.kind === 'ability') {
+      var abilities = p.abilities.map(function (ab, i) {
+        var cost = ab.modes ? Math.min.apply(null, ab.modes.map(function (m) { return m.cost; })) : ab.cost;
+        return {
+          label: ab.name + ', стоимость ' + cost + ' энергии',
+          run: function () { pickAbilityTarget(ab, i); }
+        };
+      });
+      menu(abilities, 'Какую способность применить?');
+      return;
+    }
+
+    if (a.kind === 'artifact') {
+      var arts = p.hand.map(function (id, i) {
+        var art = E.artifactById(id);
+        var price = art.world === p.world ? 0 : art.cost;
+        return {
+          label: art.name + ', цена ' + price + ' менталки',
+          run: function () { pickArtifactTarget(art, i); }
+        };
+      });
+      menu(arts, 'Какой артефакт применить?');
+      return;
+    }
+
+    if (a.kind === 'exchange') {
+      var ex = p.hand.map(function (id, i) {
+        var art = E.artifactById(id);
+        return {
+          label: art.name + ', обмен ' + art.trade,
+          run: function () { pickExchangeMode(i); }
+        };
+      });
+      menu(ex, 'Какой артефакт обменять?');
+      return;
+    }
+  }
+
+  function needsTargetCard(card) {
+    if (card.modes) return card.modes.some(function (m) { return m.target; });
+    return !!card.target;
+  }
+
+  function pickAbilityTarget(ab, index) {
+    var p = state.players[human];
+
+    if (ab.modes) {
+      var modes = ab.modes.map(function (m, mi) {
+        return {
+          label: m.label + ', стоимость ' + m.cost,
+          run: function () { afterMode(ab, index, mi); }
+        };
+      });
+      menu(modes, 'Какой вариант у «' + ab.name + '»?');
+      return;
+    }
+
+    if (ab.reaction) {
+      say('Это реакция: она срабатывает сама, в чужой ход. Применять вручную не нужно.');
+      renderActions();
+      return;
+    }
+
+    if (needsTargetCard(ab)) {
+      var targets = E.playerTargets(state, p).map(function (t) {
+        return { label: t.label + ', ' + state.players[t.index].hp + ' здоровья', run: function () { doApply('ability', { ability: index, target: t.index }); } };
+      });
+      if (!targets.length) { say('Цели нет.'); renderActions(); return; }
+      menu(targets, 'По кому?');
+      return;
+    }
+
+    doApply('ability', { ability: index });
+  }
+
+  function afterMode(ab, index, mi) {
+    var m = ab.modes[mi];
+    var p = state.players[human];
+    if (m.target) {
+      var targets = E.playerTargets(state, p).map(function (t) {
+        return { label: t.label + ', ' + state.players[t.index].hp + ' здоровья', run: function () { doApply('ability', { ability: index, mode: mi, target: t.index }); } };
+      });
+      menu(targets, 'По кому?');
+    } else {
+      doApply('ability', { ability: index, mode: mi });
+    }
+  }
+
+  function pickArtifactTarget(art, index) {
+    var p = state.players[human];
+    if (needsTargetCard(art)) {
+      var targets = E.playerTargets(state, p).map(function (t) {
+        return { label: t.label + ', ' + state.players[t.index].hp + ' здоровья', run: function () { doApply('useArtifact', { artifact: index, target: t.index }); } };
+      });
+      menu(targets, 'На кого направить?');
+      return;
+    }
+    doApply('useArtifact', { artifact: index });
+  }
+
+  function pickExchangeMode(index) {
+    menu([
+      { label: 'Взять энергию', run: function () { doApply('exchange', { artifact: index, mode: 0 }); } },
+      { label: 'Вернуть сброшенную способность', run: function () { doApply('exchange', { artifact: index, mode: 1 }); } }
+    ], 'Что получить за артефакт?');
+  }
+
+  function doApply(action, picks) {
+    var res = E.apply(state, action, picks);
+    if (!res || !res.ok) {
+      say('Так нельзя: ' + (res && res.text ? res.text : 'действие недоступно'));
+      render();
+      renderActions();
+      return;
+    }
+    say(res.text);
+    addLog(res.text);
+    render();
+    maybeStep();
+  }
+
+  function addLog(text) {
+    var li = document.createElement('li');
+    li.textContent = text;
+    el.log.insertBefore(li, el.log.firstChild);
+  }
+
+  function maybeStep() {
+    render();
+    if (!state || E.isOver(state)) { renderActions(); return; }
+
+    if (state.turn === human) {
+      renderActions();
+      var me = state.players[human];
+      say('Ваш ход. Здоровье ' + me.hp + ' из ' + me.maxHp + ', энергия ' + me.mana + ' из ' + me.maxMana +
+        ', щит ' + (me.shield || 0) + '. Действий в руке: способностей ' + me.abilities.length +
+        ', артефактов ' + me.hand.length + '.');
+      return;
+    }
+
+    el.turnInfo.textContent = 'Ходит ' + state.players[state.turn].name + '.';
+    if (autoBots) {
+      clearTimeout(botTimer);
+      botTimer = setTimeout(botTurn, 700);
+    } else {
+      el.prompt.textContent = 'Пробел — дать ход боту.';
+    }
+  }
+
+  function botTurn() {
+    if (!state || E.isOver(state)) return;
+    if (state.turn === human) { maybeStep(); return; }
+    var mv = E.botMove(state, 0.2);
+    if (!mv) { maybeStep(); return; }
+    var res = E.apply(state, mv.action, mv.picks);
+    if (res && res.text) {
+      addLog(res.text);
+      say(res.text);
+    }
+    render();
+    setTimeout(maybeStep, 600);
+  }
+
+  /* ---------- клавиши ---------- */
+
+  document.addEventListener('keydown', function (e) {
+    if (e.ctrlKey || e.altKey || e.metaKey) return;
+    var key = e.key.toLowerCase();
+
+    if (key === 'h') { document.getElementById('help').scrollIntoView(); say('Помощь открыта.'); return; }
+    if (key === 's' && state) { statusSummary(); return; }
+    if (key === 'r') { repeat(); return; }
+    if (key === 'n') { el.start.hidden = false; el.game.hidden = true; say('Выбор персонажа.'); el.charSelect.focus(); return; }
+
+    if (!state || E.isOver(state)) return;
+
+    if (key === ' ' || key === 'spacebar') {
+      e.preventDefault();
+      if (state.turn !== human) botTurn();
+      return;
+    }
+
+    if (key === 'escape') {
+      if (step) { clearStep(); renderActions(); say('Выбор отменён.'); }
+      return;
+    }
+
+    if (state.turn !== human) return;
+
+    var digit = '123456789'.indexOf(e.key);
+    if (digit >= 0) {
+      e.preventDefault();
+      var n = digit;
+      if (step) { optionPicked(n); return; }
+      var p = state.players[human];
+      var list = actionsFor(p);
+      if (list[n] && !list[n].disabled) chooseAction(list[n]);
+      else say('Такого действия нет.');
+    }
+  });
+
+  /* ---------- запуск ---------- */
+
+  fillCharacters();
+  el.charSelect.addEventListener('change', showCharacter);
+  el.startButton.addEventListener('click', startGame);
+
+  var autoBox = document.getElementById('auto-bots');
+  if (autoBox) {
+    autoBox.checked = true;
+    autoBox.addEventListener('change', function () { autoBots = autoBox.checked; });
+  }
+
+  say('Экран выбора персонажа. Выберите персонажа стрелками и нажмите кнопку «Начать бой».');
+})();

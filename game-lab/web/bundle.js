@@ -675,6 +675,14 @@ function damage(s, targetIdx, amount, events, opts) {
     t.hp = 0;
     t.alive = false;
     events.push(t.name + ' выбывает.');
+    /* накопленные артефакты уходят в общий сброс, а не исчезают */
+    if (t.hand.length) {
+      var droppedCount = t.hand.length;
+      while (t.hand.length) pileArtifact(s, t.hand.pop());
+      events.push('Его артефакты уходят в сброс: ' + droppedCount + '.');
+    }
+    t.shield = 0;
+    t.shieldCards = [];
   }
   return dmg;
 }
@@ -1694,7 +1702,9 @@ function apply(s, actionId, picks) {
     var wantAbility = picks.mode === 1;
 
     if (wantAbility) {
-      if (p.abilities.length >= p.handLimit) return { ok: false, text: 'Рука заполнена.' };
+      if (p.abilities.length >= p.handLimit) {
+        return { ok: false, text: 'Рука заполнена: сначала сыграйте способность, потом возвращайте.' };
+      }
       var taken = null;
       var fromWhere = '';
       if (p.charId === 'mag') {
@@ -1725,7 +1735,7 @@ function apply(s, actionId, picks) {
         taken = p.oldDiscard.pop();
         fromWhere = 'сверху старого сброса';
       }
-      if (!taken) return { ok: false, text: 'Брать нечего: пул и старый сброс пусты.' };
+      if (!taken) return { ok: false, text: 'Возвращать нечего: свежий пул и старый сброс пусты. Из нового сброса брать нельзя, пока не закончится старый.' };
       p.hand.splice(idx, 1);
       pileArtifact(s, exId);
       p.abilities.push(taken);
@@ -1744,7 +1754,10 @@ function apply(s, actionId, picks) {
       freeAction = true;
     }
   } else if (actionId === 'pass') {
-    events.push(p.name + ' пропускает ход.');
+    var beforePass = p.mental;
+    p.mental = Math.min(p.maxMental, p.mental + 2);
+    events.push(p.name + ' пропускает ход и восстанавливает менталку: ' +
+      beforePass + ' стало ' + p.mental + ' из ' + p.maxMental + '.');
   } else {
     return { ok: false, text: 'Неизвестное действие.' };
   }

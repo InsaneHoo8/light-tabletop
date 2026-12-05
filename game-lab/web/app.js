@@ -668,10 +668,28 @@
   }
 
   function pickExchangeMode(index) {
-    menu([
-      { label: 'Взять энергию', run: function () { doApply('exchange', { artifact: index, mode: 0 }); } },
-      { label: 'Вернуть сброшенную способность', run: function () { doApply('exchange', { artifact: index, mode: 1 }); } }
-    ], 'Что получить за артефакт?');
+    var p = state.players[human];
+    var handFull = p.abilities.length >= p.handLimit;
+    var hasCards = p.pool.length > 0 || p.oldDiscard.length > 0;
+
+    var options = [
+      { label: 'Взять энергию', run: function () { doApply('exchange', { artifact: index, mode: 0 }); } }
+    ];
+
+    if (!handFull && hasCards) {
+      options.push({
+        label: 'Вернуть сброшенную способность',
+        run: function () { doApply('exchange', { artifact: index, mode: 1 }); }
+      });
+    } else {
+      var why = handFull ? 'сначала сыграйте способность, рука заполнена' : 'возвращать пока нечего';
+      options.push({
+        label: 'Вернуть способность нельзя: ' + why,
+        run: function () { say('Вернуть способность нельзя: ' + why + '.'); renderActions(); }
+      });
+    }
+
+    menu(options, 'Что получить за артефакт?');
   }
 
   function doApply(action, picks) {

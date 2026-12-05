@@ -421,7 +421,7 @@ function applyOps(s, actor, ops, ctx, events) {
           events.push('Прибавка к урону: +' + opBonus + '.');
         }
         for (var d = 0; d < targets.length; d++) {
-          var amountNow = d === 0 ? amount + opBonus : amount;
+          var amountNow = amount + opBonus;
           var dealt = damage(s, targets[d], amountNow, events, { attacker: actor.idx, pierce: op.pierce, directed: op.who === 'target' });
           if (actor.charId === 'lyusya' && targets.length > 1 && dealt > 0) {
             if (actor.hand.length < actor.artifactLimit) {
@@ -450,7 +450,7 @@ function applyOps(s, actor, ops, ctx, events) {
         var ownBonus = Math.floor(ownMissing / op.per);
         var buffMissing = takeBuff(actor, events);
         for (var m = 0; m < targets.length; m++) {
-          var missVal = op.base + ownBonus + (m === 0 ? buffMissing : 0);
+          var missVal = op.base + ownBonus + buffMissing;
           damage(s, targets[m], missVal, events, { attacker: actor.idx });
         }
         break;
@@ -460,7 +460,7 @@ function applyOps(s, actor, ops, ctx, events) {
         for (var mm = 0; mm < targets.length; mm++) {
           var tm = s.players[targets[mm]];
           var lack = Math.max(0, tm.maxMental - tm.mental);
-          var val = Math.min(op.max, lack + op.bonus) + (mm === 0 ? buffMental : 0);
+          var val = Math.min(op.max, lack + op.bonus) + buffMental;
           damage(s, targets[mm], val, events, { attacker: actor.idx });
         }
         break;
@@ -471,7 +471,7 @@ function applyOps(s, actor, ops, ctx, events) {
           var td = s.players[targets[dd]];
           var diff = td.hp - actor.hp;
           if (diff > 0) {
-            damage(s, targets[dd], Math.min(op.max, diff) + (dd === 0 ? buffDiff : 0), events, { attacker: actor.idx });
+            damage(s, targets[dd], Math.min(op.max, diff) + buffDiff, events, { attacker: actor.idx });
           }
         }
         break;
@@ -480,7 +480,7 @@ function applyOps(s, actor, ops, ctx, events) {
         var buffArt = takeBuff(actor, events);
         for (var da = 0; da < targets.length; da++) {
           if (s.players[targets[da]].hand.length >= op.need) {
-            damage(s, targets[da], amount + (da === 0 ? buffArt : 0), events, { attacker: actor.idx });
+            damage(s, targets[da], amount + buffArt, events, { attacker: actor.idx });
           }
         }
         break;
@@ -489,7 +489,7 @@ function applyOps(s, actor, ops, ctx, events) {
         var buffBreaker = takeBuff(actor, events);
         for (var sb = 0; sb < targets.length; sb++) {
           var tsb = s.players[targets[sb]];
-          var breakBonus = sb === 0 ? buffBreaker : 0;
+          var breakBonus = buffBreaker;
           if (tsb.shield > 0) {
             damage(s, targets[sb], op.through + breakBonus, events, { attacker: actor.idx, pierce: true });
             tsb.shield = Math.max(0, tsb.shield - op.toShield);

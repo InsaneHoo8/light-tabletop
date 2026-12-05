@@ -171,7 +171,8 @@
   var listOpen = false;
 
   function shortLine(c) {
-    return c.full + '. ' + c.hp + ' здоровья, урон ' + c.dmg + ', энергия ' + c.mana + '.';
+    return c.full + '. ' + c.hp + ' здоровья, урон ' + c.dmg + ', энергия ' + c.mana +
+      '. Пассивка: ' + c.passive;
   }
 
   function fullLine(c) {
@@ -295,8 +296,18 @@
   /* ---------- сбор руки ---------- */
   var drafting = false;
 
+  function showMyCharacter() {
+    var c = D.CHARACTERS[chosenIndex];
+    var line = document.getElementById('my-character');
+    if (!line) return;
+    line.textContent = 'Вы играете за ' + c.full + '. Здоровье ' + c.hp + ', урон обычной атаки ' +
+      c.dmg + ', энергия ' + c.mana + ', рука ' + c.handLimit + ', ёмкость щита ' + (c.shieldCap || 5) +
+      '. Пассивка: ' + c.passive;
+  }
+
   function beginDraft() {
     drafting = true;
+    showMyCharacter();
     el.start.hidden = true;
     el.game.hidden = false;
     el.log.innerHTML = '';
@@ -424,6 +435,7 @@
       parts.push('Соседи: слева ' + state.players[nbS[0]].name + ', справа ' + state.players[nbS[1]].name);
     }
     parts.push('Обычная атака наносит ' + p.dmg + ' урона');
+    parts.push('Ваша пассивка: ' + D.CHARACTERS[chosenIndex].passive);
     parts.push('В руке способности: ' + (p.abilities.length ? p.abilities.map(function (a) { return a.name; }).join(', ') : 'пусто'));
     parts.push('Артефакты: ' + (p.hand.length ? p.hand.map(function (id) { return E.artifactById(id).name; }).join(', ') : 'нет'));
     say(parts.join('. '));
@@ -794,6 +806,13 @@
       try { localStorage.setItem('soundOn', soundOn ? '1' : '0'); } catch (e) {}
       say(soundOn ? 'Звуковые сигналы включены.' : 'Звуковые сигналы выключены.');
       if (soundOn) beep(600, 80);
+      return;
+    }
+
+    if (key === 'p' && state) {
+      var myCharP = D.CHARACTERS[chosenIndex];
+      say('Вы играете за ' + myCharP.full + '. Пассивка: ' + myCharP.passive +
+        ' Ёмкость щита ' + (myCharP.shieldCap || 5) + '.');
       return;
     }
 

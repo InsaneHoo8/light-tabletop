@@ -219,34 +219,34 @@ var ARTIFACTS = [
   /* Фэнтези */
   art('klinok', 'Клинок Рассвета', 'fantasy', 2, 'четыре урона цели', [{ t: 'dmg', who: 'target', n: 4 }], { target: true }),
   art('shchit_drevnih', 'Щит Древних', 'fantasy', 2, 'пять единиц щита до разрушения', [{ t: 'shield', n: 5, forever: true }]),
-  art('eliksir', 'Эликсир Бездны', 'fantasy', 3, 'восстанавливает пять здоровья', [{ t: 'heal', who: 'self', n: 5 }]),
+  art('eliksir', 'Эликсир Бездны', 'fantasy', 2, 'восстанавливает пять здоровья', [{ t: 'heal', who: 'self', n: 5 }]),
   art('berserk', 'Зелье берсерка', 'fantasy', 2, 'на следующем ходу плюс три к урону', [{ t: 'buff', n: 3 }]),
   art('svitok', 'Свиток очищения', 'fantasy', 1, 'снимает негативные эффекты, пропуски и запреты', [{ t: 'purge' }]),
-  art('altar', 'Жертвенный алтарь', 'fantasy', 4, 'теряете пять здоровья, получаете пять энергии и три действия', [{ t: 'dmg', who: 'self', n: 5, pierce: true }, { t: 'energy', who: 'self', n: 5 }, { t: 'extraAction', n: 2 }]),
+  art('altar', 'Жертвенный алтарь', 'fantasy', 3, 'теряете пять здоровья, получаете пять энергии и три действия', [{ t: 'dmg', who: 'self', n: 5, pierce: true }, { t: 'energy', who: 'self', n: 5 }, { t: 'extraAction', n: 2 }]),
 
   /* Киберпанк */
   art('roy', 'Рой дронов', 'cyber', 3, 'два урона всем остальным', [{ t: 'dmg', who: 'others', n: 2 }]),
   art('energocell', 'Энергоячейка', 'cyber', 2, 'четыре энергии себе, не тратит ход', [{ t: 'energy', who: 'self', n: 4 }], { freeAction: true }),
   art('zamorozka', 'Протокол «Заморозка»', 'cyber', 2, 'цель пропускает ход', [{ t: 'skip', who: 'target' }], { target: true }),
-  art('glushilka', 'Глушилка связи', 'cyber', 3, 'цель не может применять способности', [{ t: 'noAbilities', who: 'target' }], { target: true }),
+  art('glushilka', 'Глушилка связи', 'cyber', 2, 'цель не может применять способности', [{ t: 'noAbilities', who: 'target' }], { target: true }),
   art('neyrostim', 'Нейростимулятор', 'cyber', 2, 'два действия подряд', [{ t: 'extraAction', n: 1 }], { mentalCost: 2 }),
-  art('bekdor', 'Бэкдор', 'cyber', 3, 'возвращает две способности из сброса в руку', [{ t: 'returnAbility', n: 2 }]),
+  art('bekdor', 'Бэкдор', 'cyber', 2, 'возвращает две способности из сброса в руку', [{ t: 'returnAbility', n: 2 }]),
 
   /* Космос */
   art('railgun', 'Рельсотрон', 'space', 3, 'четыре урона сквозь щит', [{ t: 'dmg', who: 'target', n: 4, pierce: true }], { target: true }),
   art('life', 'Система жизнеобеспечения', 'space', 2, 'три здоровья и две энергии', [{ t: 'heal', who: 'self', n: 3 }, { t: 'energy', who: 'self', n: 2 }]),
-  art('emp', 'Импульс ЭМИ', 'space', 3, 'все теряют по две энергии', [{ t: 'energy', who: 'others', n: -2 }]),
+  art('emp', 'Импульс ЭМИ', 'space', 2, 'все теряют по две энергии', [{ t: 'energy', who: 'others', n: -2 }]),
   art('gravitaciya', 'Гравитационная ловушка', 'space', 4, 'соседи получают по два урона и не могут бить вас', [{ t: 'dmg', who: 'neighbors', n: 2 }, { t: 'noAttackNeighbors' }]),
   art('foton', 'Фотонный барьер', 'space', 1, 'блокирует следующий удар целиком', [{ t: 'blockNext' }]),
-  art('skaner', 'Орбитальный сканер', 'space', 2, 'смотрит три карты колоды и берёт одну', [{ t: 'drawArtifact', n: 1 }, { t: 'lookDeck' }]),
+  art('skaner', 'Орбитальный сканер', 'space', 1, 'смотрит три карты колоды и берёт одну', [{ t: 'drawArtifact', n: 1 }, { t: 'lookDeck' }]),
 
   /* Земля 404 */
   art('uvolnenie', 'Увольнение', 'earth404', 3, 'три урона и минус три энергии', [{ t: 'dmg', who: 'target', n: 3 }, { t: 'energy', who: 'target', n: -3 }], { target: true }),
-  art('autsors', 'Аутсорсинг здоровья', 'earth404', 3, 'восстанавливает пять здоровья', [{ t: 'heal', who: 'self', n: 5 }]),
-  art('sozvon', 'Бесконечный созвон', 'earth404', 3, 'пропуск хода и минус две энергии', [{ t: 'skip', who: 'target' }, { t: 'energy', who: 'target', n: -2 }], { target: true }),
+  art('autsors', 'Аутсорсинг здоровья', 'earth404', 2, 'восстанавливает пять здоровья', [{ t: 'heal', who: 'self', n: 5 }]),
+  art('sozvon', 'Бесконечный созвон', 'earth404', 2, 'пропуск хода и минус две энергии', [{ t: 'skip', who: 'target' }, { t: 'energy', who: 'target', n: -2 }], { target: true }),
   art('dedlayn', 'Горящий дедлайн', 'earth404', 2, 'три урона, если у цели два и больше артефактов', [{ t: 'dmgIfArtifacts', who: 'target', n: 3, need: 2 }], { target: true }),
   art('espresso', 'Двойной эспрессо', 'earth404', 1, 'две энергии и снимает пропуск, не тратит ход', [{ t: 'energy', who: 'self', n: 2 }, { t: 'purge' }], { freeAction: true }),
-  art('otzyv', 'Токсичный отзыв', 'earth404', 3, 'минус две менталки и одна энергия у цели', [{ t: 'mental', who: 'target', n: -2 }, { t: 'energy', who: 'target', n: -1 }], { target: true })
+  art('otzyv', 'Токсичный отзыв', 'earth404', 1, 'минус две менталки и одна энергия у цели', [{ t: 'mental', who: 'target', n: -2 }, { t: 'energy', who: 'target', n: -1 }], { target: true })
 ];
 
 module.exports = {

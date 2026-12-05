@@ -15,11 +15,17 @@
 <main>
   <section id="start" aria-labelledby="start-h">
     <h2 id="start-h">Выбор персонажа</h2>
-    <p class="sub">Стрелки вверх и вниз переводят выбор между персонажами, имя и характеристики читаются сразу.</p>
+    <p class="sub">Нажмите Enter на строке с персонажем — откроется список. Стрелки листают, Enter закрепляет выбор, Escape отменяет. После выбора список закрывается.</p>
+
+    <p>
+      <button type="button" id="char-toggle" aria-expanded="false" aria-controls="char-list">
+        Персонаж: не выбран. Нажмите Enter, чтобы сменить.
+      </button>
+    </p>
 
     <fieldset class="chars">
-      <legend>Персонажи</legend>
-      <div id="char-list" role="radiogroup" aria-labelledby="start-h"></div>
+      <legend>Список персонажей</legend>
+      <div id="char-list" role="radiogroup" aria-labelledby="start-h" hidden></div>
     </fieldset>
 
     <p id="char-info" class="info" role="status" aria-live="polite"></p>

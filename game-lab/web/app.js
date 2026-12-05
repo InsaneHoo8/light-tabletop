@@ -55,6 +55,7 @@
     announce: document.getElementById('announce'),
     start: document.getElementById('start'),
     charList: document.getElementById('char-list'),
+    charToggle: document.getElementById('char-toggle'),
     charInfo: document.getElementById('char-info'),
     startButton: document.getElementById('start-button'),
     game: document.getElementById('game'),
@@ -143,7 +144,9 @@
 
   /* ---------- старт ---------- */
 
-  var chosenIndex = 0;
+  var chosenIndex = 0;      /* закреплённый выбор */
+  var candidateIndex = 0;   /* тот, что сейчас проговаривается в открытом списке */
+  var listOpen = false;
 
   function shortLine(c) {
     return c.full + '. ' + c.hp + ' здоровья, урон ' + c.dmg + ', энергия ' + c.mana + '.';
@@ -156,7 +159,56 @@
       '. Пассивка: ' + c.passive;
   }
 
-  /* каждый персонаж — кнопка с собственным текстом: и фокус, и мышь читают одно и то же */
+  function updateToggleText() {
+    var c = D.CHARACTERS[chosenIndex];
+    el.charToggle.textContent = 'Персонаж: ' + c.full + '. Нажмите Enter, чтобы сменить.';
+    el.charToggle.setAttribute('aria-expanded', listOpen ? 'true' : 'false');
+  }
+
+  /* открыть список: фокус уходит на текущего кандидата */
+  function openList() {
+    listOpen = true;
+    candidateIndex = chosenIndex;
+    el.charList.hidden = false;
+    el.charToggle.setAttribute('aria-expanded', 'true');
+    var buttons = el.charList.querySelectorAll('button.char');
+    if (buttons[candidateIndex]) buttons[candidateIndex].focus();
+    markCandidate();
+    say('Список персонажей открыт. Стрелки листают, Enter закрепляет выбор, Escape отменяет.');
+  }
+
+  /* закрыть список: либо закрепить кандидата, либо вернуться к прежнему выбору */
+  function closeList(confirm) {
+    if (confirm) chosenIndex = candidateIndex;
+    listOpen = false;
+    el.charList.hidden = true;
+    el.charToggle.setAttribute('aria-expanded', 'false');
+    updateToggleText();
+    el.charInfo.textContent = fullLine(D.CHARACTERS[chosenIndex]);
+    el.charToggle.focus();
+    if (confirm) {
+      say('Выбран ' + D.CHARACTERS[chosenIndex].full + '. ' + D.CHARACTERS[chosenIndex].passive);
+    } else {
+      say('Выбор отменён. Остаётся ' + D.CHARACTERS[chosenIndex].full + '.');
+    }
+  }
+
+  function markCandidate() {
+    var buttons = el.charList.querySelectorAll('button.char');
+    for (var i = 0; i < buttons.length; i++) {
+      buttons[i].setAttribute('aria-checked', i === candidateIndex ? 'true' : 'false');
+    }
+  }
+
+  /* прокрутить кандидата: без закрепления */
+  function setCandidate(index, quiet) {
+    candidateIndex = index;
+    markCandidate();
+    var c = D.CHARACTERS[index];
+    el.charInfo.textContent = fullLine(c);
+    if (!quiet) say(fullLine(c));
+  }
+
   function fillCharacters() {
     D.CHARACTERS.forEach(function (c, i) {
       var btn = document.createElement('button');
@@ -167,31 +219,25 @@
       btn.textContent = shortLine(c);
       btn.dataset.index = String(i);
 
+      /* клик по персонажу закрепляет его и сворачивает список */
       btn.addEventListener('click', function () {
-        choose(i);
-        say(fullLine(c));
+        setCandidate(i, true);
+        closeList(true);
       });
+
+      /* наведение двигает только кандидата, выбор не закрепляет */
       btn.addEventListener('mouseover', function () {
-        if (chosenIndex === i) return;
+        if (!listOpen || candidateIndex === i) return;
         if (document.activeElement !== btn) btn.focus();
-        choose(i, true);
-        say(fullLine(c));
+        setCandidate(i);
       });
 
       el.charList.appendChild(btn);
     });
-    choose(0, true);
-  }
 
-  function choose(index, quiet) {
-    chosenIndex = index;
-    var buttons = el.charList.querySelectorAll('button.char');
-    for (var i = 0; i < buttons.length; i++) {
-      buttons[i].setAttribute('aria-checked', i === index ? 'true' : 'false');
-    }
-    var c = D.CHARACTERS[index];
-    el.charInfo.textContent = fullLine(c);
-    if (!quiet) say(fullLine(c));
+    el.charList.hidden = true;
+    updateToggleText();
+    el.charInfo.textContent = fullLine(D.CHARACTERS[0]);
   }
 
   function selectedIndex() {
@@ -588,17 +634,16 @@
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       var delta = e.key === 'ArrowDown' ? 1 : -1;
       if (!state || E.isOver(state)) {
-        var chars = Array.prototype.slice.call(document.querySelectorAll('button.char'));
-        if (chars.length) {
-          var cur = chars.indexOf(document.activeElement);
-          var next = cur < 0 ? 0 : (cur + delta + chars.length) % chars.length;
-          chars[next].focus();
-          if (chosenIndex !== next) {
-            choose(next, true);
-            say(fullLine(D.CHARACTERS[next]));
+        if (listOpen) {
+          var chars = Array.prototype.slice.call(document.querySelectorAll('button.char'));
+          if (chars.length) {
+            var cur = chars.indexOf(document.activeElement);
+            var next = cur < 0 ? candidateIndex : (cur + delta + chars.length) % chars.length;
+            chars[next].focus();
+            setCandidate(next);
+            e.preventDefault();
+            return;
           }
-          e.preventDefault();
-          return;
         }
       }
       if (state && !E.isOver(state) && state.turn === human) {
@@ -607,17 +652,30 @@
     }
     var key = e.key.toLowerCase();
 
-    /* Enter и пробел на кнопке персонажа: выбираем явно, чтобы работало и при включённом
-       виртуальном курсоре экранного диктора */
+    /* Enter и пробел: переключатель открывает список, персонаж закрепляет выбор */
     if ((key === 'enter' || key === ' ') && (!state || E.isOver(state))) {
-      var focusedChar = document.activeElement;
-      if (focusedChar && focusedChar.classList && focusedChar.classList.contains('char')) {
+      var focusedEl = document.activeElement;
+
+      if (focusedEl === el.charToggle) {
         e.preventDefault();
-        var idxFocused = Number(focusedChar.dataset.index);
-        choose(idxFocused);
-        say(fullLine(D.CHARACTERS[idxFocused]));
+        if (listOpen) closeList(false);
+        else openList();
         return;
       }
+
+      if (focusedEl && focusedEl.classList && focusedEl.classList.contains('char')) {
+        e.preventDefault();
+        setCandidate(Number(focusedEl.dataset.index), true);
+        closeList(true);
+        return;
+      }
+    }
+
+    /* Escape отменяет выбор в открытом списке */
+    if (key === 'escape' && (!state || E.isOver(state)) && listOpen) {
+      e.preventDefault();
+      closeList(false);
+      return;
     }
 
     if (key === 'm') {
@@ -637,7 +695,7 @@
       return;
     }
 
-    if (key === 'n') { el.start.hidden = false; el.game.hidden = true; say('Выбор персонажа.'); var firstChar = document.querySelector('button.char'); if (firstChar) firstChar.focus(); return; }
+    if (key === 'n') { el.start.hidden = false; el.game.hidden = true; if (listOpen) closeList(false); el.charToggle.focus(); say('Выбор персонажа. ' + el.charToggle.textContent); return; }
 
     if (!state || E.isOver(state)) return;
 
@@ -732,6 +790,11 @@
       var text = lab ? lab.textContent.trim() : '';
       say((node.checked ? 'Включено: ' : 'Выключено: ') + text);
     }
+  });
+
+  el.charToggle.addEventListener('click', function () {
+    if (listOpen) closeList(false);
+    else openList();
   });
 
   say('Экран выбора персонажа. Выберите персонажа стрелками и нажмите кнопку «Начать бой».');

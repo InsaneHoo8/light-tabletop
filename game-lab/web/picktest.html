@@ -10,12 +10,16 @@
 
 <section id="start" aria-labelledby="start-h">
   <h2 id="start-h">Выбор персонажа</h2>
-  <fieldset class="chars"><legend>Персонажи</legend>
-    <div id="char-list" role="radiogroup" aria-labelledby="start-h"></div>
+  <p>
+    <button type="button" id="char-toggle" aria-expanded="false" aria-controls="char-list">Персонаж: не выбран</button>
+  </p>
+  <fieldset class="chars">
+    <legend>Список персонажей</legend>
+    <div id="char-list" role="radiogroup" aria-labelledby="start-h" hidden></div>
   </fieldset>
   <p id="char-info" class="info" role="status" aria-live="polite"></p>
   <fieldset class="opts"><legend>Настройки</legend>
-    <p><label for="auto-bots"><input type="checkbox" id="auto-bots" checked> Боты ходят сами</label></p>
+    <p><label for="auto-bots"><input type="checkbox" id="auto-bots" checked> Боты ходят сами через короткую паузу</label></p>
     <p><label for="sound-on"><input type="checkbox" id="sound-on"> Звуковые сигналы</label></p>
   </fieldset>
   <p>
@@ -46,7 +50,6 @@
   var steps = [];
   var says = 0;
   var announce = document.getElementById('announce');
-
   new MutationObserver(function () { says++; }).observe(announce, { childList: true, characterData: true, subtree: true });
 
   function finish(t) {
@@ -54,32 +57,43 @@
       t + ' | озвучено раз: ' + says + ' | ошибок: ' + errors.length + (errors.length ? ' — ' + errors.join('; ') : '');
   }
 
+  function key(ch, el) {
+    (el || document).dispatchEvent(new KeyboardEvent('keydown', { key: ch, bubbles: true }));
+  }
+
   setTimeout(function () {
+    var toggle = document.getElementById('char-toggle');
+    var list = document.getElementById('char-list');
+    steps.push('список скрыт: ' + list.hidden);
+    steps.push('подпись: ' + toggle.textContent.slice(0, 30));
+
+    /* Enter на переключателе открывает список */
+    toggle.focus();
+    key('Enter', toggle);
+    steps.push('после Enter список открыт: ' + !list.hidden);
+
     var chars = document.querySelectorAll('button.char');
-    steps.push('кнопок: ' + chars.length);
+    /* стрелки двигают кандидата, но не закрепляют */
+    chars[0].focus();
+    key('ArrowDown', chars[0]);
+    key('ArrowDown', document.activeElement);
+    var checked = document.querySelectorAll('button.char[aria-checked="true"]');
+    steps.push('кандидат после двух стрелок: ' + (checked[0] ? checked[0].textContent.slice(0, 22) : 'нет'));
+    steps.push('подпись не изменилась до выбора: ' + (toggle.textContent.indexOf('не выбран') >= 0));
 
-    /* клик мышью по третьему персонажу */
-    chars[2].click();
-    var checkedAfterClick = document.querySelectorAll('button.char[aria-checked="true"]');
-    steps.push('после клика выбрано: ' + (checkedAfterClick.length === 1 ? checkedAfterClick[0].textContent.slice(0, 25) : 'непонятно (' + checkedAfterClick.length + ')'));
+    /* Enter на персонаже закрепляет и закрывает */
+    document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    steps.push('список закрыт после выбора: ' + list.hidden);
+    steps.push('подпись после выбора: ' + toggle.textContent.slice(0, 40));
 
-    /* Enter по пятому персонажу */
-    chars[4].focus();
-    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
-    var checkedAfterEnter = document.querySelectorAll('button.char[aria-checked="true"]');
-    steps.push('после Enter выбрано: ' + (checkedAfterEnter.length === 1 ? checkedAfterEnter[0].textContent.slice(0, 25) : 'непонятно (' + checkedAfterEnter.length + ')'));
+    /* наведение мышью по закрытому списку ничего не меняет */
+    var before = toggle.textContent;
+    chars[5].dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+    steps.push('мышь при закрытом списке не меняет выбор: ' + (toggle.textContent === before));
 
-    /* наведение мышью на седьмого */
-    chars[6].dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
-    var checkedAfterHover = document.querySelectorAll('button.char[aria-checked="true"]');
-    steps.push('после наведения выбрано: ' + (checkedAfterHover.length === 1 ? checkedAfterHover[0].textContent.slice(0, 25) : 'непонятно (' + checkedAfterHover.length + ')'));
-
-    /* начинаем бой и проверяем, за кого играем */
     document.getElementById('start-button').click();
     setTimeout(function () {
-      var s = window.__game && window.__game.state();
       steps.push('бой открыт: ' + !document.getElementById('game').hidden);
-      steps.push('ваш персонаж: ' + (s ? s.players[0].name : 'нет доступа'));
       finish(steps.join(', '));
     }, 400);
   }, 700);

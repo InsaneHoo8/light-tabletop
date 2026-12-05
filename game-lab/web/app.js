@@ -284,7 +284,7 @@
       var abilities = p.abilities.map(function (ab, i) {
         var cost = ab.modes ? Math.min.apply(null, ab.modes.map(function (m) { return m.cost; })) : ab.cost;
         return {
-          label: ab.name + ', стоимость ' + cost + ' энергии',
+          label: ab.name + ', ' + cost + ' энергии' + (ab.desc ? '. ' + ab.desc : ''),
           run: function () { pickAbilityTarget(ab, i); }
         };
       });
@@ -297,7 +297,7 @@
         var art = E.artifactById(id);
         var price = art.world === p.world ? 0 : art.cost;
         return {
-          label: art.name + ', цена ' + price + ' менталки',
+          label: art.name + ', ' + price + ' менталки' + (art.desc ? '. ' + art.desc : ''),
           run: function () { pickArtifactTarget(art, i); }
         };
       });
@@ -318,6 +318,25 @@
     }
   }
 
+  /* короткий пересказ эффектов варианта: сила, щит, лечение, кража */
+  function describeOps(ops) {
+    if (!ops || !ops.length) return '';
+    var parts = [];
+    ops.forEach(function (o) {
+      if (o.t === 'dmg') parts.push('урон ' + o.n + (o.who === 'others' ? ' всем' : o.who === 'self' ? ' себе' : ''));
+      else if (o.t === 'heal') parts.push('лечение ' + o.n);
+      else if (o.t === 'shield') parts.push('щит ' + o.n);
+      else if (o.t === 'extraAction') parts.push('дополнительное действие');
+      else if (o.t === 'skip') parts.push('пропуск хода');
+      else if (o.t === 'energy') parts.push('энергия ' + (o.n > 0 ? '+' : '') + o.n);
+      else if (o.t === 'mental') parts.push('менталка ' + (o.n > 0 ? '+' : '') + o.n);
+      else if (o.t === 'stealAbility') parts.push('кража способности');
+      else if (o.t === 'stealArtifact') parts.push('кража артефакта');
+      else if (o.t === 'gainMaxHp') parts.push('прирост здоровья ' + o.n);
+    });
+    return parts.join(', ');
+  }
+
   function needsTargetCard(card) {
     if (card.modes) return card.modes.some(function (m) { return m.target; });
     return !!card.target;
@@ -329,7 +348,7 @@
     if (ab.modes) {
       var modes = ab.modes.map(function (m, mi) {
         return {
-          label: m.label + ', стоимость ' + m.cost,
+          label: m.label + ', ' + m.cost + ' энергии. ' + describeOps(m.ops),
           run: function () { afterMode(ab, index, mi); }
         };
       });

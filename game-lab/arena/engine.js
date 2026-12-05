@@ -61,6 +61,7 @@ function newGame(opts) {
     preferShield: !!opts.preferShield,
     priority: !!opts.priority,
     counterAware: !!opts.counterAware,
+    fairBots: !!opts.fairBots,
     aggression: opts.aggression || 0,
     caution: opts.caution || 0,
     seed: seed,
@@ -1002,11 +1003,22 @@ function resolveTargets(s, actor, op, ctx) {
 }
 
 function pickWeakest(s, excludeIdx, excludeIdx2) {
-  var best = null;
-  var bestHp = Infinity;
+  var alive = [];
   for (var i = 0; i < s.players.length; i++) {
     if (i === excludeIdx || i === excludeIdx2 || !s.players[i].alive) continue;
-    if (s.players[i].hp < bestHp) { bestHp = s.players[i].hp; best = i; }
+    alive.push(i);
+  }
+  if (!alive.length) return null;
+
+  /* мягкий режим для игры против живого человека: иногда бот бьёт случайного,
+     иначе трое сваливаются на одного и человек не успевает ходить */
+  if (s.fairBots && alive.length > 1 && rand(s) < 0.5) {
+    return alive[Math.floor(rand(s) * alive.length)];
+  }
+
+  var best = alive[0];
+  for (var j = 1; j < alive.length; j++) {
+    if (s.players[alive[j]].hp < s.players[best].hp) best = alive[j];
   }
   return best;
 }

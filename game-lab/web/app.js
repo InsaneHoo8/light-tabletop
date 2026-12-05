@@ -72,6 +72,7 @@
   /* ---------- озвучка ---------- */
 
   var lastSaidAt = 0;
+  var lastTurnSaid = -1;
 
   function say(text) {
     var now = Date.now();
@@ -123,7 +124,7 @@
     var data = loadSave();
     if (!data) { say('Сохранённой партии нет.'); return; }
 
-    state = E.newGame({ count: 4, seed: data.seed, chars: data.chars });
+    state = E.newGame({ count: 4, seed: data.seed, chars: data.chars, fairBots: true });
     human = 0;
 
     seedUsed = data.seed;
@@ -274,7 +275,7 @@
     var seed = Math.floor(Math.random() * 1000000);
 
     var lineup = [myChar.id].concat(shuffleIds(others, seed));
-    state = E.newGame({ count: 4, seed: seed, chars: lineup });
+    state = E.newGame({ count: 4, seed: seed, chars: lineup, fairBots: true });
     human = 0;
     seedUsed = seed;
     charsUsed = lineup;
@@ -437,12 +438,12 @@
   function actionsFor(p) {
     var list = [];
     var nb = E.neighbors(state, p.idx);
-    list.push({ id: 'attack', label: 'Атаковать соседа — ' + p.dmg + ' урона', disabled: nb.length === 0, kind: 'attack', targets: nb });
-    list.push({ id: 'ability', label: 'Способность из руки', disabled: p.abilities.length === 0, kind: 'ability' });
-    list.push({ id: 'artifact', label: 'Применить артефакт', disabled: p.hand.length === 0, kind: 'artifact' });
-    list.push({ id: 'exchange', label: 'Обменять артефакт', disabled: p.hand.length === 0, kind: 'exchange' });
-    list.push({ id: 'take', label: 'Взять артефакт из колоды', disabled: false, kind: 'take' });
-    list.push({ id: 'pass', label: 'Пропустить ход', disabled: false, kind: 'pass' });
+    list.push({ id: 'attack', label: 'Атаковать соседа — ' + p.dmg + ' урона (закончит ход)', disabled: nb.length === 0, kind: 'attack', targets: nb });
+    list.push({ id: 'ability', label: 'Способность из руки (закончит ход)', disabled: p.abilities.length === 0, kind: 'ability' });
+    list.push({ id: 'artifact', label: 'Применить артефакт (закончит ход)', disabled: p.hand.length === 0, kind: 'artifact' });
+    list.push({ id: 'exchange', label: 'Обменять артефакт (ход останется у вас)', disabled: p.hand.length === 0, kind: 'exchange' });
+    list.push({ id: 'take', label: 'Взять артефакт из колоды (закончит ход)', disabled: false, kind: 'take' });
+    list.push({ id: 'pass', label: 'Пропустить ход (закончит ход)', disabled: false, kind: 'pass' });
     return list;
   }
 
@@ -689,6 +690,7 @@
     if (state.turn === human) {
       renderActions();
       var me = state.players[human];
+      lastTurnSaid = human;
       say('Ваш ход. Здоровье ' + me.hp + ' из ' + me.maxHp + ', энергия ' + me.mana + ' из ' + me.maxMana +
         ', щит ' + (me.shield || 0) + '. Действий в руке: способностей ' + me.abilities.length +
         ', артефактов ' + me.hand.length + '.');
@@ -696,9 +698,13 @@
     }
 
     el.turnInfo.textContent = 'Ходит ' + state.players[state.turn].name + '.';
+    if (lastTurnSaid !== state.turn) {
+      lastTurnSaid = state.turn;
+      say('Ходит ' + state.players[state.turn].name + '.');
+    }
     if (autoBots) {
       clearTimeout(botTimer);
-      botTimer = setTimeout(botTurn, 700);
+      botTimer = setTimeout(botTurn, 450);
     } else {
       el.prompt.textContent = 'Пробел — дать ход боту.';
     }
@@ -716,7 +722,7 @@
       say(res.text);
     }
     render();
-    setTimeout(maybeStep, 600);
+    setTimeout(maybeStep, 350);
   }
 
   /* ---------- клавиши ---------- */
@@ -814,7 +820,10 @@
       return;
     }
 
-    if (state.turn !== human) return;
+    if (state.turn !== human) {
+      say('Сейчас ходит ' + state.players[state.turn].name + '. Ваш ход будет после него.');
+      return;
+    }
 
     var digit = '123456789'.indexOf(e.key);
     if (digit >= 0) {

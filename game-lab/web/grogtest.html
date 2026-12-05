@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Сценарий: Грог берёт артефакт</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<p id="result">идёт проверка</p>
+
+<section id="start" aria-labelledby="start-h">
+  <h2 id="start-h">Выбор персонажа</h2>
+  <p><button type="button" id="char-toggle" aria-expanded="false">Персонаж</button></p>
+  <fieldset class="chars"><legend>Список персонажей</legend>
+    <div id="char-list" role="radiogroup" hidden></div>
+  </fieldset>
+  <p id="char-info" class="info"></p>
+  <fieldset class="opts"><legend>Настройки</legend>
+    <p><label for="auto-bots"><input type="checkbox" id="auto-bots" checked> Боты ходят сами</label></p>
+    <p><label for="sound-on"><input type="checkbox" id="sound-on"> Звуковые сигналы</label></p>
+  </fieldset>
+  <p><button type="button" id="start-button">Начать бой</button></p>
+</section>
+
+<section id="game" hidden><h2>Бой</h2>
+  <p id="status-line" role="status" aria-live="polite" class="status"></p>
+  <p id="turn-info"></p>
+  <div id="actions" class="actions"></div>
+  <p id="prompt"></p>
+  <div id="options" class="options"></div>
+  <table><tbody id="table-body"></tbody></table>
+  <ol id="log" class="log"></ol>
+</section>
+
+<p id="announce" role="status" aria-live="polite" class="visually-hidden"></p>
+
+<script src="bundle.js"></script>
+<script src="app.js"></script>
+<script>
+(function () {
+  var out = [];
+  function add(x) { out.push(x); }
+  function done() { document.getElementById('result').textContent = out.join(' | '); }
+
+  function key(ch, el) { (el || document).dispatchEvent(new KeyboardEvent('keydown', { key: ch, bubbles: true })); }
+
+  /* находим Грога в списке */
+  function pickGrog() {
+    var chars = document.querySelectorAll('button.char');
+    for (var i = 0; i < chars.length; i++) {
+      if (chars[i].textContent.indexOf('Грог') >= 0) return i;
+    }
+    return 2;
+  }
+
+  setTimeout(function () {
+    var grogIndex = pickGrog();
+    var chars = document.querySelectorAll('button.char');
+    chars[grogIndex].click();
+
+    document.getElementById('start-button').click();
+    add('драфт начат: ' + (window.__game && window.__game.state().phase));
+
+    /* берём карты до конца драфта */
+    var guard = 0;
+    while (window.__game.state().phase === 'pick' && guard++ < 30) {
+      var b = document.querySelectorAll('#actions button');
+      if (!b.length) break;
+      b[0].click();
+    }
+
+    setTimeout(function () {
+      var st = window.__game.state();
+      add('после драфта: фаза ' + st.phase + ', рука ' + st.players[0].abilities.length + ', ход ' + st.turn + ', хп ' + st.players[0].hp);
+
+      /* берём артефакт: ищем кнопку */
+      var buttons = document.querySelectorAll('#actions button');
+      var takeBtn = null;
+      for (var i = 0; i < buttons.length; i++) {
+        if (buttons[i].textContent.indexOf('Взять артефакт') >= 0) takeBtn = buttons[i];
+      }
+      if (!takeBtn) { add('кнопки взятия нет'); done(); return; }
+
+      takeBtn.click();
+      var after = window.__game.state();
+      add('после взятия: ход ' + after.turn + ', рука ' + after.players[0].hand.length + ', хп ' + after.players[0].hp);
+
+      /* ждём несколько секунд: боты должны отходить и вернуть ход */
+      setTimeout(function () {
+        var s2 = window.__game.state();
+        var logLines = document.querySelectorAll('#log li').length;
+        var myEntries = 0;
+        document.querySelectorAll('#log li').forEach(function (li) {
+          if (li.textContent.indexOf('Грог') === 0) myEntries++;
+        });
+        add('через 10 секунд: ход ' + s2.turn + ', хп ' + s2.players[0].hp + ', записей ' + logLines + ', где ходит Грог: ' + myEntries);
+        add('последняя строка: ' + (document.querySelector('#log li') ? document.querySelector('#log li').textContent.slice(0, 70) : 'нет'));
+        done();
+      }, 10000);
+    }, 800);
+  }, 700);
+})();
+</script>
+</body>
+</html>

@@ -1284,7 +1284,7 @@ function apply(s, actionId, picks) {
     var art = artifactById(cardId);
     var payMental = art.world !== p.world ? art.cost : 0;
     if (s.freeArtifacts) payMental = 0;
-    if (p.charId === 'omnis' && payMental > 0) payMental = Math.max(0, payMental - 2);
+    if (p.charId === 'omnis' && payMental > 0) payMental = Math.max(0, payMental - 1);
     if (p.charId === 'hrom' && p.shield > 0 && payMental > 0) payMental = Math.max(0, payMental - 1);
       if (s.forbidArtifactMin && art.cost >= s.forbidArtifactMin) return { ok: false, text: 'Артефакты такой цены запрещены.' };
     if (p.mental < payMental) return { ok: false, text: 'Не хватает менталки: нужно ' + payMental + '.' };

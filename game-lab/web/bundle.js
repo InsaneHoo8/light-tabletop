@@ -178,7 +178,7 @@ var CHARACTERS = [
   /* ---------------- Космос ---------------- */
   {
     id: 'omnis', name: 'Омнис', full: 'Интеллект-сфера Омнис', gen: 'Омниса', acc: 'Омниса', dat: 'Омнису',
-    world: 'space', hp: 27, dmg: 1, mental: 8, mana: 6, handLimit: 5, artifactLimit: 999, passive: 'Артефакты чужих миров стоят на две менталки меньше.', shieldCap: 6,
+    world: 'space', hp: 27, dmg: 1, mental: 8, mana: 6, handLimit: 5, artifactLimit: 999, passive: 'Артефакты чужих миров стоят на одну менталку меньше.', shieldCap: 6,
     text: 'Омнис — автономный боевой суперкомпьютер Звездного Консорциума, помещенный в парящую титановую сферу. Он не ведает эмоций, страха или усталости, а бой воспринимает как математическую задачу с неизбежным решением.',
     abilities: [
       { id: 'scan', name: 'Аналитический скан', cost: 1, target: true, desc: 'цель теряет две менталки; вы видите и артефакты, и способности цели', ops: [{ t: 'mental', who: 'target', n: -2 }, { t: 'look', who: 'target' }] },
@@ -1618,7 +1618,7 @@ function apply(s, actionId, picks) {
     var art = artifactById(cardId);
     var payMental = art.world !== p.world ? art.cost : 0;
     if (s.freeArtifacts) payMental = 0;
-    if (p.charId === 'omnis' && payMental > 0) payMental = Math.max(0, payMental - 2);
+    if (p.charId === 'omnis' && payMental > 0) payMental = Math.max(0, payMental - 1);
     if (p.charId === 'hrom' && p.shield > 0 && payMental > 0) payMental = Math.max(0, payMental - 1);
       if (s.forbidArtifactMin && art.cost >= s.forbidArtifactMin) return { ok: false, text: 'Артефакты такой цены запрещены.' };
     if (p.mental < payMental) return { ok: false, text: 'Не хватает менталки: нужно ' + payMental + '.' };

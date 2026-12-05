@@ -46,7 +46,9 @@
 <script>
 (function () {
   var errors = [];
-  window.onerror = function (m) { errors.push(String(m)); };
+  window.addEventListener('error', function (ev) {
+    errors.push((ev.message || 'без сообщения') + ' @ ' + (ev.filename || '?') + ':' + (ev.lineno || '?'));
+  });
   var steps = [];
   var says = 0;
   var announce = document.getElementById('announce');
@@ -94,11 +96,50 @@
     chars[5].dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
     steps.push('мышь при закрытом списке не меняет выбор: ' + (toggle.textContent === before));
 
-    document.getElementById('start-button').click();
+    try {
+      document.getElementById('start-button').click();
+    } catch (err) {
+      errors.push('старт: ' + err.message);
+    }
+
+    var gameEl = document.getElementById('game');
+    steps.push('бой открыт: ' + !gameEl.hidden);
+    steps.push('фаза после старта: ' + (window.__game && window.__game.state() ? window.__game.state().phase : 'нет'));
+
+    /* собираем руку: жмём первую карту, пока не закончится сбор */
+    var guard = 0;
+    var picked = 0;
+    while (window.__game.state().phase === 'pick' && guard++ < 40) {
+      var buttons = document.querySelectorAll('#actions button');
+      if (!buttons.length) break;
+      buttons[0].click();
+      picked++;
+    }
+    var st = window.__game.state();
+    steps.push('взято карт: ' + picked + ', фаза: ' + st.phase);
+    steps.push('карт в руке: ' + st.players[0].abilities.length + ' из ' + st.players[0].handLimit);
+    steps.push('сохранение записано: ' + (localStorage.getItem('light-tabletop-save') ? 'да' : 'нет'));
+
     setTimeout(function () {
-      steps.push('бой открыт: ' + !document.getElementById('game').hidden);
+      var actionButtons = document.querySelectorAll('#actions button');
+      steps.push('кнопок боя: ' + actionButtons.length);
+      steps.push('в первой кнопке: ' + (actionButtons[0] ? actionButtons[0].textContent.slice(0, 45) : 'нет'));
+      steps.push('строка хода: ' + document.getElementById('turn-info').textContent.slice(0, 90));
+
+      /* восстановление: запоминаем состояние и поднимаем его из сохранения */
+      try {
+      var before = window.__game.state();
+      var beforeHp = before.players.map(function (q) { return q.hp; }).join('/');
+      var beforeRound = before.round;
+      window.__game.resume();
+      var after = window.__game.state();
+      var afterHp = after.players.map(function (q) { return q.hp; }).join('/');
+      steps.push('после восстановления: круг ' + after.round + ' (было ' + beforeRound + '), здоровье ' + afterHp + ' (было ' + beforeHp + '), рука ' + after.players[0].abilities.length);
+      } catch (err) {
+        steps.push('восстановление упало: ' + err.message);
+      }
       finish(steps.join(', '));
-    }, 400);
+    }, 900);
   }, 700);
 })();
 </script>

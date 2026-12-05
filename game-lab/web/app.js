@@ -18,6 +18,7 @@
   var saidOver = false;
   var soundOn = false;
   var history = [];        /* все применённые действия по порядку */
+  var picks = [];          /* ваши выборы карт при сборе руки */
   var seedUsed = null;
   var charsUsed = null;
   var SAVE_KEY = 'light-tabletop-save';
@@ -94,6 +95,7 @@
       localStorage.setItem(SAVE_KEY, JSON.stringify({
         seed: seedUsed,
         chars: charsUsed,
+        picks: picks,
         history: history,
         stamp: Date.now()
       }));
@@ -105,7 +107,9 @@
       var raw = localStorage.getItem(SAVE_KEY);
       if (!raw) return null;
       var data = JSON.parse(raw);
-      if (!data || !data.seed || !data.chars || !data.history) return null;
+      if (!data || !data.seed || !data.chars) return null;
+      if (!data.history) data.history = [];
+      if (!data.picks) data.picks = [];
       return data;
     } catch (e) { return null; }
   }
@@ -121,11 +125,28 @@
 
     state = E.newGame({ count: 4, seed: data.seed, chars: data.chars });
     human = 0;
-    E.runBotsPick(state, -1);
 
     seedUsed = data.seed;
     charsUsed = data.chars;
     history = [];
+    picks = [];
+
+    /* повторяем сбор руки: боты выбирают сами, ваши выборы берём из сохранения */
+    var pickGuard = 0;
+    while (state.phase === 'pick' && pickGuard++ < 200) {
+      var owner = E.pickOwner(state);
+      if (owner === human) {
+        var nextId = data.picks[picks.length];
+        if (!nextId) break;
+        var pr = E.pickAbility(state, nextId);
+        if (!pr.ok) break;
+        picks.push(nextId);
+      } else {
+        E.runBotsPick(state, human);
+      }
+    }
+
+    drafting = false;
     for (var i = 0; i < data.history.length; i++) {
       var mv = data.history[i];
       var res = E.apply(state, mv.a, mv.p);
@@ -258,18 +279,86 @@
     seedUsed = seed;
     charsUsed = lineup;
     history = [];
+    picks = [];
     clearSave();
-
-    E.runBotsPick(state, -1);
 
     el.start.hidden = true;
     el.game.hidden = false;
     el.log.innerHTML = '';
     step = null;
     saidOver = false;
-    say('Бой начался. Вы играете за ' + myChar.full + '. Против вас трое. Клавиша S — состояние стола, H — помощь.');
+    say('Сбор руки. Вы играете за ' + myChar.full + '. Против вас трое. Клавиша S — состояние стола, H — помощь.');
+    beginDraft();
+  }
+
+  /* ---------- сбор руки ---------- */
+  var drafting = false;
+
+  function beginDraft() {
+    drafting = true;
+    el.start.hidden = true;
+    el.game.hidden = false;
+    el.log.innerHTML = '';
+    saidOver = false;
     render();
-    maybeStep();
+    renderDraft();
+  }
+
+  function renderDraft() {
+    if (!state || state.phase !== 'pick') {
+      drafting = false;
+      say('Рука собрана. Бой начинается.');
+      render();
+      maybeStep();
+      return;
+    }
+
+    var owner = E.pickOwner(state);
+    if (owner !== human) {
+      el.turnInfo.textContent = 'Соперники собирают руку: ' + state.players[owner].name + '.';
+      E.runBotsPick(state, human);
+      setTimeout(renderDraft, 250);
+      return;
+    }
+
+    var me = state.players[human];
+    var options = E.pickOptions(state);
+
+    el.actions.innerHTML = '';
+    el.options.innerHTML = '';
+    el.prompt.textContent = 'Ваша рука: ' + me.abilities.length + ' из ' + me.handLimit +
+      '. Выберите карту из пула: цифра или стрелки с Enter.';
+
+    options.forEach(function (ab, i) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      var cost = ab.modes ? Math.min.apply(null, ab.modes.map(function (m) { return m.cost; })) : ab.cost;
+      b.textContent = (i + 1) + '. ' + ab.name + ', ' + cost + ' энергии' + (ab.desc ? '. ' + ab.desc : '');
+      b.dataset.draft = String(i);
+      b.addEventListener('click', function () { pickCard(i); });
+      el.actions.appendChild(b);
+    });
+
+    var first = el.actions.querySelector('button');
+    if (first) first.focus({ preventScroll: true });
+
+    el.turnInfo.textContent = 'Сбор руки: осталось взять ' + (me.handLimit - me.abilities.length) + '.';
+    say('Сбор руки. Осталось взять ' + (me.handLimit - me.abilities.length) +
+      '. В пуле ' + options.length + ' карт. Цифра выбирает, стрелки листают, Enter подтверждает.');
+  }
+
+  function pickCard(index) {
+    var options = E.pickOptions(state);
+    var ab = options[index];
+    if (!ab) { say('Такой карты нет.'); return; }
+    var res = E.pickAbility(state, ab.id);
+    if (!res.ok) { say('Так нельзя: ' + res.text); renderDraft(); return; }
+    picks.push(ab.id);
+    saveGame();
+
+    say('Взято: ' + ab.name + '. В руке ' + state.players[human].abilities.length + ' из ' + state.players[human].handLimit + '.');
+    render();
+    renderDraft();
   }
 
   function shuffleIds(list, seed) {
@@ -308,6 +397,7 @@
       tr.innerHTML =
         '<td>' + q.name + (q.idx === human ? ' (вы)' : '') + '</td>' +
         '<td>' + D.WORLDS[q.world] + '</td>' +
+        '<td>' + q.dmg + '</td>' +
         '<td>' + (q.alive ? q.hp + ' из ' + q.maxHp : 'выбыл') + '</td>' +
         '<td>' + q.mental + ' из ' + q.maxMental + '</td>' +
         '<td>' + q.mana + ' из ' + q.maxMana + '</td>' +
@@ -328,6 +418,11 @@
       ', энергия ' + p.mana + ' из ' + p.maxMana + (p.shield > 0 ? ', щит ' + p.shield : ''));
     parts.push('Соперники: ' + state.players.filter(function (q) { return q.idx !== human; })
       .map(function (q) { return q.alive ? q.name + ' ' + q.hp : q.name + ' выбыл'; }).join(', '));
+    var nbS = E.neighbors(state, human);
+    if (nbS.length === 2) {
+      parts.push('Соседи: слева ' + state.players[nbS[0]].name + ', справа ' + state.players[nbS[1]].name);
+    }
+    parts.push('Обычная атака наносит ' + p.dmg + ' урона');
     parts.push('В руке способности: ' + (p.abilities.length ? p.abilities.map(function (a) { return a.name; }).join(', ') : 'пусто'));
     parts.push('Артефакты: ' + (p.hand.length ? p.hand.map(function (id) { return E.artifactById(id).name; }).join(', ') : 'нет'));
     say(parts.join('. '));
@@ -342,7 +437,7 @@
   function actionsFor(p) {
     var list = [];
     var nb = E.neighbors(state, p.idx);
-    list.push({ id: 'attack', label: 'Атаковать соседа', disabled: nb.length === 0, kind: 'attack', targets: nb });
+    list.push({ id: 'attack', label: 'Атаковать соседа — ' + p.dmg + ' урона', disabled: nb.length === 0, kind: 'attack', targets: nb });
     list.push({ id: 'ability', label: 'Способность из руки', disabled: p.abilities.length === 0, kind: 'ability' });
     list.push({ id: 'artifact', label: 'Применить артефакт', disabled: p.hand.length === 0, kind: 'artifact' });
     list.push({ id: 'exchange', label: 'Обменять артефакт', disabled: p.hand.length === 0, kind: 'exchange' });
@@ -386,8 +481,12 @@
     var first = el.actions.querySelector('button:not([disabled])');
     if (first) first.focus({ preventScroll: true });
 
-    el.turnInfo.textContent = 'Ваш ход. Действий: ' + list.filter(function (a) { return !a.disabled; }).length +
-      '. Цифра выбирает, стрелки листают, Enter подтверждает.';
+    var nbNow = E.neighbors(state, human);
+    var nbText = nbNow.length === 2
+      ? 'Слева ' + state.players[nbNow[0]].name + ', справа ' + state.players[nbNow[1]].name + '. '
+      : '';
+    el.turnInfo.textContent = nbText + 'Ваш ход. Обычная атака наносит ' + p.dmg +
+      ' урона. Цифра выбирает действие, стрелки листают, Enter подтверждает.';
   }
 
   function clearStep() {
@@ -422,8 +521,13 @@
     var p = state.players[human];
 
     if (a.kind === 'attack') {
+      var nbOrder = E.neighbors(state, human);
       menu(a.targets.map(function (t) {
-        return { label: state.players[t].name + ', ' + state.players[t].hp + ' здоровья', run: function () { doApply('attack', { target: t }); } };
+        var side = t === nbOrder[0] ? 'слева' : 'справа';
+        return {
+          label: state.players[t].name + ', ' + side + ', ' + state.players[t].hp + ' здоровья из ' + state.players[t].maxHp,
+          run: function () { doApply('attack', { target: t }); }
+        };
       }), 'Кого атаковать?');
       return;
     }
@@ -715,6 +819,7 @@
     var digit = '123456789'.indexOf(e.key);
     if (digit >= 0) {
       e.preventDefault();
+      if (drafting) { pickCard(digit); return; }
       var n = digit;
       if (step) { optionPicked(n); return; }
       var p = state.players[human];
@@ -770,7 +875,9 @@
   if (location.search.indexOf('selftest') >= 0) {
     window.__game = {
       state: function () { return state; },
-      finish: function () { render(); renderActions(); }
+      finish: function () { render(); renderActions(); },
+      resume: function () { resumeGame(); },
+      save: function () { saveGame(); }
     };
   }
 

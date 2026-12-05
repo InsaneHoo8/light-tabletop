@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Проверка выбора персонажа</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<p id="result">идёт проверка</p>
+
+<section id="start" aria-labelledby="start-h">
+  <h2 id="start-h">Выбор персонажа</h2>
+  <fieldset class="chars"><legend>Персонажи</legend>
+    <div id="char-list" role="radiogroup" aria-labelledby="start-h"></div>
+  </fieldset>
+  <p id="char-info" class="info" role="status" aria-live="polite"></p>
+  <fieldset class="opts"><legend>Настройки</legend>
+    <p><label for="auto-bots"><input type="checkbox" id="auto-bots" checked> Боты ходят сами</label></p>
+    <p><label for="sound-on"><input type="checkbox" id="sound-on"> Звуковые сигналы</label></p>
+  </fieldset>
+  <p>
+    <button type="button" id="start-button">Начать бой</button>
+    <button type="button" id="resume-button" hidden>Продолжить бой</button>
+  </p>
+</section>
+
+<section id="game" hidden><h2>Бой</h2>
+  <p id="status-line" role="status" aria-live="polite" class="status"></p>
+  <p id="turn-info"></p>
+  <div id="actions" class="actions"></div>
+  <p id="prompt"></p>
+  <div id="options" class="options"></div>
+  <table><tbody id="table-body"></tbody></table>
+  <ol id="log" class="log"></ol>
+</section>
+
+<section id="help"><h2>Управление</h2></section>
+<p id="announce" role="status" aria-live="polite" class="visually-hidden"></p>
+
+<script src="bundle.js"></script>
+<script src="app.js"></script>
+<script>
+(function () {
+  var errors = [];
+  window.onerror = function (m) { errors.push(String(m)); };
+  var steps = [];
+  var says = 0;
+  var announce = document.getElementById('announce');
+
+  new MutationObserver(function () { says++; }).observe(announce, { childList: true, characterData: true, subtree: true });
+
+  function finish(t) {
+    document.getElementById('result').textContent =
+      t + ' | озвучено раз: ' + says + ' | ошибок: ' + errors.length + (errors.length ? ' — ' + errors.join('; ') : '');
+  }
+
+  setTimeout(function () {
+    var chars = document.querySelectorAll('button.char');
+    steps.push('кнопок: ' + chars.length);
+
+    /* клик мышью по третьему персонажу */
+    chars[2].click();
+    var checkedAfterClick = document.querySelectorAll('button.char[aria-checked="true"]');
+    steps.push('после клика выбрано: ' + (checkedAfterClick.length === 1 ? checkedAfterClick[0].textContent.slice(0, 25) : 'непонятно (' + checkedAfterClick.length + ')'));
+
+    /* Enter по пятому персонажу */
+    chars[4].focus();
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    var checkedAfterEnter = document.querySelectorAll('button.char[aria-checked="true"]');
+    steps.push('после Enter выбрано: ' + (checkedAfterEnter.length === 1 ? checkedAfterEnter[0].textContent.slice(0, 25) : 'непонятно (' + checkedAfterEnter.length + ')'));
+
+    /* наведение мышью на седьмого */
+    chars[6].dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+    var checkedAfterHover = document.querySelectorAll('button.char[aria-checked="true"]');
+    steps.push('после наведения выбрано: ' + (checkedAfterHover.length === 1 ? checkedAfterHover[0].textContent.slice(0, 25) : 'непонятно (' + checkedAfterHover.length + ')'));
+
+    /* начинаем бой и проверяем, за кого играем */
+    document.getElementById('start-button').click();
+    setTimeout(function () {
+      var s = window.__game && window.__game.state();
+      steps.push('бой открыт: ' + !document.getElementById('game').hidden);
+      steps.push('ваш персонаж: ' + (s ? s.players[0].name : 'нет доступа'));
+      finish(steps.join(', '));
+    }, 400);
+  }, 700);
+})();
+</script>
+</body>
+</html>

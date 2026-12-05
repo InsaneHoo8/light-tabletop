@@ -69,7 +69,12 @@
 
   /* ---------- озвучка ---------- */
 
+  var lastSaidAt = 0;
+
   function say(text) {
+    var now = Date.now();
+    if (text === lastMessage && now - lastSaidAt < 400) return;
+    lastSaidAt = now;
     lastMessage = text;
     cue(text);
     el.announce.textContent = '';
@@ -162,14 +167,16 @@
       btn.textContent = shortLine(c);
       btn.dataset.index = String(i);
 
-      btn.addEventListener('click', function () { choose(i); });
-      btn.addEventListener('mouseover', function () {
-        if (document.activeElement !== btn) btn.focus();
-        /* наведение мышью ещё и выбирает персонажа: иначе кнопка «Начать бой» возьмёт прежнего */
-        if (chosenIndex !== i) choose(i, true);
+      btn.addEventListener('click', function () {
+        choose(i);
         say(fullLine(c));
       });
-      btn.addEventListener('focus', function () { say(fullLine(c)); });
+      btn.addEventListener('mouseover', function () {
+        if (chosenIndex === i) return;
+        if (document.activeElement !== btn) btn.focus();
+        choose(i, true);
+        say(fullLine(c));
+      });
 
       el.charList.appendChild(btn);
     });
@@ -586,7 +593,10 @@
           var cur = chars.indexOf(document.activeElement);
           var next = cur < 0 ? 0 : (cur + delta + chars.length) % chars.length;
           chars[next].focus();
-          choose(next, true);
+          if (chosenIndex !== next) {
+            choose(next, true);
+            say(fullLine(D.CHARACTERS[next]));
+          }
           e.preventDefault();
           return;
         }
@@ -597,11 +607,15 @@
     }
     var key = e.key.toLowerCase();
 
+    /* Enter и пробел на кнопке персонажа: выбираем явно, чтобы работало и при включённом
+       виртуальном курсоре экранного диктора */
     if ((key === 'enter' || key === ' ') && (!state || E.isOver(state))) {
       var focusedChar = document.activeElement;
       if (focusedChar && focusedChar.classList && focusedChar.classList.contains('char')) {
         e.preventDefault();
-        choose(Number(focusedChar.dataset.index));
+        var idxFocused = Number(focusedChar.dataset.index);
+        choose(idxFocused);
+        say(fullLine(D.CHARACTERS[idxFocused]));
         return;
       }
     }

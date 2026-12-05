@@ -96,6 +96,7 @@
       localStorage.setItem(SAVE_KEY, JSON.stringify({
         seed: seedUsed,
         chars: charsUsed,
+        seat: human,
         picks: picks,
         history: history,
         stamp: Date.now()
@@ -125,7 +126,7 @@
     if (!data) { say('Сохранённой партии нет.'); return; }
 
     state = E.newGame({ count: 4, seed: data.seed, chars: data.chars, fairBots: true });
-    human = 0;
+    human = data.seat === undefined ? 0 : data.seat;
 
     seedUsed = data.seed;
     charsUsed = data.chars;
@@ -271,13 +272,17 @@
     var idx = selectedIndex();
     var myChar = D.CHARACTERS[idx];
 
-    /* выбранный персонаж садится первым, остальные трое выбираются случайно */
+    /* место за столом случайное: вы не всегда ходите первым */
     var others = D.CHARACTERS.filter(function (c) { return c.id !== myChar.id; });
     var seed = Math.floor(Math.random() * 1000000);
 
-    var lineup = [myChar.id].concat(shuffleIds(others, seed));
+    var botsLine = shuffleIds(others, seed).slice(0, 3);
+    var seat = Math.floor(Math.random() * 4);
+    var lineup = botsLine.slice();
+    lineup.splice(seat, 0, myChar.id);
+
     state = E.newGame({ count: 4, seed: seed, chars: lineup, fairBots: true });
-    human = 0;
+    human = seat;
     seedUsed = seed;
     charsUsed = lineup;
     history = [];
@@ -923,6 +928,7 @@
       state: function () { return state; },
       finish: function () { render(); renderActions(); },
       resume: function () { resumeGame(); },
+      seat: function () { return human; },
       save: function () { saveGame(); }
     };
   }

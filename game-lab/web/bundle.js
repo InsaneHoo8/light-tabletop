@@ -395,6 +395,7 @@ function newGame(opts) {
     preferShield: !!opts.preferShield,
     priority: !!opts.priority,
     counterAware: !!opts.counterAware,
+    fairBots: !!opts.fairBots,
     aggression: opts.aggression || 0,
     caution: opts.caution || 0,
     seed: seed,
@@ -608,10 +609,6 @@ function damage(s, targetIdx, amount, events, opts) {
   if (t.charId === 'grigori' && t.hand.length >= 3) {
     dmg = Math.max(1, dmg - 1);
   }
-  /* Грог: при восьми здоровья и меньше получает на единицу больше */
-  if (t.charId === 'grog' && t.hp <= 7) {
-    dmg = dmg + 1;
-  }
 
   /* Боря: при недостаче четырёх энергии получает на единицу больше */
   if (t.charId === 'borya') {
@@ -777,43 +774,54 @@ function applyOps(s, actor, ops, ctx, events) {
       case 'dmgMissing':
         var ownMissing = Math.max(0, actor.maxHp - actor.hp);
         var ownBonus = Math.floor(ownMissing / op.per);
+        var buffMissing = takeBuff(actor, events);
         for (var m = 0; m < targets.length; m++) {
-          damage(s, targets[m], op.base + ownBonus, events, { attacker: actor.idx });
+          var missVal = op.base + ownBonus + (m === 0 ? buffMissing : 0);
+          damage(s, targets[m], missVal, events, { attacker: actor.idx });
         }
         break;
 
       case 'dmgMissingMental':
+        var buffMental = takeBuff(actor, events);
         for (var mm = 0; mm < targets.length; mm++) {
           var tm = s.players[targets[mm]];
           var lack = Math.max(0, tm.maxMental - tm.mental);
-          var val = Math.min(op.max, lack + op.bonus);
+          var val = Math.min(op.max, lack + op.bonus) + (mm === 0 ? buffMental : 0);
           damage(s, targets[mm], val, events, { attacker: actor.idx });
         }
         break;
 
       case 'dmgDiff':
+        var buffDiff = takeBuff(actor, events);
         for (var dd = 0; dd < targets.length; dd++) {
           var td = s.players[targets[dd]];
           var diff = td.hp - actor.hp;
-          if (diff > 0) damage(s, targets[dd], Math.min(op.max, diff), events, { attacker: actor.idx });
+          if (diff > 0) {
+            damage(s, targets[dd], Math.min(op.max, diff) + (dd === 0 ? buffDiff : 0), events, { attacker: actor.idx });
+          }
         }
         break;
 
       case 'dmgIfArtifacts':
+        var buffArt = takeBuff(actor, events);
         for (var da = 0; da < targets.length; da++) {
-          if (s.players[targets[da]].hand.length >= op.need) damage(s, targets[da], amount, events, { attacker: actor.idx });
+          if (s.players[targets[da]].hand.length >= op.need) {
+            damage(s, targets[da], amount + (da === 0 ? buffArt : 0), events, { attacker: actor.idx });
+          }
         }
         break;
 
       case 'shieldBreaker':
+        var buffBreaker = takeBuff(actor, events);
         for (var sb = 0; sb < targets.length; sb++) {
           var tsb = s.players[targets[sb]];
+          var breakBonus = sb === 0 ? buffBreaker : 0;
           if (tsb.shield > 0) {
-            damage(s, targets[sb], op.through, events, { attacker: actor.idx, pierce: true });
+            damage(s, targets[sb], op.through + breakBonus, events, { attacker: actor.idx, pierce: true });
             tsb.shield = Math.max(0, tsb.shield - op.toShield);
             events.push('Щит ' + tsb.gen + ' срезан на ' + op.toShield + '.');
           } else {
-            damage(s, targets[sb], op.plain, events, { attacker: actor.idx });
+            damage(s, targets[sb], op.plain + breakBonus, events, { attacker: actor.idx });
           }
         }
         break;
@@ -1336,11 +1344,22 @@ function resolveTargets(s, actor, op, ctx) {
 }
 
 function pickWeakest(s, excludeIdx, excludeIdx2) {
-  var best = null;
-  var bestHp = Infinity;
+  var alive = [];
   for (var i = 0; i < s.players.length; i++) {
     if (i === excludeIdx || i === excludeIdx2 || !s.players[i].alive) continue;
-    if (s.players[i].hp < bestHp) { bestHp = s.players[i].hp; best = i; }
+    alive.push(i);
+  }
+  if (!alive.length) return null;
+
+  /* мягкий режим для игры против живого человека: иногда бот бьёт случайного,
+     иначе трое сваливаются на одного и человек не успевает ходить */
+  if (s.fairBots && alive.length > 1 && rand(s) < 0.5) {
+    return alive[Math.floor(rand(s) * alive.length)];
+  }
+
+  var best = alive[0];
+  for (var j = 1; j < alive.length; j++) {
+    if (s.players[alive[j]].hp < s.players[best].hp) best = alive[j];
   }
   return best;
 }
@@ -1362,6 +1381,15 @@ function hasShieldOp(card) {
     }
   }
   return false;
+}
+
+/* Прибавка к урону одноразовая: забираем её и говорим об этом. */
+function takeBuff(actor, events) {
+  if (!actor.buff || actor.buff <= 0) return 0;
+  var value = actor.buff;
+  actor.buff = 0;
+  events.push('Прибавка к урону: +' + value + '.');
+  return value;
 }
 
 function pileAfterUse(s, p, ab) {

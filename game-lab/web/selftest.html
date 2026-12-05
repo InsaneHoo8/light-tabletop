@@ -12,8 +12,10 @@
   <h2 id="start-h">Выбор персонажа</h2>
   <p><label for="char-select">Персонаж:</label> <select id="char-select"></select></p>
   <p id="char-info" class="info"></p>
-  <p><button type="button" id="start-button">Начать бой</button>
-    <button type="button" id="resume-button" hidden>Продолжить бой</button></p>
+  <p>
+    <button type="button" id="start-button">Начать бой</button>
+    <button type="button" id="resume-button" hidden>Продолжить бой</button>
+  </p>
 </section>
 
 <section id="game" hidden aria-labelledby="game-h">
@@ -59,17 +61,24 @@
     steps.push('строк стола: ' + document.querySelectorAll('#table-body tr').length);
     steps.push('кнопок действий: ' + document.querySelectorAll('#actions button').length);
 
-    /* первое действие и первый выбор внутри него */
+    /* стрелки по кнопкам */
+    var firstButton = document.querySelector('#actions button');
+    if (firstButton) {
+      firstButton.focus();
+      key('ArrowDown');
+      var focused = document.activeElement ? document.activeElement.textContent : '';
+      steps.push('стрелка листает: ' + (focused.indexOf('2.') === 0 ? 'да' : 'нет'));
+    }
+
+    /* первое действие и выбор внутри него */
     key('1');
     setTimeout(function () {
       key('1');
       setTimeout(function () {
         steps.push('записей журнала: ' + document.querySelectorAll('#log li').length);
+        steps.push('сохранение: ' + (localStorage.getItem('light-tabletop-save') ? 'ведётся' : 'нет'));
 
-        var savedRaw = localStorage.getItem('light-tabletop-save');
-        steps.push('сохранение: ' + (savedRaw ? 'ведётся' : 'нет'));
-
-        /* доводим партию до конца и проверяем экран итогов */
+        /* принудительный конец боя и экран итогов */
         var g = window.__game;
         if (!g || !g.state()) { finish(steps.join(', ') + ', нет доступа к состоянию'); return; }
         var s = g.state();
@@ -80,11 +89,10 @@
 
         var text = document.getElementById('status-line').textContent;
         steps.push('итог: ' + (text.indexOf('победили') >= 0 ? 'показан' : 'нет'));
-        steps.push('текст: ' + text.slice(0, 60));
 
-        /* проверяем звук и память настроек */
+        /* звук */
         key('m');
-        steps.push('звук: ' + (localStorage.getItem('soundOn') === '1' ? 'включился' : 'не включился'));
+        steps.push('звук: ' + (localStorage.getItem('soundOn') === '1' ? 'включился' : 'нет'));
 
         finish(steps.join(', '));
       }, 400);

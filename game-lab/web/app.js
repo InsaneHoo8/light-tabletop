@@ -17,6 +17,10 @@
   var autoBots = true;
   var saidOver = false;
   var soundOn = false;
+  var history = [];        /* все применённые действия по порядку */
+  var seedUsed = null;
+  var charsUsed = null;
+  var SAVE_KEY = 'light-tabletop-save';
   var audioCtx = null;
 
   function beep(freq, ms, volume) {
@@ -78,6 +82,60 @@
     if (lastMessage) say(lastMessage);
   }
 
+  function saveGame() {
+    if (!state || E.isOver(state)) return;
+    try {
+      localStorage.setItem(SAVE_KEY, JSON.stringify({
+        seed: seedUsed,
+        chars: charsUsed,
+        history: history,
+        stamp: Date.now()
+      }));
+    } catch (e) { /* приватный режим — не страшно */ }
+  }
+
+  function loadSave() {
+    try {
+      var raw = localStorage.getItem(SAVE_KEY);
+      if (!raw) return null;
+      var data = JSON.parse(raw);
+      if (!data || !data.seed || !data.chars || !data.history) return null;
+      return data;
+    } catch (e) { return null; }
+  }
+
+  function clearSave() {
+    try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+  }
+
+  /* восстановление: тот же посев, те же персонажи, те же действия по порядку */
+  function resumeGame() {
+    var data = loadSave();
+    if (!data) { say('Сохранённой партии нет.'); return; }
+
+    state = E.newGame({ count: 4, seed: data.seed, chars: data.chars });
+    human = 0;
+    E.runBotsPick(state, -1);
+
+    seedUsed = data.seed;
+    charsUsed = data.chars;
+    history = [];
+    for (var i = 0; i < data.history.length; i++) {
+      var mv = data.history[i];
+      var res = E.apply(state, mv.a, mv.p);
+      if (!res || !res.ok) { say('Сохранение не подошло, начинаем заново.'); return; }
+      history.push(mv);
+    }
+
+    saidOver = false;
+    el.start.hidden = true;
+    el.game.hidden = false;
+    el.log.innerHTML = '';
+    say('Партия восстановлена. Круг ' + state.round + '.');
+    render();
+    maybeStep();
+  }
+
   /* ---------- старт ---------- */
 
   function fillCharacters() {
@@ -107,8 +165,13 @@
     var others = D.CHARACTERS.filter(function (c) { return c.id !== myChar.id; });
     var seed = Math.floor(Math.random() * 1000000);
 
-    state = E.newGame({ count: 4, seed: seed, chars: [myChar.id].concat(shuffleIds(others, seed)) });
+    var lineup = [myChar.id].concat(shuffleIds(others, seed));
+    state = E.newGame({ count: 4, seed: seed, chars: lineup });
     human = 0;
+    seedUsed = seed;
+    charsUsed = lineup;
+    history = [];
+    clearSave();
 
     E.runBotsPick(state, -1);
 
@@ -209,6 +272,7 @@
     if (E.isOver(state)) {
       if (!saidOver) {
         saidOver = true;
+        clearSave();
         showResult();
       }
       el.turnInfo.textContent = 'Бой окончен.';
@@ -408,6 +472,7 @@
 
   function doApply(action, picks) {
     var res = E.apply(state, action, picks);
+    if (res && res.ok) { history.push({ a: action, p: picks }); saveGame(); }
     if (!res || !res.ok) {
       say('Так нельзя: ' + (res && res.text ? res.text : 'действие недоступно'));
       render();
@@ -454,6 +519,7 @@
     var mv = E.botMove(state, 0.2);
     if (!mv) { maybeStep(); return; }
     var res = E.apply(state, mv.action, mv.picks);
+    if (res && res.ok) { history.push({ a: mv.action, p: mv.picks }); saveGame(); }
     if (res && res.text) {
       addLog(res.text);
       say(res.text);
@@ -480,6 +546,11 @@
     if (key === 'h') { document.getElementById('help').scrollIntoView(); say('Помощь открыта.'); return; }
     if (key === 's' && state) { statusSummary(); return; }
     if (key === 'r') { repeat(); return; }
+    if (key === 'c' && !state) {
+      resumeGame();
+      return;
+    }
+
     if (key === 'n') { el.start.hidden = false; el.game.hidden = true; say('Выбор персонажа.'); el.charSelect.focus(); return; }
 
     if (!state || E.isOver(state)) return;
@@ -512,6 +583,18 @@
   /* ---------- запуск ---------- */
 
   fillCharacters();
+  var resumeButton = document.getElementById('resume-button');
+  if (resumeButton) {
+    var saved = loadSave();
+    if (saved) {
+      resumeButton.hidden = false;
+      resumeButton.textContent = 'Продолжить бой (круг ' + Math.max(1, Math.round(saved.history.length / 4)) + ')';
+      resumeButton.addEventListener('click', resumeGame);
+    } else {
+      resumeButton.hidden = true;
+    }
+  }
+
   el.charSelect.addEventListener('change', showCharacter);
   el.startButton.addEventListener('click', startGame);
 

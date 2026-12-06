@@ -117,6 +117,10 @@ function prepareRules(md) {
   return text;
 }
 
+function stripTitle(md) {
+  return md.replace(/\r\n/g, '\n').replace(/^#\s+[^\n]*\n+/, '');
+}
+
 function prepareRulesEn(md) {
   let text = md.replace(/\r\n/g, '\n');
   text = text.replace(/^#\s+[^\n]*\n+/, '');
@@ -152,7 +156,7 @@ fs.writeFileSync(path.join(OUT, 'lore.html'), page({
   lang: 'ru',
   gameTitle: 'Война за Сосиску',
   title: 'История миров',
-  body: mdToHtml(loreRu),
+  body: mdToHtml(stripTitle(loreRu)),
   backHref: 'index.html',
   backText: '← Назад к игре',
   otherHref: 'lore-en.html',
@@ -164,7 +168,7 @@ fs.writeFileSync(path.join(OUT, 'lore-en.html'), page({
   lang: 'en',
   gameTitle: 'War for the Sausage',
   title: 'History of the Worlds',
-  body: mdToHtml(loreEn),
+  body: mdToHtml(stripTitle(loreEn)),
   backHref: 'index-en.html',
   backText: '← Back to the game',
   otherHref: 'lore.html',

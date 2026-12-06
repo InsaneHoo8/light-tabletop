@@ -1,0 +1,982 @@
+
+
+(function () {
+  'use strict';
+
+  var E = window.Engine;
+  var D = window.GameData;
+
+  var state = null;      
+  var human = 0;         
+  var step = null;       
+  var lastMessage = '';
+  var botTimer = null;
+  var autoBots = true;
+  var saidOver = false;
+  var soundOn = false;
+  var history = [];        
+  var picks = [];          
+  var seedUsed = null;
+  var charsUsed = null;
+  var SAVE_KEY = 'light-tabletop-save';
+  var audioCtx = null;
+
+  function beep(freq, ms, volume) {
+    if (!soundOn) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      var osc = audioCtx.createOscillator();
+      var gain = audioCtx.createGain();
+      osc.frequency.value = freq;
+      osc.type = 'sine';
+      gain.gain.value = volume || 0.06;
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      var now = audioCtx.currentTime;
+      osc.start(now);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + ms / 1000);
+      osc.stop(now + ms / 1000);
+    } catch (e) {  }
+  }
+
+  
+  function cue(text) {
+    if (!soundOn || !text) return;
+    if (/takes \d/.test(text)) beep(180, 90);
+    else if (/shield/i.test(text)) beep(520, 70);
+    else if (/restores|heals/i.test(text)) beep(700, 90);
+    else if (/eliminated|defeated|over/i.test(text)) beep(110, 260, 0.09);
+    else if (/draws|uses|plays/i.test(text)) beep(380, 50, 0.04);
+  }
+
+  var el = {
+    announce: document.getElementById('announce'),
+    start: document.getElementById('start'),
+    charList: document.getElementById('char-list'),
+    charToggle: document.getElementById('char-toggle'),
+    charInfo: document.getElementById('char-info'),
+    startButton: document.getElementById('start-button'),
+    game: document.getElementById('game'),
+    turnInfo: document.getElementById('turn-info'),
+    actions: document.getElementById('actions'),
+    options: document.getElementById('options'),
+    prompt: document.getElementById('prompt'),
+    table: document.getElementById('table-body'),
+    log: document.getElementById('log'),
+    status: document.getElementById('status-line')
+  };
+
+  
+
+  var lastSaidAt = 0;
+  var lastTurnSaid = -1;
+
+  function say(text) {
+    var now = Date.now();
+    if (text === lastMessage && now - lastSaidAt < 400) return;
+    lastSaidAt = now;
+    lastMessage = text;
+    cue(text);
+    el.announce.textContent = '';
+    
+    setTimeout(function () { el.announce.textContent = text; }, 40);
+    el.status.textContent = text;
+  }
+
+  function repeat() {
+    if (lastMessage) say(lastMessage);
+  }
+
+  function saveGame() {
+    if (!state || E.isOver(state)) return;
+    try {
+      localStorage.setItem(SAVE_KEY, JSON.stringify({
+        seed: seedUsed,
+        chars: charsUsed,
+        seat: human,
+        picks: picks,
+        history: history,
+        stamp: Date.now()
+      }));
+    } catch (e) {  }
+  }
+
+  function loadSave() {
+    try {
+      var raw = localStorage.getItem(SAVE_KEY);
+      if (!raw) return null;
+      var data = JSON.parse(raw);
+      if (!data || !data.seed || !data.chars) return null;
+      if (!data.history) data.history = [];
+      if (!data.picks) data.picks = [];
+      return data;
+    } catch (e) { return null; }
+  }
+
+  function clearSave() {
+    try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+  }
+
+  
+  function resumeGame() {
+    var data = loadSave();
+    if (!data) { say('There is no saved game.'); return; }
+
+    state = E.newGame({ count: 4, seed: data.seed, chars: data.chars, fairBots: true });
+    human = data.seat === undefined ? 0 : data.seat;
+
+    seedUsed = data.seed;
+    charsUsed = data.chars;
+    history = [];
+    picks = [];
+
+    
+    var pickGuard = 0;
+    while (state.phase === 'pick' && pickGuard++ < 200) {
+      var owner = E.pickOwner(state);
+      if (owner === human) {
+        var nextId = data.picks[picks.length];
+        if (!nextId) break;
+        var pr = E.pickAbility(state, nextId);
+        if (!pr.ok) break;
+        picks.push(nextId);
+      } else {
+        E.runBotsPick(state, human);
+      }
+    }
+
+    drafting = false;
+    for (var i = 0; i < data.history.length; i++) {
+      var mv = data.history[i];
+      var res = E.apply(state, mv.a, mv.p);
+      if (!res || !res.ok) { say('The save didn\'t match, starting over.'); return; }
+      history.push(mv);
+    }
+
+    saidOver = false;
+    el.start.hidden = true;
+    el.game.hidden = false;
+    el.log.innerHTML = '';
+    say('Game restored. Round ' + state.round + '.');
+    render();
+    maybeStep();
+  }
+
+  
+
+  var chosenIndex = 0;      
+  var candidateIndex = 0;   
+  var listOpen = false;
+
+  function shortLine(c) {
+    return c.full + '. ' + c.hp + ' health, damage ' + c.dmg + ', energy ' + c.mana +
+      '. Passive: ' + c.passive;
+  }
+
+  function fullLine(c) {
+    return c.full + '. World: ' + D.WORLDS[c.world] +
+      '. Health ' + c.hp + ', normal attack damage ' + c.dmg + ', mental ' + c.mental +
+      ', energy ' + c.mana + ', hand ' + c.handLimit + ', shield capacity ' + (c.shieldCap || 5) +
+      '. Passive: ' + c.passive;
+  }
+
+  function updateToggleText() {
+    var c = D.CHARACTERS[chosenIndex];
+    el.charToggle.textContent = 'Character: ' + c.full + '. Press Enter to change.';
+    el.charToggle.setAttribute('aria-expanded', listOpen ? 'true' : 'false');
+  }
+
+  
+  function openList() {
+    listOpen = true;
+    candidateIndex = chosenIndex;
+    el.charList.hidden = false;
+    el.charToggle.setAttribute('aria-expanded', 'true');
+    var buttons = el.charList.querySelectorAll('button.char');
+    if (buttons[candidateIndex]) buttons[candidateIndex].focus();
+    markCandidate();
+    say('Character list open. Arrows scroll, Enter confirms the choice, Escape cancels.');
+  }
+
+  
+  function closeList(confirm) {
+    if (confirm) chosenIndex = candidateIndex;
+    listOpen = false;
+    el.charList.hidden = true;
+    el.charToggle.setAttribute('aria-expanded', 'false');
+    updateToggleText();
+    el.charInfo.textContent = fullLine(D.CHARACTERS[chosenIndex]);
+    el.charToggle.focus();
+    if (confirm) {
+      say('Selected ' + D.CHARACTERS[chosenIndex].full + '. ' + D.CHARACTERS[chosenIndex].passive);
+    } else {
+      say('Selection cancelled. Keeping ' + D.CHARACTERS[chosenIndex].full + '.');
+    }
+  }
+
+  function markCandidate() {
+    var buttons = el.charList.querySelectorAll('button.char');
+    for (var i = 0; i < buttons.length; i++) {
+      buttons[i].setAttribute('aria-checked', i === candidateIndex ? 'true' : 'false');
+    }
+  }
+
+  
+  function setCandidate(index, quiet) {
+    candidateIndex = index;
+    markCandidate();
+    var c = D.CHARACTERS[index];
+    el.charInfo.textContent = fullLine(c);
+    if (!quiet) say(fullLine(c));
+  }
+
+  function fillCharacters() {
+    D.CHARACTERS.forEach(function (c, i) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'char';
+      btn.setAttribute('role', 'radio');
+      btn.setAttribute('aria-checked', i === 0 ? 'true' : 'false');
+      btn.textContent = shortLine(c);
+      btn.dataset.index = String(i);
+
+      
+      btn.addEventListener('click', function () {
+        setCandidate(i, true);
+        closeList(true);
+      });
+
+      
+      btn.addEventListener('mouseover', function () {
+        if (!listOpen || candidateIndex === i) return;
+        if (document.activeElement !== btn) btn.focus();
+        setCandidate(i);
+      });
+
+      el.charList.appendChild(btn);
+    });
+
+    el.charList.hidden = true;
+    updateToggleText();
+    el.charInfo.textContent = fullLine(D.CHARACTERS[0]);
+  }
+
+  function selectedIndex() {
+    return chosenIndex;
+  }
+
+  function startGame() {
+    var idx = selectedIndex();
+    var myChar = D.CHARACTERS[idx];
+
+    
+    var others = D.CHARACTERS.filter(function (c) { return c.id !== myChar.id; });
+    var seed = Math.floor(Math.random() * 1000000);
+
+    var botsLine = shuffleIds(others, seed).slice(0, 3);
+    var seat = Math.floor(Math.random() * 4);
+    var lineup = botsLine.slice();
+    lineup.splice(seat, 0, myChar.id);
+
+    state = E.newGame({ count: 4, seed: seed, chars: lineup, fairBots: true });
+    human = seat;
+    seedUsed = seed;
+    charsUsed = lineup;
+    history = [];
+    picks = [];
+    clearSave();
+
+    el.start.hidden = true;
+    el.game.hidden = false;
+    el.log.innerHTML = '';
+    step = null;
+    saidOver = false;
+    say('Drafting a hand. You play as ' + myChar.full + '. Three opponents. Key S — table state, H — help.');
+    beginDraft();
+  }
+
+  
+  var drafting = false;
+
+  function showMyCharacter() {
+    var c = D.CHARACTERS[chosenIndex];
+    var line = document.getElementById('my-character');
+    if (!line) return;
+    line.textContent = 'You play as ' + c.full + '. Health ' + c.hp + ', normal attack damage ' +
+      c.dmg + ', energy ' + c.mana + ', hand ' + c.handLimit + ', shield capacity ' + (c.shieldCap || 5) +
+      '. Passive: ' + c.passive;
+  }
+
+  function beginDraft() {
+    drafting = true;
+    showMyCharacter();
+    el.start.hidden = true;
+    el.game.hidden = false;
+    el.log.innerHTML = '';
+    saidOver = false;
+    render();
+    renderDraft();
+  }
+
+  function renderDraft() {
+    if (!state || state.phase !== 'pick') {
+      drafting = false;
+      say('Hand assembled. The fight begins.');
+      render();
+      maybeStep();
+      return;
+    }
+
+    var owner = E.pickOwner(state);
+    if (owner !== human) {
+      el.turnInfo.textContent = 'Opponents are drafting: ' + state.players[owner].name + '.';
+      E.runBotsPick(state, human);
+      setTimeout(renderDraft, 250);
+      return;
+    }
+
+    var me = state.players[human];
+    var options = E.pickOptions(state);
+
+    el.actions.innerHTML = '';
+    el.options.innerHTML = '';
+    el.prompt.textContent = 'Your hand: ' + me.abilities.length + ' of ' + me.handLimit +
+      '. Choose a card from the pool: a number or the arrows with Enter.';
+
+    options.forEach(function (ab, i) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      var cost = ab.modes ? Math.min.apply(null, ab.modes.map(function (m) { return m.cost; })) : ab.cost;
+      b.textContent = (i + 1) + '. ' + ab.name + ', ' + cost + ' energy' + (ab.desc ? '. ' + ab.desc : '');
+      b.dataset.draft = String(i);
+      b.addEventListener('click', function () { pickCard(i); });
+      el.actions.appendChild(b);
+    });
+
+    var first = el.actions.querySelector('button');
+    if (first) first.focus({ preventScroll: true });
+
+    el.turnInfo.textContent = 'Drafting: left to take ' + (me.handLimit - me.abilities.length) + '.';
+    say('Drafting a hand. Left to take: ' + (me.handLimit - me.abilities.length) +
+      '. In the pool: ' + options.length + ' cards. A number selects, arrows scroll, Enter confirms.');
+  }
+
+  function pickCard(index) {
+    var options = E.pickOptions(state);
+    var ab = options[index];
+    if (!ab) { say('No such card.'); return; }
+    var res = E.pickAbility(state, ab.id);
+    if (!res.ok) { say('Not allowed: ' + res.text); renderDraft(); return; }
+    picks.push(ab.id);
+    saveGame();
+
+    say('Taken: ' + ab.name + '. In hand ' + state.players[human].abilities.length + ' of ' + state.players[human].handLimit + '.');
+    render();
+    renderDraft();
+  }
+
+  function shuffleIds(list, seed) {
+    var arr = list.map(function (c) { return c.id; });
+    var rnd = seed;
+    for (var i = arr.length - 1; i > 0; i--) {
+      rnd = (rnd * 1103515245 + 12345) & 0x7fffffff;
+      var j = rnd % (i + 1);
+      var t = arr[i];
+      arr[i] = arr[j];
+      arr[j] = t;
+    }
+    return arr;
+  }
+
+  function showResult() {
+    var p = state.players[human];
+    var lines = [];
+    lines.push(state.winner === human ? 'You won.' : (state.winner === null ? 'Everyone is out, it\'s a draw.' : 'Winner: ' + state.players[state.winner].name + '.'));
+    lines.push('Rounds: ' + state.round + '.');
+    lines.push('Your result: ' + (p.alive ? 'you survived with ' + p.hp + ' health' : 'you are out') + '.');
+    var survived = state.players.filter(function (q) { return q.alive; });
+    if (survived.length) lines.push('Still at the table: ' + survived.map(function (q) { return q.name + ' ' + q.hp; }).join(', ') + '.');
+    say(lines.join(' ') + ' Key N — new fight.');
+  }
+
+  
+
+  function render() {
+    if (!state) return;
+    var p = state.players[human];
+
+    el.table.innerHTML = '';
+    state.players.forEach(function (q) {
+      var tr = document.createElement('tr');
+      tr.innerHTML =
+        '<td>' + q.name + (q.idx === human ? ' (you)' : '') + '</td>' +
+        '<td>' + D.WORLDS[q.world] + '</td>' +
+        '<td>' + q.dmg + '</td>' +
+        '<td>' + (q.alive ? q.hp + ' of ' + q.maxHp : 'Out') + '</td>' +
+        '<td>' + q.mental + ' of ' + q.maxMental + '</td>' +
+        '<td>' + q.mana + ' of ' + q.maxMana + '</td>' +
+        '<td>' + (q.shield > 0 ? q.shield : 0) + '</td>' +
+        '<td>' + q.hand.length + '</td>';
+      if (q.idx === human) tr.className = 'you';
+      el.table.appendChild(tr);
+    });
+
+    el.turnInfo.textContent = 'Round ' + state.round + '. Cards in your hand: ' +
+      p.abilities.length + ', artifacts: ' + p.hand.length + '.';
+  }
+
+  function statusSummary() {
+    var p = state.players[human];
+    var parts = [];
+    parts.push('You: health ' + p.hp + ' of ' + p.maxHp + ', mental ' + p.mental + ' of ' + p.maxMental +
+      ', energy ' + p.mana + ' of ' + p.maxMana + (p.shield > 0 ? ', shield ' + p.shield : ''));
+    parts.push('Opponents: ' + state.players.filter(function (q) { return q.idx !== human; })
+      .map(function (q) { return q.alive ? q.name + ' ' + q.hp : q.name + ' is out'; }).join(', '));
+    var nbS = E.neighbors(state, human);
+    if (nbS.length === 2) {
+      parts.push('Neighbors: left ' + state.players[nbS[0]].name + ', right ' + state.players[nbS[1]].name);
+    }
+    parts.push('A normal attack deals ' + p.dmg + ' damage');
+    parts.push('Your passive: ' + D.CHARACTERS[chosenIndex].passive);
+    parts.push('Abilities in hand: ' + (p.abilities.length ? p.abilities.map(function (a) { return a.name; }).join(', ') : 'empty'));
+    parts.push('Artifacts: ' + (p.hand.length ? p.hand.map(function (id) { return E.artifactById(id).name; }).join(', ') : 'none'));
+    say(parts.join('. '));
+  }
+
+  
+
+  function currentTurnMine() {
+    return state && !E.isOver(state) && state.turn === human;
+  }
+
+  function actionsFor(p) {
+    var list = [];
+    var nb = E.neighbors(state, p.idx);
+    list.push({ id: 'attack', label: 'Attack a neighbor — ' + p.dmg + ' damage (ends turn)', disabled: nb.length === 0, kind: 'attack', targets: nb });
+    list.push({ id: 'ability', label: 'Ability from hand (ends turn)', disabled: p.abilities.length === 0, kind: 'ability' });
+    list.push({ id: 'artifact', label: 'Use an artifact (ends turn)', disabled: p.hand.length === 0, kind: 'artifact' });
+    list.push({ id: 'exchange', label: 'Exchange an artifact (turn stays with you)', disabled: p.hand.length === 0, kind: 'exchange' });
+    list.push({ id: 'take', label: 'Take an artifact from the deck (ends turn)', disabled: false, kind: 'take' });
+    list.push({ id: 'pass', label: 'Skip turn (ends turn)', disabled: false, kind: 'pass' });
+    return list;
+  }
+
+  function renderActions() {
+    el.actions.innerHTML = '';
+    el.options.innerHTML = '';
+    el.prompt.textContent = '';
+
+    if (E.isOver(state)) {
+      if (!saidOver) {
+        saidOver = true;
+        clearSave();
+        showResult();
+      }
+      el.turnInfo.textContent = 'The fight is over.';
+      return;
+    }
+
+    if (!currentTurnMine()) {
+      var who = state.players[state.turn].name;
+      el.turnInfo.textContent = 'Current turn: ' + who + '.';
+      return;
+    }
+
+    var p = state.players[human];
+    var list = actionsFor(p);
+    list.forEach(function (a, i) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = (i + 1) + '. ' + a.label;
+      b.disabled = a.disabled;
+      b.addEventListener('click', function () { chooseAction(a); });
+      el.actions.appendChild(b);
+    });
+
+    var first = el.actions.querySelector('button:not([disabled])');
+    if (first) first.focus({ preventScroll: true });
+
+    var nbNow = E.neighbors(state, human);
+    var nbText = nbNow.length === 2
+      ? 'Left ' + state.players[nbNow[0]].name + ', right ' + state.players[nbNow[1]].name + '. '
+      : '';
+    el.turnInfo.textContent = nbText + 'Your turn. A normal attack deals ' + p.dmg +
+      ' damage. A number selects an action, arrows scroll, Enter confirms.';
+  }
+
+  function clearStep() {
+    step = null;
+  }
+
+  function menu(options, prompt) {
+    step = { options: options };
+    el.prompt.textContent = prompt;
+    el.options.innerHTML = '';
+    options.forEach(function (o, i) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = (i + 1) + '. ' + o.label;
+      b.addEventListener('click', function () { optionPicked(i); });
+      el.options.appendChild(b);
+    });
+    say(prompt + ' ' + options.map(function (o, i) { return (i + 1) + ', ' + o.label; }).join('. '));
+  }
+
+  function optionPicked(i) {
+    if (!step) return;
+    var o = step.options[i];
+    if (!o) return;
+    var pending = step;
+    clearStep();
+    if (o.run) o.run();
+    else if (pending.after) pending.after(o);
+  }
+
+  function chooseAction(a) {
+    var p = state.players[human];
+
+    if (a.kind === 'attack') {
+      var nbOrder = E.neighbors(state, human);
+      menu(a.targets.map(function (t) {
+        var side = t === nbOrder[0] ? 'left' : 'right';
+        return {
+          label: state.players[t].name + ', ' + side + ', ' + state.players[t].hp + ' health out of ' + state.players[t].maxHp,
+          run: function () { doApply('attack', { target: t }); }
+        };
+      }), 'Who to attack?');
+      return;
+    }
+
+    if (a.kind === 'take') { doApply('take', {}); return; }
+    if (a.kind === 'pass') { doApply('pass', {}); return; }
+
+    if (a.kind === 'ability') {
+      var abilities = p.abilities.map(function (ab, i) {
+        var cost = ab.modes ? Math.min.apply(null, ab.modes.map(function (m) { return m.cost; })) : ab.cost;
+        return {
+          label: ab.name + ', ' + cost + ' energy' + (ab.desc ? '. ' + ab.desc : ''),
+          run: function () { pickAbilityTarget(ab, i); }
+        };
+      });
+      menu(abilities, 'Which ability to use?');
+      return;
+    }
+
+    if (a.kind === 'artifact') {
+      var arts = p.hand.map(function (id, i) {
+        var art = E.artifactById(id);
+        var price = art.world === p.world ? 0 : art.cost;
+        return {
+          label: art.name + ', ' + price + ' mental' + (art.desc ? '. ' + art.desc : ''),
+          run: function () { pickArtifactTarget(art, i); }
+        };
+      });
+      menu(arts, 'Which artifact to use?');
+      return;
+    }
+
+    if (a.kind === 'exchange') {
+      var ex = p.hand.map(function (id, i) {
+        var art = E.artifactById(id);
+        return {
+          label: art.name + ', exchange ' + art.trade,
+          run: function () { pickExchangeMode(i); }
+        };
+      });
+      menu(ex, 'Which artifact to exchange?');
+      return;
+    }
+  }
+
+  
+  function describeOps(ops) {
+    if (!ops || !ops.length) return '';
+    var parts = [];
+    ops.forEach(function (o) {
+      if (o.t === 'dmg') parts.push('damage ' + o.n + (o.who === 'others' ? ' to everyone' : o.who === 'self' ? ' to self' : ''));
+      else if (o.t === 'heal') parts.push('healing ' + o.n);
+      else if (o.t === 'shield') parts.push('shield ' + o.n);
+      else if (o.t === 'extraAction') parts.push('extra action');
+      else if (o.t === 'skip') parts.push('skip turn');
+      else if (o.t === 'energy') parts.push('energy ' + (o.n > 0 ? '+' : '') + o.n);
+      else if (o.t === 'mental') parts.push('mental ' + (o.n > 0 ? '+' : '') + o.n);
+      else if (o.t === 'stealAbility') parts.push('steal ability');
+      else if (o.t === 'stealArtifact') parts.push('steal artifact');
+      else if (o.t === 'gainMaxHp') parts.push('max health ' + o.n);
+    });
+    return parts.join(', ');
+  }
+
+  function needsTargetCard(card) {
+    if (card.modes) return card.modes.some(function (m) { return m.target; });
+    return !!card.target;
+  }
+
+  function pickAbilityTarget(ab, index) {
+    var p = state.players[human];
+
+    if (ab.modes) {
+      var modes = ab.modes.map(function (m, mi) {
+        return {
+          label: m.label + ', ' + m.cost + ' energy. ' + describeOps(m.ops),
+          run: function () { afterMode(ab, index, mi); }
+        };
+      });
+      menu(modes, 'Which variant of ' + ab.name + '?');
+      return;
+    }
+
+    if (ab.reaction) {
+      say('This is a reaction: it triggers by itself, on someone else\'s turn. No need to use it manually.');
+      renderActions();
+      return;
+    }
+
+    if (needsTargetCard(ab)) {
+      var targets = E.playerTargets(state, p).map(function (t) {
+        return { label: t.label + ', ' + state.players[t.index].hp + ' health', run: function () { doApply('ability', { ability: index, target: t.index }); } };
+      });
+      if (!targets.length) { say('No target.'); renderActions(); return; }
+      menu(targets, 'Target who?');
+      return;
+    }
+
+    doApply('ability', { ability: index });
+  }
+
+  function afterMode(ab, index, mi) {
+    var m = ab.modes[mi];
+    var p = state.players[human];
+    if (m.target) {
+      var targets = E.playerTargets(state, p).map(function (t) {
+        return { label: t.label + ', ' + state.players[t.index].hp + ' health', run: function () { doApply('ability', { ability: index, mode: mi, target: t.index }); } };
+      });
+      menu(targets, 'Target who?');
+    } else {
+      doApply('ability', { ability: index, mode: mi });
+    }
+  }
+
+  function pickArtifactTarget(art, index) {
+    var p = state.players[human];
+    if (needsTargetCard(art)) {
+      var targets = E.playerTargets(state, p).map(function (t) {
+        return { label: t.label + ', ' + state.players[t.index].hp + ' health', run: function () { doApply('useArtifact', { artifact: index, target: t.index }); } };
+      });
+      menu(targets, 'Who to target?');
+      return;
+    }
+    doApply('useArtifact', { artifact: index });
+  }
+
+  function pickExchangeMode(index) {
+    var p = state.players[human];
+    var handFull = p.abilities.length >= p.handLimit;
+    var hasCards = p.pool.length > 0 || p.oldDiscard.length > 0;
+
+    var options = [
+      { label: 'Take energy', run: function () { doApply('exchange', { artifact: index, mode: 0 }); } }
+    ];
+
+    if (!handFull && hasCards) {
+      options.push({
+        label: 'Return a discarded ability',
+        run: function () { doApply('exchange', { artifact: index, mode: 1 }); }
+      });
+    } else {
+      var why = handFull ? 'play an ability first, your hand is full' : 'there is nothing to return yet';
+      options.push({
+        label: 'Cannot return an ability: ' + why,
+        run: function () { say('Cannot return an ability: ' + why + '.'); renderActions(); }
+      });
+    }
+
+    menu(options, 'What to get for the artifact?');
+  }
+
+  function doApply(action, picks) {
+    var res = E.apply(state, action, picks);
+    if (res && res.ok) { history.push({ a: action, p: picks }); saveGame(); }
+    if (!res || !res.ok) {
+      say('Not allowed: ' + (res && res.text ? res.text : 'action unavailable'));
+      render();
+      renderActions();
+      return;
+    }
+    say(res.text);
+    addLog(res.text);
+    render();
+    maybeStep();
+  }
+
+  function addLog(text) {
+    var li = document.createElement('li');
+    li.textContent = text;
+    el.log.insertBefore(li, el.log.firstChild);
+  }
+
+  function maybeStep() {
+    render();
+    if (!state || E.isOver(state)) { renderActions(); return; }
+
+    if (state.turn === human) {
+      renderActions();
+      var me = state.players[human];
+      lastTurnSaid = human;
+      say('Your turn. Health ' + me.hp + ' of ' + me.maxHp + ', energy ' + me.mana + ' of ' + me.maxMana +
+        ', shield ' + (me.shield || 0) + '. Actions in hand: abilities ' + me.abilities.length +
+        ', artifacts ' + me.hand.length + '.');
+      return;
+    }
+
+    el.turnInfo.textContent = 'Turn: ' + state.players[state.turn].name + '.';
+    if (lastTurnSaid !== state.turn) {
+      lastTurnSaid = state.turn;
+      say('Turn: ' + state.players[state.turn].name + '.');
+    }
+    if (autoBots) {
+      clearTimeout(botTimer);
+      botTimer = setTimeout(botTurn, 450);
+    } else {
+      el.prompt.textContent = 'Space — give the turn to the bot.';
+    }
+  }
+
+  function botTurn() {
+    if (!state || E.isOver(state)) return;
+    if (state.turn === human) { maybeStep(); return; }
+    var mv = E.botMove(state, 0.2);
+    if (!mv) { maybeStep(); return; }
+    var res = E.apply(state, mv.action, mv.picks);
+    if (res && res.ok) { history.push({ a: mv.action, p: mv.picks }); saveGame(); }
+    if (res && res.text) {
+      addLog(res.text);
+      say(res.text);
+    }
+    render();
+    setTimeout(maybeStep, 350);
+  }
+
+  
+
+  
+  function moveFocus(delta) {
+    var container = step ? el.options : el.actions;
+    var buttons = Array.prototype.slice.call(container.querySelectorAll('button:not([disabled])'));
+    if (!buttons.length) return false;
+    var current = buttons.indexOf(document.activeElement);
+    var next = current < 0 ? (delta > 0 ? 0 : buttons.length - 1) : (current + delta + buttons.length) % buttons.length;
+    buttons[next].focus();
+    return true;
+  }
+
+  
+  function logicalKey(e) {
+    var code = e.code || '';
+
+    if (/^Digit[0-9]$/.test(code)) return code.slice(5);
+    if (/^Numpad[0-9]$/.test(code)) return code.slice(6);
+
+    var letters = {
+      KeyH: 'h', KeyS: 's', KeyR: 'r', KeyN: 'n', KeyC: 'c', KeyM: 'm', KeyP: 'p'
+    };
+    if (letters[code]) return letters[code];
+    if (code === 'Space') return ' ';
+    if (code === 'Escape') return 'escape';
+    if (code === 'Enter' || code === 'NumpadEnter') return 'enter';
+    if (code === 'ArrowUp') return 'arrowup';
+    if (code === 'ArrowDown') return 'arrowdown';
+
+    
+    var raw = e.key ? e.key.toLowerCase() : '';
+    if (raw === 'arrowup' || raw === 'arrowdown') return raw;
+    if (raw === 'spacebar') return ' ';
+    return raw;
+  }
+
+  document.addEventListener('keydown', function (e) {
+    if (e.ctrlKey || e.altKey || e.metaKey) return;
+
+    var pressed = logicalKey(e);
+
+    if (pressed === 'arrowup' || pressed === 'arrowdown') {
+      var delta = pressed === 'arrowdown' ? 1 : -1;
+      if (!state || E.isOver(state)) {
+        if (listOpen) {
+          var chars = Array.prototype.slice.call(document.querySelectorAll('button.char'));
+          if (chars.length) {
+            var cur = chars.indexOf(document.activeElement);
+            var next = cur < 0 ? candidateIndex : (cur + delta + chars.length) % chars.length;
+            chars[next].focus();
+            setCandidate(next);
+            e.preventDefault();
+            return;
+          }
+        }
+      }
+      if (state && !E.isOver(state) && state.turn === human) {
+        if (moveFocus(delta)) { e.preventDefault(); return; }
+      }
+    }
+    var key = pressed;
+
+    
+    if ((key === 'enter' || key === ' ') && (!state || E.isOver(state))) {
+      var focusedEl = document.activeElement;
+
+      if (focusedEl === el.charToggle) {
+        e.preventDefault();
+        if (listOpen) closeList(false);
+        else openList();
+        return;
+      }
+
+      if (focusedEl && focusedEl.classList && focusedEl.classList.contains('char')) {
+        e.preventDefault();
+        setCandidate(Number(focusedEl.dataset.index), true);
+        closeList(true);
+        return;
+      }
+    }
+
+    
+    if (key === 'escape' && (!state || E.isOver(state)) && listOpen) {
+      e.preventDefault();
+      closeList(false);
+      return;
+    }
+
+    if (key === 'm') {
+      soundOn = !soundOn;
+      if (soundBox) soundBox.checked = soundOn;
+      try { localStorage.setItem('soundOn', soundOn ? '1' : '0'); } catch (e) {}
+      say(soundOn ? 'Sound cues are on.' : 'Sound cues are off.');
+      if (soundOn) beep(600, 80);
+      return;
+    }
+
+    if (key === 'p' && state) {
+      var myCharP = D.CHARACTERS[chosenIndex];
+      say('You play as ' + myCharP.full + '. Passive: ' + myCharP.passive +
+        ' Shield capacity ' + (myCharP.shieldCap || 5) + '.');
+      return;
+    }
+
+    if (key === 'h') { document.getElementById('help').scrollIntoView(); say('Help opened.'); return; }
+    if (key === 's' && state) { statusSummary(); return; }
+    if (key === 'r') { repeat(); return; }
+    if (key === 'c' && !state) {
+      resumeGame();
+      return;
+    }
+
+    if (key === 'n') { el.start.hidden = false; el.game.hidden = true; if (listOpen) closeList(false); el.charToggle.focus(); say('Character selection. ' + el.charToggle.textContent); return; }
+
+    if (!state || E.isOver(state)) return;
+
+    if (key === ' ' || key === 'spacebar') {
+      e.preventDefault();
+      if (state.turn !== human) botTurn();
+      return;
+    }
+
+    if (key === 'escape') {
+      if (step) { clearStep(); renderActions(); say('Selection cancelled.'); }
+      return;
+    }
+
+    if (state.turn !== human) {
+      say('Current turn: ' + state.players[state.turn].name + '. Your turn comes after them.');
+      return;
+    }
+
+    var digit = '123456789'.indexOf(pressed);
+    if (digit >= 0) {
+      e.preventDefault();
+      if (drafting) { pickCard(digit); return; }
+      var n = digit;
+      if (step) { optionPicked(n); return; }
+      var p = state.players[human];
+      var list = actionsFor(p);
+      if (list[n] && !list[n].disabled) chooseAction(list[n]);
+      else say('No such action.');
+    }
+  });
+
+  
+
+  fillCharacters();
+  var resumeButton = document.getElementById('resume-button');
+  if (resumeButton) {
+    var saved = loadSave();
+    if (saved) {
+      resumeButton.hidden = false;
+      resumeButton.textContent = 'Continue fight (round ' + Math.max(1, Math.round(saved.history.length / 4)) + ')';
+      resumeButton.addEventListener('click', resumeGame);
+    } else {
+      resumeButton.hidden = true;
+    }
+  }
+
+
+  el.startButton.addEventListener('click', startGame);
+
+  var autoBox = document.getElementById('auto-bots');
+  var soundBox = document.getElementById('sound-on');
+
+  try {
+    if (localStorage.getItem('autoBots') === '0') autoBots = false;
+    if (localStorage.getItem('soundOn') === '1') soundOn = true;
+  } catch (e) {  }
+
+  if (autoBox) {
+    autoBox.checked = autoBots;
+    autoBox.addEventListener('change', function () {
+      autoBots = autoBox.checked;
+      try { localStorage.setItem('autoBots', autoBots ? '1' : '0'); } catch (e) {}
+    });
+  }
+
+  if (soundBox) {
+    soundBox.checked = soundOn;
+    soundBox.addEventListener('change', function () {
+      soundOn = soundBox.checked;
+      try { localStorage.setItem('soundOn', soundOn ? '1' : '0'); } catch (e) {}
+      if (soundOn) beep(600, 80);
+    });
+  }
+
+  if (location.search.indexOf('selftest') >= 0) {
+    window.__game = {
+      state: function () { return state; },
+      finish: function () { render(); renderActions(); },
+      resume: function () { resumeGame(); },
+      seat: function () { return human; },
+      save: function () { saveGame(); }
+    };
+  }
+
+  
+  document.addEventListener('mouseover', function (e) {
+    var node = e.target;
+    if (!node) return;
+    if (node.tagName === 'LABEL' && node.control) node = node.control;
+    else if (node.tagName !== 'BUTTON' && node.tagName !== 'INPUT') return;
+    if (node.disabled) return;
+    if (document.activeElement !== node) node.focus();
+
+    
+    if (node.tagName === 'INPUT' && node.type === 'checkbox') {
+      var lab = document.querySelector('label[for="' + node.id + '"]');
+      var text = lab ? lab.textContent.trim() : '';
+      say((node.checked ? 'On: ' : 'Off: ') + text);
+    }
+  });
+
+  el.charToggle.addEventListener('click', function () {
+    if (listOpen) closeList(false);
+    else openList();
+  });
+
+  say('Character selection screen. Choose a character with the arrows and press the "Start fight" button.');
+})();

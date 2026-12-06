@@ -1,0 +1,287 @@
+CHAR|mirai|title|
+CHAR|mirai|full|Корпорат-манипулятор Мирай
+CHAR|mirai|passive|Раз за ход меняется одним артефактом с любым игроком, не тратя действие. Сначала забирает артефакты киберпанка.
+AB|mirai|podkup|name|Подкуп
+AB|mirai|podkup|desc|выбранная цель не может атаковать Мирай ни обычной атакой, ни способностями до своего следующего хода
+AB|mirai|kontrakt|name|Контракт на устранение
+AB|mirai|kontrakt|desc|метка на цели: любой, кто нанесёт ей урон до вашего следующего хода, восстановит три здоровья
+AB|mirai|audit|name|Системный аудит
+AB|mirai|audit|desc|цель теряет одну менталку; вы видите её артефакты, а если их нет — способности
+AB|mirai|pogloshchenie|name|Поглощение активов
+AB|mirai|pogloshchenie|desc|забирает случайный артефакт цели и лечит четыре здоровья
+AB|mirai|parashyut|name|Золотой парашют
+AB|mirai|parashyut|desc|реакция: при получении урона с здоровьем семь и меньше урон отменяется, лечит пять и даёт четыре щита
+AB|mirai|vrazhdebnoe|name|Враждебное поглощение
+AB|mirai|vrazhdebnoe|desc|четыре урона цели и кража одного её артефакта
+AB|mirai|insayd|name|Инсайдерская сделка
+AB|mirai|insayd|desc|сбрасывает свой артефакт и берёт две карты способностей из колоды
+AB|mirai|shantazh|name|Корпоративный шантаж
+AB|mirai|shantazh|desc|цель либо отдаёт три менталки, артефакт и получает два урона, либо получает шесть урона
+AB|mirai|shantazh|mode0|цель отдаёт ресурсы
+AB|mirai|shantazh|mode1|цель получает шесть урона
+CHAR|hrom|title|
+CHAR|hrom|full|Киборг-наёмник Хром
+CHAR|hrom|passive|Пока у него есть хотя бы одна единица щита, способности и артефакты стоят на одну единицу меньше.
+AB|hrom|overdrive|name|Овердрайв
+AB|hrom|overdrive|desc|на следующем ходу добавляет две единицы к урону атаки или боевой способности
+AB|hrom|samovosstanovlenie|name|Система самовосстановления
+AB|hrom|samovosstanovlenie|desc|восстанавливает четыре здоровья
+AB|hrom|titan|name|Титановое покрытие
+AB|hrom|titan|desc|пять единиц щита, держится до разрушения
+AB|hrom|zalp|name|Залп микрометчиков
+AB|hrom|zalp|desc|по два урона всем остальным
+AB|hrom|shoker|name|Встроенный шокер
+AB|hrom|shoker|desc|два урона цели и минус одна энергия у неё
+AB|hrom|stena|name|Защитный протокол «Стена»
+AB|hrom|stena|desc|поглощает три урона только от способностей и артефактов
+AB|hrom|hladagent|name|Выброс хладагента
+AB|hrom|hladagent|desc|снимает пропуск хода, бьёт по два урона обоим соседям
+AB|hrom|sudnyi|name|Выстрел из пушки судного дня
+AB|hrom|sudnyi|desc|пять урона цели, игнорируя щиты
+CHAR|glyuk|title|
+CHAR|glyuk|full|Нетраннер Глюк
+CHAR|glyuk|passive|Если рука способностей пуста, возвращает две карты без действия.
+AB|glyuk|vzlom|name|Взлом протокола
+AB|glyuk|vzlom|desc|цель сбрасывает одну способность, у неё минус одна энергия
+AB|glyuk|faervol|name|Фаервол
+AB|glyuk|faervol|desc|пять щита; когда щит разрушают, все игроки теряют по одной энергии
+AB|glyuk|peregruzka|name|Перегрузка нейросети
+AB|glyuk|peregruzka|desc|пять урона цели и минус две менталки
+AB|glyuk|virus|name|Вирусная инъекция
+AB|glyuk|virus|desc|цель не может применять артефакты и способности до вашего следующего хода
+AB|glyuk|ddos|name|DDOS атака
+AB|glyuk|ddos|desc|все остальные получают по четыре урона и теряют по две энергии
+AB|glyuk|podmena|name|Подмена трафика
+AB|glyuk|podmena|desc|цель сбрасывает выбранный артефакт
+AB|glyuk|perezagruzka|name|Аварийная перезагрузка
+AB|glyuk|perezagruzka|desc|снимает контроль и запреты, даёт три энергии
+AB|glyuk|sboi|name|Системный сбой
+AB|glyuk|sboi|desc|по три урона всем остальным и дополнительное действие
+CHAR|borya|title|
+CHAR|borya|full|Алкаш-Волшебник «Боря Заливной»
+CHAR|borya|passive|Бьёт с руки на одну единицу слабее. Когда не хватает двух энергии, прибавляет единицу к урону обычной атаки. Когда не хватает четырёх — прибавляет ещё одну, но и сам получает на единицу больше урона от любых источников.
+AB|borya|peregar|name|Огненный перегар
+AB|borya|peregar|desc|три урона цели и ещё два в начале её следующего хода
+AB|borya|barrier|name|Хмельной барьер
+AB|borya|barrier|desc|пять щита; пока он держится, при получении урона любая цель получает один урон
+AB|borya|zakuska|name|Закуска
+AB|borya|zakuska|desc|сбрасывает два артефакта, лечит четыре здоровья и одну менталку
+AB|borya|pyanaya|name|Пьяная траектория
+AB|borya|pyanaya|desc|реакция: входящий направленный урон перенаправляется в соседа атакующего
+AB|borya|tost|name|Тост за здравие
+AB|borya|tost|desc|четыре здоровья себе и два выбранному игроку
+AB|borya|draka|name|Драка со столбом
+AB|borya|draka|desc|по четыре урона обоим соседям и два себе
+AB|borya|sindrom|name|Похмельный синдром
+AB|borya|sindrom|desc|четыре урона цели и минус две менталки
+AB|borya|vihr|name|Запойный вихрь
+AB|borya|vihr|desc|по четыре урона всем остальным и три энергии себе
+CHAR|lyusya|title|
+CHAR|lyusya|full|Инфлюенсер Апокалипсиса Люся Бум
+CHAR|lyusya|passive|Нанеся за одно действие урон по двум и более целям, берёт один артефакт.
+AB|lyusya|strim|name|Стрим на миллион
+AB|lyusya|strim|desc|все остальные теряют по две энергии и по две менталки
+AB|lyusya|hayp|name|Хайповый взрыв
+AB|lyusya|hayp|desc|три урона цели и запрет обычной атаки на её ходу
+AB|lyusya|donat|name|Донатный щит
+AB|lyusya|donat|desc|шесть щита при двух артефактах в руке, иначе три
+AB|lyusya|klikbeyt|name|Кликбейт
+AB|lyusya|klikbeyt|desc|ваш сосед обязан на своём ходу ударить второго вашего соседа, но не вас
+AB|lyusya|toksich|name|Токсичный коммент
+AB|lyusya|toksich|desc|два урона, минус две менталки и одна энергия у цели
+AB|lyusya|raspakovka|name|Распаковка на стриме
+AB|lyusya|raspakovka|desc|сбрасывает артефакт и берёт два новых из колоды
+AB|lyusya|ohota|name|Охота за лайками
+AB|lyusya|ohota|desc|по два урона всем остальным, лечение на весь нанесённый урон
+AB|lyusya|otmena|name|Отмена в прямом эфире
+AB|lyusya|otmena|desc|пять урона, цель теряет всю менталку и сбрасывает все артефакты
+CHAR|grigori|title|
+CHAR|grigori|full|Президент Сверхгуманности Григорий Великий
+CHAR|grigori|passive|С одним артефактом в руке прибавляет единицу к урону атаки, с двумя усиливает лечение на единицу, с тремя получает на единицу меньше урона.
+AB|grigori|pomoshch|name|Гуманитарная помощь
+AB|grigori|pomoshch|desc|четыре здоровья себе и по одному всем остальным
+AB|grigori|nalog|name|Налог на агрессию
+AB|grigori|nalog|desc|все до следующего хода бьют слабее на единицу и платят на единицу больше
+AB|grigori|mirny|name|Мирный договор
+AB|grigori|mirny|desc|цель не может атаковать вас на своём ходу, а вы не можете бить её на следующем своём
+AB|grigori|sankcii|name|Пакет санкций
+AB|grigori|sankcii|desc|один урон, цель теряет две менталки, две энергии и не может применять артефакты
+AB|grigori|byurokrat|name|Бюрократический ад
+AB|grigori|byurokrat|desc|цель сбрасывает способность и артефакт, а если у неё их нет — получает пять урона
+AB|grigori|prinuzhdenie|name|Принуждение к миру
+AB|grigori|prinuzhdenie|desc|пропуск хода; если у цели больше здоровья, она получает разницу до восьми
+AB|grigori|raspil|name|Распил бюджета
+AB|grigori|raspil|desc|сбрасывает артефакт, даёт четыре энергии, две менталки и два здоровья
+AB|grigori|ukaz|name|Запретительный указ
+AB|grigori|ukaz|desc|до вашего следующего хода нельзя играть способности от двух энергии и артефакты от трёх менталки
+CHAR|mag|title|
+CHAR|mag|full|Безумный Маг
+CHAR|mag|passive|Обмен артефакта даёт и энергию, и способность, причём карту маг выбирает сам.
+AB|mag|vspyshka|name|Вспышка Бездны
+AB|mag|vspyshka|desc|шесть урона цели и два себе
+AB|mag|haos|name|Хаотическое заклинание
+AB|mag|haos|desc|на выбор: три урона всем, пять здоровья себе или три энергии себе
+AB|mag|haos|mode0|три урона всем остальным
+AB|mag|haos|mode1|пять здоровья себе
+AB|mag|haos|mode2|три энергии себе
+AB|mag|illyuzii|name|Призыв Иллюзий
+AB|mag|illyuzii|desc|четыре единицы щита
+AB|mag|razryv|name|Разрыв реальности
+AB|mag|razryv|desc|четыре урона всем остальным и дополнительное действие
+AB|mag|mutaciya|name|Мутация
+AB|mag|mutaciya|desc|либо цель бьёт на три меньше, либо вы получаете семь и прибавку к максимуму здоровья
+AB|mag|mutaciya|mode0|ослабить цель
+AB|mag|mutaciya|mode1|усилить себя
+AB|mag|proryv|name|Научный прорыв
+AB|mag|proryv|desc|три щита, две энергии, две менталки и дополнительное действие
+AB|mag|porcha|name|Порча
+AB|mag|porcha|desc|четыре урона цели и сброс двух её способностей
+AB|mag|singulyarnost|name|Перегрузка сингулярности
+AB|mag|singulyarnost|desc|восемь урона цели, по два всем остальным, два себе
+CHAR|grog|title|
+CHAR|grog|full|Тролль-берсеркер Грог
+CHAR|grog|passive|При одиннадцати здоровья и меньше получает на одну единицу больше лечения, при семи и меньше наносит на одну единицу больше урона.
+AB|grog|regeneraciya|name|Троллья регенерация
+AB|grog|regeneraciya|desc|восстанавливает четыре здоровья, а при четырнадцати и меньше — восемь
+AB|grog|krovavaya|name|Кровавая ярость
+AB|grog|krovavaya|desc|теряете два здоровья; на следующем ходу любой ваш урон больше на три
+AB|grog|okamenenie|name|Окаменение кожи
+AB|grog|okamenenie|desc|пять щита; пока держится, весь урон снижается на один
+AB|grog|razmashistyi|name|Размашистый удар дубиной
+AB|grog|razmashistyi|desc|по четыре урона всем остальным игрокам
+AB|grog|rev|name|Обидчивый рёв
+AB|grog|rev|desc|цель на своём ходу обязана ударить Грога на единицу меньше и получает четыре урона
+AB|grog|prevozmoganie|name|Превозмогание боли
+AB|grog|prevozmoganie|desc|снимает контроль и запреты, весь урон до следующего хода снижен на три
+AB|grog|kus|name|Голодный кусь
+AB|grog|kus|desc|три урона, три здоровья себе и кража артефакта
+AB|grog|razh|name|Смертельный раж
+AB|grog|razh|desc|три урона плюс один за каждые четыре недостающие единицы здоровья
+CHAR|zhulien|title|
+CHAR|zhulien|full|Вор-Аристократ «Жюльен»
+CHAR|zhulien|passive|Обычной атакой может украсть один артефакт вместо удара.
+AB|zhulien|lovkost|name|Ловкость рук
+AB|zhulien|lovkost|desc|забирает случайный артефакт у цели
+AB|zhulien|ispodtishka|name|Удар исподтишка
+AB|zhulien|ispodtishka|desc|если у цели есть щит — два урона сквозь щит и три по щиту, иначе пять урона
+AB|zhulien|parirovanie|name|Парирование рапирой
+AB|zhulien|parirovanie|desc|реакция: полностью отменяет входящий удар и возвращает весь урон нападающему
+AB|zhulien|dymovaya|name|Дымовая шашка
+AB|zhulien|dymovaya|desc|до вашего следующего хода вас нельзя бить атакой и способностями, снимает контроль и даёт дополнительное действие
+AB|zhulien|igla|name|Отравленная игла
+AB|zhulien|igla|desc|два урона сразу и три в конце следующего хода цели, если она не вылечится
+AB|zhulien|podmena|name|Подмена карманов
+AB|zhulien|podmena|desc|отдаёт свой артефакт и забирает два чужих
+AB|zhulien|luk|name|Выстрел из лука
+AB|zhulien|luk|desc|восемь урона любой цели без правила соседей
+AB|zhulien|grabezh|name|Благородный грабеж
+AB|zhulien|grabezh|desc|три урона и кража трёх здоровья, трёх менталки и трёх энергии
+CHAR|omnis|title|
+CHAR|omnis|full|Интеллект-сфера Омнис
+CHAR|omnis|passive|Артефакты чужих миров стоят на одну менталку меньше.
+AB|omnis|scan|name|Аналитический скан
+AB|omnis|scan|desc|цель теряет две менталки; вы видите и артефакты, и способности цели
+AB|omnis|pole|name|Силовое поле
+AB|omnis|pole|desc|шесть единиц щита
+AB|omnis|deinteg|name|Дезинтеграция
+AB|omnis|deinteg|desc|шесть урона сквозь щит
+AB|omnis|peregruzka|name|Перегрузка систем
+AB|omnis|peregruzka|desc|цель пропускает свой следующий ход
+AB|omnis|pereliv|name|Энергетический перелив
+AB|omnis|pereliv|desc|две менталки в три энергии или две энергии в три менталки, плюс дополнительное действие
+AB|omnis|pereliv|mode0|менталка в энергию
+AB|omnis|pereliv|mode1|энергия в менталку
+AB|omnis|fazovyi|name|Фазовый сдвиг
+AB|omnis|fazovyi|desc|реакция: полностью игнорирует входящий урон без затрат менталки
+AB|omnis|turel|name|Плазменная турель
+AB|omnis|turel|desc|по три урона обоим соседям
+AB|omnis|veroyatnosti|name|Вычисление вероятностей
+AB|omnis|veroyatnosti|desc|смотрит три верхних артефакта колоды, берёт два и один возвращает наверх
+CHAR|heil|title|
+CHAR|heil|full|Командор дредноута «Варс Хейл»
+CHAR|heil|passive|Складывает до двух карт щита, в сумме до десяти единиц.
+AB|heil|orbital|name|Орбитальный залп
+AB|heil|orbital|desc|по шесть урона всем остальным
+AB|heil|perenapravlenie|name|Перенаправление щитов
+AB|heil|perenapravlenie|desc|семь единиц щита до разрушения
+AB|heil|protivooskol|name|Противоосколочный протокол
+AB|heil|protivooskol|desc|снижает любой получаемый урон на четыре на два хода, но не ниже одной единицы
+AB|heil|perehvatchik|name|Бортовой перехватчик
+AB|heil|perehvatchik|desc|цель не может атаковать вас обычной атакой
+AB|heil|taran|name|Энергетический таран
+AB|heil|taran|desc|четыре урона и минус два щита у цели
+AB|heil|peregruppirovka|name|Тактическая перегруппировка
+AB|heil|peregruppirovka|desc|снимает все негативные эффекты, включая пропуск хода, и лечит четыре здоровья
+AB|heil|veer|name|Веерный залп турелей
+AB|heil|veer|desc|по три урона обоим соседям
+AB|heil|reaktor|name|Резервный реактор дредноута
+AB|heil|reaktor|desc|даёт три менталки и три энергии
+CHAR|etkora|title|
+CHAR|etkora|full|Ксеноморф-псион Эт’Кора
+CHAR|etkora|passive|Ворованные способности стоят на одну энергию меньше.
+AB|etkora|psi|name|Психический всплеск
+AB|etkora|psi|desc|три урона менталке цели, два здоровью и кража одной способности
+AB|etkora|boli|name|Иллюзия боли
+AB|etkora|boli|desc|пропуск хода и три урона
+AB|etkora|klinok|name|Ментальный клинок
+AB|etkora|klinok|desc|пять урона сквозь щит
+AB|etkora|volna|name|Волна ужаса
+AB|etkora|volna|desc|по три урона всем, минус энергия и кража способности у каждого
+AB|etkora|kontrol|name|Контроль разума
+AB|etkora|kontrol|desc|либо цель бьёт любого на две больше, либо три урона и кража карты и артефакта
+AB|etkora|kontrol|mode0|цель бьёт любого
+AB|etkora|kontrol|mode1|урон и кража
+AB|etkora|bronya|name|Психическая броня
+AB|etkora|bronya|desc|четыре единицы щита
+AB|etkora|pozhiranie|name|Пожирание мысли
+AB|etkora|pozhiranie|desc|четыре урона, три здоровья себе и кража двух способностей
+AB|etkora|psihkoz|name|Массовый психоз
+AB|etkora|psihkoz|desc|подчиняет всех: каждый игрок делает одно действие на выбор Эт’Коры, не тратя ресурсов
+ART|klinok|name|Клинок Рассвета
+ART|klinok|desc|четыре урона цели
+ART|shchit_drevnih|name|Щит Древних
+ART|shchit_drevnih|desc|пять единиц щита до разрушения
+ART|eliksir|name|Эликсир Бездны
+ART|eliksir|desc|восстанавливает пять здоровья
+ART|berserk|name|Зелье берсерка
+ART|berserk|desc|на следующем ходу плюс три к урону
+ART|svitok|name|Свиток очищения
+ART|svitok|desc|снимает негативные эффекты, пропуски и запреты
+ART|altar|name|Жертвенный алтарь
+ART|altar|desc|теряете пять здоровья, получаете пять энергии и три действия
+ART|roy|name|Рой дронов
+ART|roy|desc|два урона всем остальным
+ART|energocell|name|Энергоячейка
+ART|energocell|desc|четыре энергии себе, не тратит ход
+ART|zamorozka|name|Протокол «Заморозка»
+ART|zamorozka|desc|цель пропускает ход
+ART|glushilka|name|Глушилка связи
+ART|glushilka|desc|цель не может применять способности
+ART|neyrostim|name|Нейростимулятор
+ART|neyrostim|desc|два действия подряд
+ART|bekdor|name|Бэкдор
+ART|bekdor|desc|возвращает две способности из сброса в руку
+ART|railgun|name|Рельсотрон
+ART|railgun|desc|четыре урона сквозь щит
+ART|life|name|Система жизнеобеспечения
+ART|life|desc|три здоровья и две энергии
+ART|emp|name|Импульс ЭМИ
+ART|emp|desc|все теряют по две энергии
+ART|gravitaciya|name|Гравитационная ловушка
+ART|gravitaciya|desc|соседи получают по два урона и не могут бить вас
+ART|foton|name|Фотонный барьер
+ART|foton|desc|блокирует следующий удар целиком
+ART|skaner|name|Орбитальный сканер
+ART|skaner|desc|смотрит три карты колоды и берёт одну
+ART|uvolnenie|name|Увольнение
+ART|uvolnenie|desc|три урона и минус три энергии
+ART|autsors|name|Аутсорсинг здоровья
+ART|autsors|desc|восстанавливает пять здоровья
+ART|sozvon|name|Бесконечный созвон
+ART|sozvon|desc|пропуск хода и минус две энергии
+ART|dedlayn|name|Горящий дедлайн
+ART|dedlayn|desc|три урона, если у цели два и больше артефактов
+ART|espresso|name|Двойной эспрессо
+ART|espresso|desc|две энергии и снимает пропуск, не тратит ход
+ART|otzyv|name|Токсичный отзыв
+ART|otzyv|desc|минус две менталки и одна энергия у цели

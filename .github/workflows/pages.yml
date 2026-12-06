@@ -27,6 +27,18 @@ jobs:
       - name: Собрать бандл из движка
         run: node game-lab/web/build.mjs
 
+      - name: Собрать страницы правил и лора
+        run: node game-lab/tools/gen-web-pages.mjs
+
+      - name: Собрать английскую версию
+        run: node game-lab/tools/build-en.mjs
+
+      - name: Проверить английские сообщения
+        run: node game-lab/tools/check-en-bundle.mjs 15
+
+      - name: Проверить, что в английских файлах нет русского текста
+        run: node game-lab/tools/build-en.mjs
+
       - name: Проверить, что интерфейс работает с движком
         run: node game-lab/web/smoke.mjs
 

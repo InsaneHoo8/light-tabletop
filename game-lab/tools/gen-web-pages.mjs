@@ -1,4 +1,4 @@
-/* Собирает страницы «Правила игры» и «История миров» из markdown-документов.
+/* Собирает страницы «Правила» и «Лор» на русском и английском.
 
    node game-lab/tools/gen-web-pages.mjs
 */
@@ -56,44 +56,48 @@ function mdToHtml(md) {
   return out.join('\n');
 }
 
-function page(title, intro, body, backHref) {
+function page(cfg) {
+  const alt = cfg.otherHref
+    ? '\n<nav class="lang-switch"><a href="' + cfg.otherHref + '" hreflang="' + cfg.otherLang +
+      '" lang="' + cfg.otherLang + '">' + esc(cfg.otherText) + '</a></nav>\n'
+    : '';
+
   return `<!DOCTYPE html>
-<html lang="ru">
+<html lang="${cfg.lang}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(title)} — Война за Сосиску</title>
+<title>${esc(cfg.title)} — ${esc(cfg.gameTitle)}</title>
 <link rel="stylesheet" href="style.css?v=pages">
 </head>
 <body>
 <nav class="pages-nav">
-  <a href="${backHref}">← Назад к игре</a>
+  <a href="${cfg.backHref}">${esc(cfg.backText)}</a>
 </nav>
-
+${alt}
 <main class="pages">
-  <h1>${esc(title)}</h1>
-
+  <h1>${esc(cfg.title)}</h1>
   <p id="announce" role="status" aria-live="polite" class="visually-hidden"></p>
-${body}
-  <p class="pages-back"><a href="${backHref}">← Назад к игре</a></p>
+${cfg.body}
+  <p class="pages-back"><a href="${cfg.backHref}">${esc(cfg.backText)}</a></p>
 </main>
 </body>
 </html>
 `;
 }
 
-const rulesRaw = fs.readFileSync('game-lab/docs/Промты для нейронки/Правила и механики — всё.md', 'utf8');
+const rulesRu = fs.readFileSync('game-lab/docs/Промты для нейронки/Правила и механики — всё.md', 'utf8');
+const rulesEn = fs.readFileSync('game-lab/tools/en/rules-en.md', 'utf8');
+const loreRu = fs.readFileSync('game-lab/docs/Мир и лор/История миров.md', 'utf8');
+const loreEn = fs.readFileSync('game-lab/docs/Мир и лор/History of the Worlds.md', 'utf8');
 
-/* На странице не нужны заголовок документа и вступительный абзац,
-   а раздел про шкалы заменён описанием характеристик персонажа. */
 function prepareRules(md) {
-  var text = md.replace(/\r\n/g, '\n');
+  let text = md.replace(/\r\n/g, '\n');
 
-  /* убрать первый заголовок и абзац под ним */
   text = text.replace(/^#\s+[^\n]*\n+/, '');
   text = text.replace(/^[^\n#][^\n]*\n+/, '');
 
-  var newSection = [
+  const newSection = [
     '## Характеристики персонажей',
     '',
     'У каждого персонажа в карточке шесть чисел, и каждое что-то решает.',
@@ -108,30 +112,64 @@ function prepareRules(md) {
     ''
   ].join('\n');
 
-  /* заменить блок «Три шкалы» целиком до следующего заголовка */
   text = text.replace(/## Три шкалы\n[\s\S]*?(?=\n## )/, newSection);
 
   return text;
 }
 
-const rulesMd = prepareRules(rulesRaw);
-const loreMd = fs.readFileSync('game-lab/docs/Мир и лор/История миров.md', 'utf8');
+function prepareRulesEn(md) {
+  let text = md.replace(/\r\n/g, '\n');
+  text = text.replace(/^#\s+[^\n]*\n+/, '');
+  text = text.replace(/^[^\n#][^\n]*\n+/, '');
+  return text;
+}
 
-const rulesHtml = page(
-  'Правила игры',
-  '',
-  mdToHtml(rulesMd),
-  'index.html'
-);
+fs.writeFileSync(path.join(OUT, 'rules.html'), page({
+  lang: 'ru',
+  gameTitle: 'Война за Сосиску',
+  title: 'Правила игры',
+  body: mdToHtml(prepareRules(rulesRu)),
+  backHref: 'index.html',
+  backText: '← Назад к игре',
+  otherHref: 'rules-en.html',
+  otherLang: 'en',
+  otherText: 'English version'
+}), 'utf8');
 
-const loreHtml = page(
-  'История миров',
-  'Откуда взялись четыре мира, зачем им Сосиска и почему они до сих пор не договорились.',
-  mdToHtml(loreMd),
-  'index.html'
-);
+fs.writeFileSync(path.join(OUT, 'rules-en.html'), page({
+  lang: 'en',
+  gameTitle: 'War for the Sausage',
+  title: 'Rules of the game',
+  body: mdToHtml(prepareRulesEn(rulesEn)),
+  backHref: 'index-en.html',
+  backText: '← Back to the game',
+  otherHref: 'rules.html',
+  otherLang: 'ru',
+  otherText: 'Русская версия'
+}), 'utf8');
 
-fs.writeFileSync(path.join(OUT, 'rules.html'), rulesHtml, 'utf8');
-fs.writeFileSync(path.join(OUT, 'lore.html'), loreHtml, 'utf8');
+fs.writeFileSync(path.join(OUT, 'lore.html'), page({
+  lang: 'ru',
+  gameTitle: 'Война за Сосиску',
+  title: 'История миров',
+  body: mdToHtml(loreRu),
+  backHref: 'index.html',
+  backText: '← Назад к игре',
+  otherHref: 'lore-en.html',
+  otherLang: 'en',
+  otherText: 'English version'
+}), 'utf8');
 
-console.log('страницы собраны: rules.html и lore.html');
+fs.writeFileSync(path.join(OUT, 'lore-en.html'), page({
+  lang: 'en',
+  gameTitle: 'War for the Sausage',
+  title: 'History of the Worlds',
+  body: mdToHtml(loreEn),
+  backHref: 'index-en.html',
+  backText: '← Back to the game',
+  otherHref: 'lore.html',
+  otherLang: 'ru',
+  otherText: 'Русская версия'
+}), 'utf8');
+
+console.log('страницы собраны: rules.html, rules-en.html, lore.html, lore-en.html');

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>War for the Sausage</title>
+<link rel="stylesheet" href="style.css?v=20261205-2">
+</head>
+<body>
+<header>
+  <h1>War for the Sausage</h1>
+
+    <nav class="lang-switch" aria-label="Interface language">
+      <a href="index.html" hreflang="ru" lang="ru">Русская версия</a>
+    </nav>
+
+    <nav class="pages-links" aria-label="Game sections">
+      <a href="rules-en.html">Game rules</a>
+      <a href="lore-en.html">World history</a>
+    </nav>
+  <p class="sub">Choose a character and play against three bots. Controls work with both keyboard and mouse.</p>
+</header>
+
+<main>
+  <section id="start" aria-labelledby="start-h">
+    <h2 id="start-h">Character selection</h2>
+    <p class="sub">Press Enter on a character row to open the list. Arrows scroll, Enter confirms the choice, Escape cancels. After a choice the list closes.</p>
+
+    <p>
+      <button type="button" id="char-toggle" aria-expanded="false" aria-controls="char-list">
+        Character: none selected. Press Enter to change.
+      </button>
+    </p>
+
+    <fieldset class="chars">
+      <legend>Character list</legend>
+      <div id="char-list" role="radiogroup" aria-labelledby="start-h" hidden></div>
+    </fieldset>
+
+    <p id="char-info" class="info" role="status" aria-live="polite"></p>
+
+    <fieldset class="opts">
+      <legend>Settings</legend>
+      <p>
+        <label for="auto-bots"><input type="checkbox" id="auto-bots" checked> Bots move on their own after a short pause</label>
+      </p>
+      <p>
+        <label for="sound-on"><input type="checkbox" id="sound-on"> Sound cues for hits, shields and healing (key M)</label>
+      </p>
+    </fieldset>
+
+    <p>
+      <button type="button" id="start-button">Start fight</button>
+      <button type="button" id="resume-button" hidden>Continue fight</button>
+    </p>
+  </section>
+
+  <section id="game" hidden aria-labelledby="game-h">
+    <h2 id="game-h">Fight</h2>
+
+    <p id="status-line" role="status" aria-live="polite" aria-atomic="true" class="status"></p>
+
+    <p id="my-character" class="info"></p>
+
+    <h3>Your turn</h3>
+    <p id="turn-info"></p>
+    <div id="actions" class="actions"></div>
+    <p id="prompt" aria-live="polite"></p>
+    <div id="options" class="options"></div>
+
+    <h3>Table</h3>
+    <table>
+      <caption>Normal attack damage, health, shield, mental and energy of all participants</caption>
+      <thead>
+        <tr>
+          <th scope="col">Fighter</th>
+          <th scope="col">World</th>
+          <th scope="col">Damage</th>
+          <th scope="col">Health</th>
+          <th scope="col">Mental</th>
+          <th scope="col">Energy</th>
+          <th scope="col">Shield</th>
+          <th scope="col">Artifacts</th>
+        </tr>
+      </thead>
+      <tbody id="table-body"></tbody>
+    </table>
+
+    <h3>Battle log</h3>
+    <ol id="log" class="log"></ol>
+  </section>
+
+  <section id="help" aria-labelledby="help-h">
+    <h2 id="help-h">Controls</h2>
+    <ul>
+      <li>Seating is random: you do not always move first.</li>
+      <li>At the start of the fight you draft a hand: from the eight cards of your pool you take as many as your limit allows. A number takes a card, arrows scroll, Enter confirms.</li>
+      <li>Numbers 1–6 — actions. If an action requires a choice, the next numbers choose the target, ability or artifact.</li>
+      <li>Up and down arrows — scroll action buttons and choice options.</li>
+      <li>S — table state: your numbers, opponents, hand. P — your character and their passive.</li>
+      <li>R — repeat the last message.</li>
+      <li>N — return to character selection.</li>
+      <li>C — continue a saved game. The game saves itself after every turn.</li>
+      <li>Escape — cancel the selection.</li>
+      <li>Space — give the turn to the bot if auto-advance is off.</li>
+      <li>M — sound cues. H — this help.</li>
+    </ul>
+  </section>
+
+  <p id="announce" role="status" aria-live="polite" aria-atomic="true" class="visually-hidden"></p>
+</main>
+
+<noscript><p>JavaScript is required to play.</p></noscript>
+
+<script src="bundle-en.js"></script>
+<script src="app-en.js"></script>
+</body>
+</html>

@@ -1,0 +1,121 @@
+# Rules and mechanics
+
+## About the game
+
+A tabletop game for three to six players; everyone plays for themselves. Four worlds collided in one fight: fantasy, cyberpunk, space, and Earth 404 — a caricature of reality where offices matter more than temples.
+
+Whoever remains last alive wins. The game runs to the end, with no points and no shared places. If everyone is eliminated at the same time, the game is a draw.
+
+## Character stats
+
+Every character has six numbers on their card, and each one decides something.
+
+- **Health** — how much damage the character can take. Zero means elimination.
+- **Basic attack damage** — how much health a basic attack deals.
+- **Energy** — spent on your own abilities.
+- **Mental** — spent on artifacts from other worlds. Your own artifacts are free.
+- **Shield capacity** — the maximum number of shield points a character can hold.
+- **Hand limit** — how many ability cards the character draws when building their hand, and how many they can hold.
+
+## Resource caps
+
+Each character has their own maximum energy and mental. Recovery above the cap does nothing: the excess is simply lost. Health also cannot rise above its maximum.
+
+## Start of the game
+
+Each character has a personal pool of 8 abilities. Before the game, players take turns building a hand from their pool up to the limit shown on their card. The order goes around the table.
+
+After the hands are built, every player is dealt one artifact from the deck.
+
+## Turn structure
+
+Players take turns around the table. On your turn you perform exactly one action:
+
+- Attack a neighbour.
+- Take an artifact from the deck.
+- Use an artifact.
+- Use an ability.
+- Exchange an artifact.
+- Pass.
+
+After the action the turn passes to the next living player. Eliminated players are skipped.
+
+## Attack
+
+A basic attack only hits neighbours — the player to your left or right. You cannot hit across the table. Basic attack damage is shown on the character card.
+
+Abilities and artifacts are not limited this way: they hit whoever the card names.
+
+## Abilities
+
+Abilities are a character's personal cards, collected in their pool. A used card goes to the discard pile and does not return by itself during the game.
+
+The pool and the discard pile are different lists: the pool is what you built your hand from, the discard pile is what has already been played. You can only refill your hand by exchanging an artifact: return one card from the discard pile to your hand if the hand limit allows.
+
+Some abilities offer a choice of mode. The player declares the mode before using the card; the cost may differ between modes.
+
+## Exchanging an artifact
+
+Exchange is a separate action, but it does not end your turn: the player discards the card and immediately performs their main action.
+
+When exchanging, the player chooses one of two:
+
+- gain energy equal to the card's trade value, but not above their cap;
+- return one discarded ability to their hand, if the hand limit allows.
+
+After the exchange the card goes to the shared artifact discard pile.
+
+## Artifacts
+
+The deck holds 24 cards: 6 for each of the four worlds. When the deck runs out, the discard pile is shuffled into a new one.
+
+An artifact from your own world is free. An artifact from another world costs mental equal to its price — from one to four points. Not enough mental means the card cannot be used.
+
+There is no limit on how many artifacts you may hold.
+
+## Reactions
+
+A reaction is a card played out of turn, during someone else's turn, when its condition is met. It does not cost an action and triggers automatically if the card is in hand and there is enough energy.
+
+Reactions trigger on taking damage, on being hit by a character, and on health falling below a threshold. A reaction goes to the discard pile like any other ability.
+
+## Shields
+
+A shield absorbs damage instead of health. Shields do not stack: a character has one active shield card, and until it is discarded no new one can be placed.
+
+A shield lasts until it is broken. It has no time limit.
+
+At the start of the game everyone has zero shield. Shield comes only from cards and artifacts and does not regenerate by itself.
+
+## Shield capacity
+
+Every character has their own shield ceiling. It is written on the character card and does not change during the game.
+
+Heil has a capacity of ten: he can stack two shield cards, and the second is added to the first. Lyusya and Omnis have a capacity of six, everyone else five.
+
+Everyone except Heil has one shield card: while a shield holds, no new shield card can be placed.
+
+Shield beyond the capacity is cut off and does not carry over.
+
+Piercing damage goes straight through the shield into health and does not consume the shield.
+
+## Special mechanics
+
+- **Delayed damage.** A card places a debuff on the target, and the target carries it until their turn. If the target uses any card that restores health during their turn, the debuff is removed and the card goes to the discard pile. If not, at the end of their turn the target takes the debuff damage and the card goes to the discard pile.
+- **Contract mark.** A marked target heals whoever hits it.
+- **Bans.** A target may be deprived of basic attacks, abilities, or artifacts until their next turn.
+- **Bonus damage.** A card with a boost stays in front of the player and adds to damage on their next turn, from any source.
+- **Extra action.** Allows one more action during the same turn.
+- **Skip.** The target loses their next turn.
+- **Theft.** Artifacts and abilities move from the target to the player who used the card. A stolen ability, once used, goes to the discard pile of its former owner, not of the player who used it.
+- **Mind control.** The chosen player hits the named target with their damage.
+- **Tax.** Until their next turn the target pays one more for their cards.
+- **Ban on expensive cards.** While active, nobody can play cards of the named cost or higher.
+
+## Resolution order
+
+First the defender's reaction triggers. Then the shield absorbs the damage. Then the remainder is subtracted from health, taking damage reduction into account. Death occurs at zero health: an eliminated player no longer takes turns and cannot be targeted.
+
+## Not implemented yet
+
+The Sausage as a victory condition is not implemented: for now the game runs to the last player standing. Returning abilities by discarding two artifacts is also not implemented — the hand is refilled only by exchange.

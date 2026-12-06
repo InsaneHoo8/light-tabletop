@@ -1,0 +1,386 @@
+rules: 163
+phrases: 67
+lines in engine-ru.txt: 143
+auto candidates: 129
+manual completions: 21
+skipped (ternary / fromWhere / truncated): 7
+extra messages (prompts, status): 13
+unique candidates checked: 153
+candidates matching more than one rule (ordered, specific first): 20
+
+UNCOVERED (non-gap): 0
+
+--- candidates matched by more than one rule ---
+RU: Контракт: Хром восстанавливает 3.
+  rule #28 wins: Contract: $1 restores $2.
+  other matching rules: #34 -> $1 restores $2.
+RU: Щит 3: 3 из 3.
+  rule #25 wins: Shield $1: $2 of $3.
+  other matching rules: #94 -> : $1 of $2
+RU: Хром забирает способность «Карта» сверх лимита руки.
+  rule #4 wins: $1 takes the ability "$2" over the hand limit.
+  other matching rules: #74 -> $1 takes $2.
+RU: Хром забирает способность «Карта».
+  rule #5 wins: $1 takes the ability "$2".
+  other matching rules: #74 -> $1 takes $2.
+RU: Хром сбрасывает контроль и запреты.
+  rule #55 wins: $1 clears control effects and restrictions.
+  other matching rules: #76 -> $1 discards $2.
+RU: Цель бьёт слабее на 3.
+  rule #41 wins: The target hits for $1 less.
+  other matching rules: #71 -> $1 hits $2.
+RU: Психоз: Хром бьёт способностью «Карта».
+  rule #48 wins: Psychosis: $1 attacks with the ability "$2".
+  other matching rules: #71 -> $1 hits $2.
+RU: Психоз: Хром применяет Карта.
+  rule #49 wins: Psychosis: $1 uses $2.
+  other matching rules: #77 -> $1 uses $2.
+RU: Психоз: Хром бьёт обычной атакой.
+  rule #52 wins: Psychosis: $1 attacks with a basic attack.
+  other matching rules: #71 -> $1 hits $2.
+RU: Хром сбрасывает 3 артефактов.
+  rule #53 wins: $1 discards $2 artifacts.
+  other matching rules: #76 -> $1 discards $2.
+RU: Хром сбрасывает все артефакты.
+  rule #54 wins: $1 discards all artifacts.
+  other matching rules: #76 -> $1 discards $2.
+RU: Хром меняется: отдаёт Карта и берёт Карта.
+  rule #73 wins: $1 swaps: gives $2 and takes $3.
+  other matching rules: #75 -> $1 gives $2.
+RU: Хром смотрит карты Грог. Артефакты: Карта, Карта. Способности: Способность, Способность.
+  rule #62 wins: $1 looks at $2's cards. Artifacts: $3. Abilities: $4.
+  other matching rules: #90 -> Abilities: $1.
+RU: Хром смотрит карты Грог. Артефакты: нет. Способности: нет.
+  rule #59 wins: $1 looks at $2's cards. No artifacts. No abilities.
+  other matching rules: #60 -> $1 looks at $2's cards. Artifacts: $3. No abilities. | #61 -> $1 looks at $2's cards. No artifacts. Abilities: $3. | #62 -> $1 looks at $2's cards. Artifacts: $3. Abilities: $4. | #90 -> Abilities: $1.
+RU: Хром смотрит карты Грог. Артефакты: Карта. Способности: нет.
+  rule #60 wins: $1 looks at $2's cards. Artifacts: $3. No abilities.
+  other matching rules: #62 -> $1 looks at $2's cards. Artifacts: $3. Abilities: $4. | #90 -> Abilities: $1.
+RU: Хром смотрит карты Грог. Артефакты: нет. Способности: Способность.
+  rule #61 wins: $1 looks at $2's cards. No artifacts. Abilities: $3.
+  other matching rules: #62 -> $1 looks at $2's cards. Artifacts: $3. Abilities: $4. | #90 -> Abilities: $1.
+RU: Хром смотрит верх колоды: колода пуста.
+  rule #63 wins: $1 looks at the top of the deck: the deck is empty.
+  other matching rules: #64 -> $1 looks at the top of the deck: $2.
+RU: Хром применяет «Способность» — Вариант.
+  rule #7 wins: $1 uses "$2" — $3.
+  other matching rules: #77 -> $1 uses $2.
+RU: Хром применяет «Способность».
+  rule #8 wins: $1 uses "$2".
+  other matching rules: #77 -> $1 uses $2.
+RU: Ваш ход, круг 3. Вы Хром. Здоровье 5 из 6. Менталка 3 из 4. Энергия 2 из 3. Остальные — Грог: 4 из 5; Люся: выбыл. Артефактов в руке: 2. Способности: Способность за 1; Другая за 2.
+  rule #86 wins: Your turn, round $1. You are $2.
+  other matching rules: #87 -> Health $1 of $2. | #88 -> Mental $1 of $2. Energy $3 of $4. | #89 -> Others:  | #90 -> Abilities: $1. | #92 -> Artifacts in hand: $1. | #93 ->  for $1 | #94 -> : $1 of $2 | #95 -> : eliminated
+
+KNOWN GAP (statusText single line): 1
+  RU: Ваш ход, круг 3. Вы Хром. Здоровье 5 из 6. Менталка 3 из 4. Энергия 2 из 3. Остальные — Грог: 4 из 5; Люся: выбыл. Артефактов в руке: 2. Способности: Способность за 1; Другая за 2.
+  now: Your turn, round 3. You are Хром. Health 5 of 6. Mental 3 of 4. Energy 2 of 3. Others: Грог: 4 of 5; Люся: eliminated. Artifacts in hand: 2. Abilities: Способность for 1; Другая for 2.
+  cyrillic left (runtime values excluded): false
+
+--- unique candidate -> translation ---
+[auto] Выбор уже закончен.
+   -> The choice is already over.
+[auto] Некому выбирать.
+   -> No one can choose.
+[auto] Такой способности нет в вашем пуле.
+   -> That ability is not in your pool.
+[auto] Рука заполнена.
+   -> Your hand is full.
+[auto] Хром берёт в руку «Карта».
+   -> Хром takes "Карта" into hand.
+[auto] Щит 3 разрушен, карта уходит в сброс.
+   -> Shield 3 destroyed, the card goes to the discard pile.
+[auto] Щит разрушен: все теряют по 3 энергии.
+   -> Shield destroyed: everyone loses 3 energy.
+[auto] Щит разрушен: Хром теряет 3 энергии.
+   -> Shield destroyed: Хром loses 3 energy.
+[auto] Защита 3 гасит 3.
+   -> Defense 3 absorbs 3.
+[auto] Хром получает 3. Осталось 3 из 3.
+   -> Хром takes 3 damage. 3 of 3 health left.
+[auto] Контракт: Хром восстанавливает 3.
+   -> Contract: Хром restores 3.
+[auto] Хром выбывает.
+   -> Хром is eliminated.
+[auto] Его артефакты уходят в сброс: 3.
+   -> Their artifacts go to the discard pile: 3.
+[auto] Хром играет реакцию «Карта».
+   -> Хром plays the reaction "Карта".
+[auto] Урон отменён, Хром восстанавливает 3 и получает щит.
+   -> Damage cancelled: Хром restores 3 and gains a shield.
+[auto] Хром полностью игнорирует урон, теряя две менталки.
+   -> Хром ignores the damage completely, losing two mental.
+[auto] Парирование: весь удар возвращается нападающему.
+   -> Parry: the whole hit goes back to the attacker.
+[auto] Пьяная траектория: урон уходит в соседа атакующего.
+   -> Drunk trajectory: the damage goes to the attacker's neighbor.
+[auto] Прибавка к урону: +3.
+   -> Damage bonus: +3.
+[auto] Хайп: Люся берёт артефакт.
+   -> Hype: Lyusya takes an artifact.
+[auto] Хайп: рука артефактов полна.
+   -> Hype: the artifact hand is full.
+[auto] Хром восстанавливает 3 за задетую цель.
+   -> Хром restores 3 per target hit.
+[auto] Хром восстанавливает 3.
+   -> Хром restores 3.
+[auto] Щит 3 срезан на 3.
+   -> Shield 3 cut by 3.
+[auto] Хром восстанавливает 3, теперь 3.
+   -> Хром restores 3, now 3.
+[auto] Отложенный урон снят лечением.
+   -> The delayed damage was removed by healing.
+[auto] Активная карта щита уже есть.
+   -> A shield card is already active.
+[auto] Щит 3: 3 из 3.
+   -> Shield 3: 3 of 3.
+[auto] Щит 3 уменьшен до 3.
+   -> Shield 3 reduced to 3.
+[auto] Хром: энергия 3.
+   -> Хром: energy 3.
+[auto] Хром: менталка 3.
+   -> Хром: mental 3.
+[auto] Пропуск хода.
+   -> Turn skipped.
+[auto] Дебаф: 3 урона в конце хода цели, если не вылечится.
+   -> Debuff: 3 damage at the end of the target's turn if not healed.
+[auto] Запрет обычной атаки.
+   -> Basic attacks are forbidden.
+[auto] Запрет способностей.
+   -> Abilities are forbidden.
+[auto] Запрет артефактов.
+   -> Artifacts are forbidden.
+[auto] Хром забирает Карта.
+   -> Хром takes Карта.
+[auto] Хром отдаёт Карта.
+   -> Хром gives Карта.
+[auto] Артефактов нет.
+   -> No artifacts.
+[auto] Хром сбрасывает Карта.
+   -> Хром discards Карта.
+[auto] Хром теряет способность «Карта».
+   -> Хром loses the ability "Карта".
+[auto] Хром забирает способность «Карта» сверх лимита руки.
+   -> Хром takes the ability "Карта" over the hand limit.
+[auto] Хром забирает способность «Карта».
+   -> Хром takes the ability "Карта".
+[auto] Ворованных уже шесть, карта остаётся у цели.
+   -> Six already stolen, the card stays with the target.
+[auto] Хром возвращает «Карта».
+   -> Хром returns "Карта".
+[auto] Хром берёт «Карта» из колоды.
+   -> Хром draws "Карта" from the deck.
+[auto] Хром сбрасывает контроль и запреты.
+   -> Хром clears control effects and restrictions.
+[auto] Урон следующей атаки увеличен на 3.
+   -> Next attack damage increased by 3.
+[auto] Цель бьёт слабее на 3.
+   -> The target hits for 3 less.
+[auto] Получаемый урон снижен на 3 на 3 хода.
+   -> Damage taken reduced by 3 for 3 turns.
+[auto] Следующий удар будет заблокирован.
+   -> The next hit will be blocked.
+[auto] Хром получает дополнительное действие.
+   -> Хром gains an extra action.
+[auto] Метка контракта на Хром.
+   -> Contract mark on Хром.
+[auto] Цель платит больше до вашего следующего хода.
+   -> The target pays more until your next turn.
+[auto] Цель обязана ударить в ответ.
+   -> The target must strike back.
+[auto] Хром бьёт Хром.
+   -> Хром hits Хром.
+[auto] Цель обязана атаковать соседа.
+   -> The target must attack a neighbor.
+[auto] Дорогие карты запрещены до вашего следующего хода.
+   -> Expensive cards are forbidden until your next turn.
+[auto] Запрет: способности от 3, артефакты от 3.
+   -> Ban: abilities from 3, artifacts from 3.
+[auto] Психоз: Хром бьёт способностью «Карта».
+   -> Psychosis: Хром attacks with the ability "Карта".
+[auto] Психоз: Хром применяет Карта.
+   -> Psychosis: Хром uses Карта.
+[auto] Психоз: Хром ставит щит.
+   -> Psychosis: Хром raises a shield.
+[auto] Психоз: Хром лечится.
+   -> Psychosis: Хром heals.
+[auto] Психоз: Хром бьёт обычной атакой.
+   -> Psychosis: Хром attacks with a basic attack.
+[auto] Все платят больше и бьют слабее.
+   -> Everyone pays more and hits weaker.
+[auto] Хром усиливает свой урон на 3 на 3 хода.
+   -> Хром boosts their damage by 3 for 3 turns.
+[auto] Хром: артефактов нет.
+   -> Хром: no artifacts.
+[auto] Хром сбрасывает 3 артефактов.
+   -> Хром discards 3 artifacts.
+[auto] Хром сбрасывает все артефакты.
+   -> Хром discards all artifacts.
+[auto] Цель обязана ударить соседа.
+   -> The target must hit a neighbor.
+[auto] Хром прибавляет здоровья и максимум на 3, теперь 3 из 3.
+   -> Хром gains 3 health and max health, now 3 of 3.
+[auto] Хром на следующем ходу не сможет бить Хром.
+   -> Хром won't be able to hit Хром next turn.
+[auto] Старый сброс артефактов перемешан в колоду.
+   -> The old artifact discard was shuffled into the deck.
+[auto] Новый сброс артефактов перемешан в колоду.
+   -> The new artifact discard was shuffled into the deck.
+[auto] Артефактов больше нет.
+   -> No artifacts left.
+[auto] Партия окончена.
+   -> The game is over.
+[auto] Сейчас не ваш ход.
+   -> It's not your turn.
+[auto] Обычная атака запрещена.
+   -> Basic attacks are forbidden.
+[auto] Только Жюльен умеет красть вместо удара.
+   -> Only Julien can steal instead of attacking.
+[auto] Нужна цель.
+   -> A target is required.
+[auto] У цели нет артефактов.
+   -> The target has no artifacts.
+[auto] Бить можно только соседа.
+   -> You can only hit a neighbor.
+[auto] Хром крадёт Карта вместо удара.
+   -> Хром steals Карта instead of attacking.
+[auto] Мирный договор: эту цель бить нельзя до конца хода.
+   -> Peace treaty: this target cannot be hit until the end of the turn.
+[auto] Соседей нет.
+   -> There are no neighbors.
+[auto] Хром атакует Хром.
+   -> Хром attacks Хром.
+[auto] Нет такой способности.
+   -> No such ability.
+[auto] Способности запрещены.
+   -> Abilities are forbidden.
+[auto] Не выбран вариант.
+   -> No option selected.
+[auto] Нет такого варианта.
+   -> No such option.
+[auto] Запретительный указ: карта слишком дорогая.
+   -> Restrictive decree: the card is too expensive.
+[auto] Способности такой стоимости запрещены.
+   -> Abilities of that cost are forbidden.
+[auto] Не хватает энергии: нужно 3, есть 3.
+   -> Not enough energy: need 3, have 3.
+[auto] Нужно артефактов в руке: 3, есть 3.
+   -> Need 3 artifacts in hand, have 3.
+[auto] Щит уже активен, новую карту щита ставить нельзя.
+   -> A shield is already active; you cannot play another shield card.
+[auto] Нет такого артефакта.
+   -> No such artifact.
+[auto] Артефакты запрещены.
+   -> Artifacts are forbidden.
+[auto] Артефакты такой цены запрещены.
+   -> Artifacts of that price are forbidden.
+[auto] Не хватает менталки: нужно 3.
+   -> Not enough mental: need 3.
+[auto] Хром применяет Карта.
+   -> Хром uses Карта.
+[auto] Только Мирай умеет меняться.
+   -> Only Mirai can swap.
+[auto] Раз за ход.
+   -> Once per turn.
+[auto] Нужен другой игрок.
+   -> Another player is required.
+[auto] Хром меняется: отдаёт Карта и берёт Карта.
+   -> Хром swaps: gives Карта and takes Карта.
+[auto] Только Глюк умеет это.
+   -> Only Glyuk can do that.
+[auto] Рука не пуста.
+   -> Your hand is not empty.
+[auto] Брать нечего.
+   -> Nothing to take.
+[auto] Хром восстанавливает 3 способности без действия.
+   -> Хром restores 3 abilities without using an action.
+[auto] Рука артефактов полна: 3.
+   -> Artifact hand full: 3.
+[auto] Колода пуста.
+   -> The deck is empty.
+[auto] Хром берёт артефактов: 3.
+   -> Хром draws 3 artifacts.
+[auto] Нечего обменивать.
+   -> Nothing to trade.
+[auto] Рука заполнена: сначала сыграйте способность, потом возвращайте.
+   -> Your hand is full: play an ability first, then return cards.
+[auto] Возвращать нечего: свежий пул и старый сброс пусты. Из нового сброса брать нельзя, пока не закончится старый.
+   -> Nothing to return: the fresh pool and the old discard pile are empty. You cannot take from the new discard until the old one is gone.
+[auto] Хром обменивает Карта на энергию.
+   -> Хром trades Карта for energy.
+[auto] Неизвестное действие.
+   -> Unknown action.
+[auto] Отложенный урон по Хром срабатывает.
+   -> Delayed damage on Хром triggers.
+[auto] Хром пропускает ход.
+   -> Хром skips a turn.
+[manual] Хром: щит поглотил 3, осталось 2.
+   -> Хром: the shield absorbed 3, 2 left.
+[manual] Хром: щит поглотил 3, щит разрушен.
+   -> Хром: the shield absorbed 3 and broke.
+[manual] Хром берёт из колоды: Карта, Карта.
+   -> Хром draws from the deck: Карта, Карта.
+[manual] Хром не может взять артефакт: рука полна или колода пуста.
+   -> Хром can't draw an artifact: hand full or deck empty.
+[manual] Хром смотрит карты Грог. Артефакты: Карта, Карта. Способности: Способность, Способность.
+   -> Хром looks at Грог's cards. Artifacts: Карта, Карта. Abilities: Способность, Способность.
+[manual] Хром смотрит карты Грог. Артефакты: нет. Способности: нет.
+   -> Хром looks at Грог's cards. No artifacts. No abilities.
+[manual] Хром смотрит карты Грог. Артефакты: Карта. Способности: нет.
+   -> Хром looks at Грог's cards. Artifacts: Карта. No abilities.
+[manual] Хром смотрит карты Грог. Артефакты: нет. Способности: Способность.
+   -> Хром looks at Грог's cards. No artifacts. Abilities: Способность.
+[manual] Хром смотрит верх колоды: Карта, Карта.
+   -> Хром looks at the top of the deck: Карта, Карта.
+[manual] Хром смотрит верх колоды: колода пуста.
+   -> Хром looks at the top of the deck: the deck is empty.
+[manual] Хром применяет «Способность» — Вариант.
+   -> Хром uses "Способность" — Вариант.
+[manual] Хром применяет «Способность».
+   -> Хром uses "Способность".
+[manual] Хром обменивает Карта и получает «Способность» из свежего пула по выбору, а также 3 энергии.
+   -> Хром trades Карта and gets "Способность" from the fresh pool (their choice), plus 3 energy.
+[manual] Хром обменивает Карта и получает «Способность» из старого сброса по выбору, а также 3 энергии.
+   -> Хром trades Карта and gets "Способность" from the old discard pile (their choice), plus 3 energy.
+[manual] Хром обменивает Карта и получает «Способность» из свежего пула, а также 3 энергии.
+   -> Хром trades Карта and gets "Способность" from the fresh pool, plus 3 energy.
+[manual] Хром обменивает Карта и получает «Способность» сверху старого сброса, а также 3 энергии.
+   -> Хром trades Карта and gets "Способность" from the top of the old discard pile, plus 3 energy.
+[manual] Хром обменивает Карта и берёт «Способность» из свежего пула по выбору.
+   -> Хром trades Карта and takes "Способность" from the fresh pool (their choice).
+[manual] Хром обменивает Карта и берёт «Способность» из старого сброса по выбору.
+   -> Хром trades Карта and takes "Способность" from the old discard pile (their choice).
+[manual] Хром обменивает Карта и берёт «Способность» из свежего пула.
+   -> Хром trades Карта and takes "Способность" from the fresh pool.
+[manual] Хром обменивает Карта и берёт «Способность» сверху старого сброса.
+   -> Хром trades Карта and takes "Способность" from the top of the old discard pile.
+[manual] Хром пропускает ход и восстанавливает менталку: 3 стало 4 из 5.
+   -> Хром skips a turn and restores mental: 3 became 4 of 5.
+[extra] Какую способность?
+   -> Which ability?
+[extra] Какой вариант?
+   -> Which option?
+[extra] Вариант — 3 энергии
+   -> Вариант — 3 energy
+[extra] Какой артефакт?
+   -> Which artifact?
+[extra] Какой артефакт обменять?
+   -> Which artifact to trade?
+[extra] Карта — обмен 3
+   -> Карта — trade 3
+[extra] На что обменять?
+   -> Trade for what?
+[extra] на энергию
+   -> for energy
+[extra] на возврат сброшенной способности
+   -> to restore a discarded ability
+[extra] Кого бить?
+   -> Who to hit?
+[extra] На кого?
+   -> Who to target?
+[extra] Партия окончена, все выбыли.
+   -> The game is over, everyone was eliminated.
+[extra] Партия окончена, победил Хром.
+   -> The game is over. Хром wins.
+[gap] Ваш ход, круг 3. Вы Хром. Здоровье 5 из 6. Менталка 3 из 4. Энергия 2 из 3. Остальные — Грог: 4 из 5; Люся: выбыл. Артефактов в руке: 2. Способности: Способность за 1; Другая за 2.
+   -> Your turn, round 3. You are Хром. Health 5 of 6. Mental 3 of 4. Energy 2 of 3. Others: Грог: 4 of 5; Люся: eliminated. Artifacts in hand: 2. Abilities: Способность for 1; Другая for 2.

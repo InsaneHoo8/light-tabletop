@@ -10,29 +10,27 @@ Only one thing is certain about Chaos: it is older than life, older than death, 
 
 Which is why it has no plan. Plans belong to those who want something. Chaos does not want — it simply is, and that is why its fingerprints show up everywhere something has gone wrong but keeps working anyway.
 
-## One planet, four versions
+## Four different worlds
 
-There is only one Earth.
+The Kingdoms of the Schism, Neonheim, the Star Consortium and Earth 404 share nothing: not the laws of nature, not their history, not even what counts as normal. One world casts spells, another installs implants, a third signs interstellar shipping contracts, a fourth approves permits. Even death works differently in each of them.
 
-This remains the most unpleasant discovery in the history of all four worlds. The Kingdoms of the Schism, Neonheim, the Star Consortium and Earth 404 are not different planets and not different galaxies. They are the same Earth, with its variants multiplied by Chaos. The same continents, the same oceans, the same Moon. The only difference is what each version invented: one got magic, one got corporations, one got interstellar contracts, and one got deadlines.
-
-The further the versions drift apart, the less they resemble each other. After a thousand years of drift, a citizen of Neonheim and a subject of the Schism no longer recognise one another as human, though both were born on the same planet and, if you dig deep enough, breathe the same air. That is exactly what Chaos does: it does not create, it pulls what already exists apart until it stops recognising itself.
+They have exactly one thing in common: all four ended up in the same basement. How and why, nobody knows. Some say Chaos pulled the worlds together, others that they were always close by and nobody had opened the door, a third camp considers the question meaningless. There is nobody to check with: whoever went to find out never came back.
 
 ## The sausage in dough
 
 At the centre of this story sits an object that does not deserve the attention, which is precisely why everyone wants it.
 
-A sausage in dough. Warm, golden, slightly burnt on one side. It exists in all four versions of Earth at once and looks different in each: in the Schism it is a knight's field pie, in Neonheim a recovery bar with a logo, in the Consortium an organic sample from a lost colony, on Earth 404 simply a hot dog from the stall by the metro.
+A sausage in dough. Warm, golden, slightly burnt on one side. It exists in all four worlds at once and looks different in each: in the Schism it is a knight's field pie, in Neonheim a recovery bar with a logo, in the Consortium an organic sample from a lost colony, on Earth 404 simply a hot dog from the stall by the metro.
 
 Each world sees its own version, and each is right. That is Chaos's main joke: it did not give the world a miracle, it gave the world a pastry, and all four civilisations are ready to kill each other for the right to eat it.
 
-Nobody knows where it came from. Some call it a gift of Chaos, others a mockery, others the only thing left of a version of Earth that no longer exists. There is a fourth, deeply uncomfortable theory: the sausage in dough was always there, and the worlds came later and simply walked up to it.
+Nobody knows where it came from. Some call it a gift of Chaos, others a mockery, others the only thing left of a world that no longer exists. There is a fourth, deeply uncomfortable theory: the sausage in dough was always there, and the worlds came later and simply walked up to it.
 
 ## The four worlds
 
 ### Kingdoms of the Schism
 
-The Earth where magic beat gunpowder. There used to be great kingdoms here, but they split into fragments, and now every lord calls himself a king and every tavern calls itself a capital.
+A world where magic beat gunpowder. There used to be great kingdoms here, but they split into fragments, and now every lord calls himself a king and every tavern calls itself a capital.
 
 Plenty of magic, very little food. The fields are trampled, the granaries empty, and those who survived learned to value a plain filling meal above gold. To the Schism, a sausage in dough is not a delicacy but a matter of survival.
 
@@ -40,7 +38,7 @@ Here live the troll berserker **Grog**, who swings a club and gets angry when un
 
 ### Neonheim
 
-The Earth where corporations outran governments. A city that never sleeps, because sleep does not generate revenue. Everything is for sale here: air, attention, memory, bodies. Instead of laws there are licence agreements nobody reads.
+A world where corporations outran governments. A city that never sleeps, because sleep does not generate revenue. Everything is for sale here: air, attention, memory, bodies. Instead of laws there are licence agreements nobody reads.
 
 Neonheim believes in metrics, not gods. A person is a set of numbers, and death is user churn. The sausage in dough matters here not for its taste but for its patent: whoever owns the sample owns the market.
 
@@ -48,7 +46,7 @@ Here work the corporate manipulator **Mirai**, who buys people cheaper than they
 
 ### Star Consortium
 
-The Earth where spaceflight was agreed upon. Thousands of worlds linked by trade routes and not a single shared ruler. The Consortium is not a state but a stack of contracts: whoever signed is right. Procedure is respected above force, which is why force is applied strictly by protocol.
+A world where spaceflight was agreed upon. Thousands of worlds linked by trade routes and not a single shared ruler. The Consortium is not a state but a stack of contracts: whoever signed is right. Procedure is respected above force, which is why force is applied strictly by protocol.
 
 To the Consortium, the sausage in dough is a lost organic sample, exported from the home planet long ago. Returning it is a matter of scientific and historical dignity, not hunger.
 
@@ -56,7 +54,7 @@ Here serve the intelligence sphere **Omnis**, calculating odds faster than the p
 
 ### Earth 404
 
-The Earth where nothing changed, and that made it the scariest of all. Offices matter more than temples, deadlines more than families, a person is measured by efficiency. States still exist, but real power belongs to those who issue passes.
+A world where nothing changed, and that made it the scariest of all. Offices matter more than temples, deadlines more than families, a person is measured by efficiency. States still exist, but real power belongs to those who issue passes.
 
 Earth 404 is the only world where the sausage in dough physically exists, and the only one that treats it without mysticism: as food somebody left behind and did not finish. That is exactly what makes it the most dangerous participant: people fight harder over a meal than over an idea.
 
@@ -64,7 +62,7 @@ Here live the drunkard wizard **Borya Zalevnoy**, whose magic runs on missing en
 
 ## How the war began
 
-One day Chaos did something it had never done before: it moved the versions of Earth closer together. Not merged, not united — just removed the distance. A door in an office basement on Earth 404 opened into all four worlds at once.
+One day Chaos did something it had never done before: it brought four worlds into one place. Not merged, not united — just removed the distance. A door in an office basement on Earth 404 opened into the other three worlds at once.
 
 The Schism came first: they were starving, and the sausage in dough was hope. Then Neonheim arrived and declared it an asset with zero cost. Then Consortium ships: to them it was a sample lost during colonisation. And finally Earth 404 filed its claim, since the basement is, after all, theirs.
 
@@ -74,7 +72,7 @@ They could not agree. Everyone considered the door his own, and the sausage even
 
 Strip away the pathos and the picture gets awkward. Four civilisations, each with its own history, philosophy and truth, met in a deadly fight over a pastry none of them can eat, because there is one of it and many of them.
 
-That is where irony and depth live in the same sentence. The worlds are not fighting over food. They are fighting over the right to consider their version of Earth the real one — and the sausage in dough simply turned out to be the handiest excuse. Chaos does not care: it neither rewards the winner nor punishes the loser. It is not even watching.
+That is where irony and depth live in the same sentence. The worlds are not fighting over food. They are fighting over the right to consider their own world the real one — and the sausage in dough simply turned out to be the handiest excuse. Chaos does not care: it neither rewards the winner nor punishes the loser. It is not even watching.
 
 And yet there is more to it. While the worlds fight, they learn each other. The Schism sees for the first time that magic is not the only way to live. Neonheim learns that some things cannot be digitised. The Consortium runs into a procedure that cannot be signed. And Earth 404 learns that a basement with a fridge can be a door into the universe.
 
@@ -84,6 +82,6 @@ The war did not make them better. But it made them visible to each other — and
 
 Every game is the same basement, the same fridge and the same sausage in dough. The worlds keep coming back, because nobody is willing to yield.
 
-The winner takes it and, for a few minutes, becomes the best-fed being in all four versions of Earth. Then the door opens again.
+The winner takes it and, for a few minutes, becomes the best-fed being in all four worlds. Then the door opens again.
 
 Chaos does not interfere. Chaos just waits for them to finish playing.

@@ -4,11 +4,13 @@
 
 It did not start with a war, and it did not start with heroes. It started with Chaos.
 
-Nobody knows what Chaos is, and that is not a figure of speech. Some say it is a force: impersonal, like gravity, only older. Others say it is a creature with a will of its own and no habit of explaining it. A third camp insists Chaos is a mistake, a glitch in the fabric of reality that simply nobody has bothered to fix. All three versions are equally unprovable, and all three are equally popular — in taverns, in offices, and on the bridges of dreadnoughts.
+Nobody knows what Chaos is. Its nature remains the subject of endless arguments, guesses and frankly dubious theories. Some consider it a primordial force that existed before space and time appeared. Others — a being with a will of its own, but utterly alien to the usual understanding of consciousness. A third camp holds that Chaos is an anomaly, an error in the very fabric of creation, something that should not have existed and yet somehow does.
 
-Only one thing is certain about Chaos: it is older than life, older than death, and answers to neither. Death is what happens to the living. Chaos happened before there was anything alive to happen to.
+Few get the chance — or, depending on circumstances, the misfortune — to encounter the manifestations of Chaos firsthand. Its influence can touch the very foundations of worlds: change fundamental laws of nature, distort the familiar order of things and turn what seemed unshakeable into something entirely different. Sometimes the aftermath of such manifestations becomes the beginning of a new era. Sometimes it becomes the end of a whole world. And sometimes the changes are purely decorative: fundamental alterations visible to everyone, yet affecting nothing at all.
 
-Which is why it has no plan. Plans belong to those who want something. Chaos does not want — it simply is, and that is why its fingerprints show up everywhere something has gone wrong but keeps working anyway.
+It is impossible to tell whether Chaos follows any logic, pursues any goals, or whether all its manifestations are merely a natural consequence of its nature. Perhaps it creates and destroys worlds of its own will. Perhaps everything that happens is merely the blind consequence of its existence.
+
+In any case, if something in the fabric of reality has gone wrong and yet somehow keeps working, sooner or later somebody is bound to remember Chaos.
 
 ## Four different worlds
 

@@ -163,5 +163,8 @@ export default {
   'Урон обычной атаки, здоровье, щит, менталка и энергия всех участников': 'Normal attack damage, health, shield, mental and energy of all participants',
   'Цифры 1–6 — действия. Если действие требует выбора, следующие цифры выбирают цель, способность или артефакт.': 'Numbers 1–6 — actions. If an action requires a choice, the next numbers choose the target, ability or artifact.',
   'Щит': 'Shield',
-  'Энергия': 'Energy'
+  'Энергия': 'Energy',
+  'Поменяться артефактом (пассивка, ход не тратит)': 'Trade an artifact (passive, does not end your turn)',
+  'Вернуть две способности (пассивка, ход не тратит)': 'Return two abilities (passive, does not end your turn)',
+  'С кем поменяться?': 'Trade with whom?',
 };

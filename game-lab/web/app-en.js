@@ -458,6 +458,28 @@
     list.push({ id: 'exchange', label: 'Exchange an artifact (turn stays with you)', disabled: p.hand.length === 0, kind: 'exchange' });
     list.push({ id: 'take', label: 'Take an artifact from the deck (ends turn)', disabled: false, kind: 'take' });
     list.push({ id: 'pass', label: 'Skip turn (ends turn)', disabled: false, kind: 'pass' });
+
+    
+    if (p.charId === 'mirai' && !p.passiveUsed.trade) {
+      var othersWithCards = state.players.some(function (q) {
+        return q.idx !== p.idx && q.alive && q.hand.length > 0;
+      });
+      list.push({
+        id: 'trade',
+        label: 'Trade an artifact (passive, does not end your turn)',
+        disabled: !othersWithCards,
+        kind: 'trade'
+      });
+    }
+
+    if (p.charId === 'glyuk' && !p.abilities.length && !p.passiveUsed.restore) {
+      list.push({
+        id: 'restore',
+        label: 'Return two abilities (passive, does not end your turn)',
+        disabled: false,
+        kind: 'restore'
+      });
+    }
     return list;
   }
 
@@ -548,6 +570,21 @@
     }
 
     if (a.kind === 'take') { doApply('take', {}); return; }
+
+    if (a.kind === 'trade') {
+      var candidates = state.players.filter(function (q) {
+        return q.idx !== p.idx && q.alive && q.hand.length > 0;
+      });
+      menu(candidates.map(function (q) {
+        return {
+          label: q.name + ', artifacts ' + q.hand.length,
+          run: function () { doApply('trade', { target: q.idx }); }
+        };
+      }), 'Trade with whom?');
+      return;
+    }
+
+    if (a.kind === 'restore') { doApply('restore', {}); return; }
     if (a.kind === 'pass') { doApply('pass', {}); return; }
 
     if (a.kind === 'ability') {

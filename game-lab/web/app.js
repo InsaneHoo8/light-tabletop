@@ -461,6 +461,28 @@
     list.push({ id: 'exchange', label: 'Обменять артефакт (ход останется у вас)', disabled: p.hand.length === 0, kind: 'exchange' });
     list.push({ id: 'take', label: 'Взять артефакт из колоды (закончит ход)', disabled: false, kind: 'take' });
     list.push({ id: 'pass', label: 'Пропустить ход (закончит ход)', disabled: false, kind: 'pass' });
+
+    /* пассивки, которые игрок включает сам */
+    if (p.charId === 'mirai' && !p.passiveUsed.trade) {
+      var othersWithCards = state.players.some(function (q) {
+        return q.idx !== p.idx && q.alive && q.hand.length > 0;
+      });
+      list.push({
+        id: 'trade',
+        label: 'Поменяться артефактом (пассивка, ход не тратит)',
+        disabled: !othersWithCards,
+        kind: 'trade'
+      });
+    }
+
+    if (p.charId === 'glyuk' && !p.abilities.length && !p.passiveUsed.restore) {
+      list.push({
+        id: 'restore',
+        label: 'Вернуть две способности (пассивка, ход не тратит)',
+        disabled: false,
+        kind: 'restore'
+      });
+    }
     return list;
   }
 
@@ -551,6 +573,21 @@
     }
 
     if (a.kind === 'take') { doApply('take', {}); return; }
+
+    if (a.kind === 'trade') {
+      var candidates = state.players.filter(function (q) {
+        return q.idx !== p.idx && q.alive && q.hand.length > 0;
+      });
+      menu(candidates.map(function (q) {
+        return {
+          label: q.name + ', артефактов ' + q.hand.length,
+          run: function () { doApply('trade', { target: q.idx }); }
+        };
+      }), 'С кем поменяться?');
+      return;
+    }
+
+    if (a.kind === 'restore') { doApply('restore', {}); return; }
     if (a.kind === 'pass') { doApply('pass', {}); return; }
 
     if (a.kind === 'ability') {

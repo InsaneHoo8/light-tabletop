@@ -2071,7 +2071,7 @@ var ARTIFACTS = [
     "world": "fantasy",
     "cost": 3,
     "trade": 3,
-    "desc": "Takes 5 damage itself, gives 5 energy, grants 2 extra action",
+    "desc": "Takes 5 damage itself, gives 5 energy, grants 3 extra action",
     "ops": [
       {
         "t": "dmg",
@@ -2086,7 +2086,7 @@ var ARTIFACTS = [
       },
       {
         "t": "extraAction",
-        "n": 2
+        "n": 3
       }
     ]
   },
@@ -2157,11 +2157,11 @@ var ARTIFACTS = [
     "world": "cyber",
     "cost": 2,
     "trade": 2,
-    "desc": "Grants 1 extra action",
+    "desc": "Grants 2 extra action",
     "ops": [
       {
         "t": "extraAction",
-        "n": 1
+        "n": 2
       }
     ],
     "mentalCost": 2

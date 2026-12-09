@@ -222,14 +222,14 @@ var ARTIFACTS = [
   art('eliksir', 'Эликсир Бездны', 'fantasy', 2, 'восстанавливает пять здоровья', [{ t: 'heal', who: 'self', n: 5 }]),
   art('berserk', 'Зелье берсерка', 'fantasy', 2, 'на следующем ходу плюс три к урону', [{ t: 'buff', n: 3 }]),
   art('svitok', 'Свиток очищения', 'fantasy', 1, 'снимает негативные эффекты, пропуски и запреты', [{ t: 'purge' }]),
-  art('altar', 'Жертвенный алтарь', 'fantasy', 3, 'теряете пять здоровья, получаете пять энергии и три действия', [{ t: 'dmg', who: 'self', n: 5, pierce: true }, { t: 'energy', who: 'self', n: 5 }, { t: 'extraAction', n: 2 }]),
+  art('altar', 'Жертвенный алтарь', 'fantasy', 3, 'теряете пять здоровья, получаете пять энергии и три действия', [{ t: 'dmg', who: 'self', n: 5, pierce: true }, { t: 'energy', who: 'self', n: 5 }, { t: 'extraAction', n: 3 }]),
 
   /* Киберпанк */
   art('roy', 'Рой дронов', 'cyber', 3, 'два урона всем остальным', [{ t: 'dmg', who: 'others', n: 2 }]),
   art('energocell', 'Энергоячейка', 'cyber', 2, 'четыре энергии себе, не тратит ход', [{ t: 'energy', who: 'self', n: 4 }], { freeAction: true }),
   art('zamorozka', 'Протокол «Заморозка»', 'cyber', 2, 'цель пропускает ход', [{ t: 'skip', who: 'target' }], { target: true }),
   art('glushilka', 'Глушилка связи', 'cyber', 2, 'цель не может применять способности', [{ t: 'noAbilities', who: 'target' }], { target: true }),
-  art('neyrostim', 'Нейростимулятор', 'cyber', 2, 'два действия подряд', [{ t: 'extraAction', n: 1 }], { mentalCost: 2 }),
+  art('neyrostim', 'Нейростимулятор', 'cyber', 2, 'два действия после этого', [{ t: 'extraAction', n: 2 }], { mentalCost: 2 }),
   art('bekdor', 'Бэкдор', 'cyber', 2, 'возвращает две способности из сброса в руку', [{ t: 'returnAbility', n: 2 }]),
 
   /* Космос */

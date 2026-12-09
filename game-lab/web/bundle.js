@@ -239,14 +239,14 @@ var ARTIFACTS = [
   art('eliksir', 'Эликсир Бездны', 'fantasy', 2, 'восстанавливает пять здоровья', [{ t: 'heal', who: 'self', n: 5 }]),
   art('berserk', 'Зелье берсерка', 'fantasy', 2, 'на следующем ходу плюс три к урону', [{ t: 'buff', n: 3 }]),
   art('svitok', 'Свиток очищения', 'fantasy', 1, 'снимает негативные эффекты, пропуски и запреты', [{ t: 'purge' }]),
-  art('altar', 'Жертвенный алтарь', 'fantasy', 3, 'теряете пять здоровья, получаете пять энергии и три действия', [{ t: 'dmg', who: 'self', n: 5, pierce: true }, { t: 'energy', who: 'self', n: 5 }, { t: 'extraAction', n: 2 }]),
+  art('altar', 'Жертвенный алтарь', 'fantasy', 3, 'теряете пять здоровья, получаете пять энергии и три действия', [{ t: 'dmg', who: 'self', n: 5, pierce: true }, { t: 'energy', who: 'self', n: 5 }, { t: 'extraAction', n: 3 }]),
 
   /* Киберпанк */
   art('roy', 'Рой дронов', 'cyber', 3, 'два урона всем остальным', [{ t: 'dmg', who: 'others', n: 2 }]),
   art('energocell', 'Энергоячейка', 'cyber', 2, 'четыре энергии себе, не тратит ход', [{ t: 'energy', who: 'self', n: 4 }], { freeAction: true }),
   art('zamorozka', 'Протокол «Заморозка»', 'cyber', 2, 'цель пропускает ход', [{ t: 'skip', who: 'target' }], { target: true }),
   art('glushilka', 'Глушилка связи', 'cyber', 2, 'цель не может применять способности', [{ t: 'noAbilities', who: 'target' }], { target: true }),
-  art('neyrostim', 'Нейростимулятор', 'cyber', 2, 'два действия подряд', [{ t: 'extraAction', n: 1 }], { mentalCost: 2 }),
+  art('neyrostim', 'Нейростимулятор', 'cyber', 2, 'два действия после этого', [{ t: 'extraAction', n: 2 }], { mentalCost: 2 }),
   art('bekdor', 'Бэкдор', 'cyber', 2, 'возвращает две способности из сброса в руку', [{ t: 'returnAbility', n: 2 }]),
 
   /* Космос */
@@ -511,6 +511,7 @@ function makePlayer(idx, ch, noArtifactLimit) {
     restrictArmed: false,
     blockNext: 0,
     extraActions: 0,
+    grantedThisAction: false,
     comboMode: false,
     comboAltarUsed: false,
     comboNeuroUsed: false,
@@ -1123,6 +1124,7 @@ function applyOps(s, actor, ops, ctx, events) {
 
       case 'extraAction':
         actor.extraActions += (op.n || 1);
+        actor.grantedThisAction = true;
         events.push(actor.name + ' получает дополнительное действие.');
         break;
 
@@ -1815,9 +1817,16 @@ function endTurn(s, events) {
     p.dot = 0;
     checkWinner(s);
   }
+  /* карта, которая выдала дополнительные действия, не тратит ни одно из них */
+  if (p.grantedThisAction) {
+    p.grantedThisAction = false;
+    return;
+  }
+
   if (p.extraActions > 0) {
     p.extraActions--;
-    return;
+    /* пока остались неистраченные действия — ход продолжается */
+    if (p.extraActions > 0) return;
   }
   p.noAttack = 0;
   p.noAbilities = 0;
@@ -1851,6 +1860,7 @@ function endTurn(s, events) {
 
   var nextP = s.players[s.turn];
   nextP.passiveUsed = {};
+  nextP.grantedThisAction = false;
   if (nextP.restrictTarget !== null) nextP.restrictArmed = true;
   if (nextP.reduceTurns > 0) {
     nextP.reduceTurns--;

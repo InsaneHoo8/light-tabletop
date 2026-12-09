@@ -177,6 +177,7 @@ function makePlayer(idx, ch, noArtifactLimit) {
     restrictArmed: false,
     blockNext: 0,
     extraActions: 0,
+    grantedThisAction: false,
     comboMode: false,
     comboAltarUsed: false,
     comboNeuroUsed: false,
@@ -789,6 +790,7 @@ function applyOps(s, actor, ops, ctx, events) {
 
       case 'extraAction':
         actor.extraActions += (op.n || 1);
+        actor.grantedThisAction = true;
         events.push(actor.name + ' получает дополнительное действие.');
         break;
 
@@ -1481,9 +1483,16 @@ function endTurn(s, events) {
     p.dot = 0;
     checkWinner(s);
   }
+  /* карта, которая выдала дополнительные действия, не тратит ни одно из них */
+  if (p.grantedThisAction) {
+    p.grantedThisAction = false;
+    return;
+  }
+
   if (p.extraActions > 0) {
     p.extraActions--;
-    return;
+    /* пока остались неистраченные действия — ход продолжается */
+    if (p.extraActions > 0) return;
   }
   p.noAttack = 0;
   p.noAbilities = 0;
@@ -1517,6 +1526,7 @@ function endTurn(s, events) {
 
   var nextP = s.players[s.turn];
   nextP.passiveUsed = {};
+  nextP.grantedThisAction = false;
   if (nextP.restrictTarget !== null) nextP.restrictArmed = true;
   if (nextP.reduceTurns > 0) {
     nextP.reduceTurns--;

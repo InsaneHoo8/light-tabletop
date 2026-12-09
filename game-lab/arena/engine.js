@@ -181,6 +181,7 @@ function makePlayer(idx, ch, noArtifactLimit) {
     blockNext: 0,
     extraActions: 0,
     grantedThisAction: false,
+    tookArtifact: false,
     comboMode: false,
     comboAltarUsed: false,
     comboNeuroUsed: false,
@@ -1465,6 +1466,7 @@ function apply(s, actionId, picks) {
     s.events = events;
     return { ok: true, text: events.join(' ') };
   } else if (actionId === 'take') {
+    if (p.tookArtifact) return { ok: false, text: 'Артефакт уже взят в этом ходу: можно только один.' };
     if (p.hand.length >= p.artifactLimit) return { ok: false, text: 'Рука артефактов полна: ' + p.artifactLimit + '.' };
     if (!s.deck.length) reshuffleDeck(s, events);
     var takeCount = 1;
@@ -1476,7 +1478,9 @@ function apply(s, actionId, picks) {
       gotAny++;
     }
     if (!gotAny) return { ok: false, text: 'Колода пуста.' };
-    events.push(p.name + ' берёт артефактов: ' + gotAny + '.');
+    p.tookArtifact = true;
+    freeAction = true;
+    events.push(p.name + ' берёт артефактов: ' + gotAny + ' и может ещё действовать.');
   } else if (actionId === 'exchange') {
     if (!p.hand.length) return { ok: false, text: 'Нечего обменивать.' };
     var idx = picks.artifact === undefined || picks.artifact === null ? 0 : picks.artifact;
@@ -1609,6 +1613,7 @@ function endTurn(s, events) {
   var nextP = s.players[s.turn];
   nextP.passiveUsed = {};
   nextP.grantedThisAction = false;
+  nextP.tookArtifact = false;
   if (nextP.restrictTarget !== null) nextP.restrictArmed = true;
   if (nextP.reduceTurns > 0) {
     nextP.reduceTurns--;
@@ -1908,7 +1913,10 @@ function candidates(s, p) {
   if (p.charId === 'glyuk' && !p.abilities.length && !p.passiveUsed.restore) {
     out.push({ action: 'restore', picks: {}, score: 3.5 });
   }
-  if ((s.deck.length || s.oldDiscard.length || s.newDiscard.length) && p.hand.length < p.artifactLimit) out.push({ action: 'take', picks: {}, score: 1.2 });
+  if (!p.tookArtifact && (s.deck.length || s.oldDiscard.length || s.newDiscard.length) && p.hand.length < p.artifactLimit) {
+    /* взятие артефакта не тратит действие, поэтому бот ценит его выше */
+    out.push({ action: 'take', picks: {}, score: 3.4 });
+  }
   return out;
 }
 

@@ -470,7 +470,14 @@
     list.push({ id: 'ability', label: 'Способность из руки (закончит ход)', disabled: p.abilities.length === 0, kind: 'ability' });
     list.push({ id: 'artifact', label: 'Применить артефакт (закончит ход)', disabled: p.hand.length === 0, kind: 'artifact' });
     list.push({ id: 'exchange', label: 'Обменять артефакт (ход останется у вас)', disabled: p.hand.length === 0, kind: 'exchange' });
-    list.push({ id: 'take', label: 'Взять артефакт из колоды (закончит ход)', disabled: false, kind: 'take' });
+    list.push({
+      id: 'take',
+      label: p.tookArtifact
+        ? 'Артефакт уже взят в этом ходу (один за ход)'
+        : 'Взять артефакт из колоды (ход не тратит, один за ход)',
+      disabled: !!p.tookArtifact,
+      kind: 'take'
+    });
     list.push({ id: 'pass', label: 'Пропустить ход (закончит ход)', disabled: false, kind: 'pass' });
 
     /* пассивки, которые игрок включает сам */

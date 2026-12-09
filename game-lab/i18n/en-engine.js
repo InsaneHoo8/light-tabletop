@@ -35,6 +35,7 @@ export default {
     [/^(.+) применяет (.+)\.$/, '$1 uses $2.'],
     [/^(.+) берёт «(.+)» из колоды\.$/, '$1 takes "$2" from the deck.'],
     [/^(.+) берёт из колоды: (.+)\.$/, '$1 draws from the deck: $2.'],
+    [/^(.+) берёт артефактов: (\d+) и может ещё действовать\.$/, '$1 takes an artifact ($2) and may still act.'],
     [/^(.+) берёт артефактов: (\d+)\.$/, '$1 draws artifacts: $2.'],
     [/^(.+) забирает способность «(.+)» сверх лимита руки\.$/, '$1 takes the ability "$2" beyond the hand limit.'],
     [/^(.+) забирает способность «(.+)»\.$/, '$1 takes the ability "$2".'],
@@ -69,6 +70,9 @@ export default {
 
     /* эффекты и запреты */
     [/^Пропуск хода\.$/, 'Turn skipped.'],
+    [/^(.+) пропускает ход и восстанавливает менталку: (\d+) стало (\d+) из (\d+)\.$/, '$1 skips the turn and recovers mental: $2 to $3 of $4.'],
+    [/^Щит разрушен: все теряют по (\d+) энергии\.$/, 'Shield broken: everyone loses $1 energy.'],
+    [/^Щит разрушен: (.+) теряет (\d+) энергии\.$/, 'Shield broken: $1 loses $2 energy.'],
     [/^(.+) пропускает ход\.$/, '$1 skips a turn.'],
     [/^(.+) получает дополнительное действие\.$/, '$1 gains an extra action.'],
     [/^(.+) сбрасывает контроль и запреты\.$/, '$1 clears control effects and bans.'],

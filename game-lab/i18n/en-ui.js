@@ -180,4 +180,6 @@ export default {
   'Пропустить ход': 'Skip the turn',
   'Ваш ход под пропуском. Сыграть карту, снимающую пропуск?': 'Your turn is under a skip. Play the card that removes it?',
   'Вас шантажируют: отдать ресурсы или получить шесть урона?': 'You are being blackmailed: hand over resources or take six damage?',
+  'Артефакт уже взят в этом ходу (один за ход)': 'An artifact was already taken this turn (one per turn)',
+  'Взять артефакт из колоды (ход не тратит, один за ход)': 'Take an artifact from the deck (free action, one per turn)',
 };

@@ -467,7 +467,14 @@
     list.push({ id: 'ability', label: 'Ability from hand (ends turn)', disabled: p.abilities.length === 0, kind: 'ability' });
     list.push({ id: 'artifact', label: 'Use an artifact (ends turn)', disabled: p.hand.length === 0, kind: 'artifact' });
     list.push({ id: 'exchange', label: 'Exchange an artifact (turn stays with you)', disabled: p.hand.length === 0, kind: 'exchange' });
-    list.push({ id: 'take', label: 'Take an artifact from the deck (ends turn)', disabled: false, kind: 'take' });
+    list.push({
+      id: 'take',
+      label: p.tookArtifact
+        ? 'An artifact was already taken this turn (one per turn)'
+        : 'Take an artifact from the deck (free action, one per turn)',
+      disabled: !!p.tookArtifact,
+      kind: 'take'
+    });
     list.push({ id: 'pass', label: 'Skip turn (ends turn)', disabled: false, kind: 'pass' });
 
     

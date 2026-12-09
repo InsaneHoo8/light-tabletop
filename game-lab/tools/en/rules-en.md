@@ -32,7 +32,7 @@ After the hands are built, every player is dealt one artifact from the deck.
 Players take turns around the table. On your turn you perform exactly one action:
 
 - Attack a neighbour.
-- Take an artifact from the deck.
+- Take an artifact from the deck — it does not cost your action, but only once per turn.
 - Use an artifact.
 - Use an ability.
 - Exchange an artifact.

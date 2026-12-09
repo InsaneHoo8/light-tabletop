@@ -248,6 +248,10 @@ function translateSource(source, dict, literalQuotes) {
 const appSource = fs.readFileSync(path.join(WEB, 'app.js'), 'utf8');
 let appEn = translateSource(appSource, enUi, true);
 
+/* таблица русских числительных в английской версии не нужна */
+appEn = appEn.replace(/\/\* DIGITS_START \*\/[\s\S]*?\/\* DIGITS_END \*\//,
+  'function digits(text) { return text; }');
+
 /* комментарии на русском в собранном файле не нужны */
 appEn = appEn.replace(/\/\*[\s\S]*?\*\//g, '');
 appEn = appEn.replace(/^\s*\/\/.*$/gm, '');

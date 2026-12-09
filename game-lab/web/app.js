@@ -69,6 +69,36 @@
     status: document.getElementById('status-line')
   };
 
+  /* ---------- числа в описаниях ---------- */
+  /* DIGITS_START */
+  var NUM_WORDS = [
+    ['одиннадцати', '11'], ['одиннадцать', '11'], ['двенадцати', '12'], ['двенадцать', '12'],
+    ['один', '1'], ['одну', '1'], ['одна', '1'], ['одного', '1'], ['одной', '1'],
+    ['два', '2'], ['две', '2'], ['двух', '2'], ['двум', '2'],
+    ['три', '3'], ['трёх', '3'], ['тремя', '3'],
+    ['четыре', '4'], ['четырёх', '4'], ['четырём', '4'],
+    ['пять', '5'], ['пяти', '5'], ['пятью', '5'],
+    ['шесть', '6'], ['шести', '6'], ['шестью', '6'],
+    ['семь', '7'], ['семи', '7'], ['семью', '7'],
+    ['восемь', '8'], ['восьми', '8'], ['восемью', '8'],
+    ['девять', '9'], ['девяти', '9'], ['девятью', '9'],
+    ['десять', '10'], ['десяти', '10'], ['десятью', '10']
+  ];
+
+  /* слова-числа заменяем цифрами: «три урона» — «3 урона» */
+  function digits(text) {
+    if (!text) return text;
+    var out = String(text);
+    for (var i = 0; i < NUM_WORDS.length; i++) {
+      var word = NUM_WORDS[i][0];
+      var value = NUM_WORDS[i][1];
+      var re = new RegExp('(^|[^А-Яа-яЁё])' + word + '(?![А-Яа-яЁё])', 'gi');
+      out = out.replace(re, function (match, before) { return before + value; });
+    }
+    return out;
+  }
+  /* DIGITS_END */
+
   /* ---------- озвучка ---------- */
 
   var lastSaidAt = 0;
@@ -361,7 +391,7 @@
       var b = document.createElement('button');
       b.type = 'button';
       var cost = ab.modes ? Math.min.apply(null, ab.modes.map(function (m) { return m.cost; })) : ab.cost;
-      b.textContent = (i + 1) + '. ' + ab.name + ', ' + cost + ' энергии' + (ab.desc ? '. ' + ab.desc : '');
+      b.textContent = (i + 1) + '. ' + ab.name + ', ' + cost + ' энергии' + (ab.desc ? '. ' + digits(ab.desc) : '');
       b.dataset.draft = String(i);
       b.addEventListener('click', function () { pickCard(i); });
       el.actions.appendChild(b);
@@ -428,8 +458,8 @@
         '<td>' + q.dmg + '</td>' +
         '<td>' + (q.alive ? q.hp + ' из ' + q.maxHp : 'выбыл') + '</td>' +
         '<td>' + q.mental + ' из ' + q.maxMental + '</td>' +
-        '<td>' + (q.alive ? q.abilities.length + ' из ' + q.handLimit : '—') + '</td>' +
         '<td>' + q.mana + ' из ' + q.maxMana + '</td>' +
+        '<td>' + (q.alive ? q.abilities.length + ' из ' + q.handLimit : '—') + '</td>' +
         '<td>' + (q.shield > 0 ? q.shield : 0) + '</td>' +
         '<td>' + q.hand.length + '</td>';
       if (q.idx === human) tr.className = 'you';
@@ -644,7 +674,7 @@
       var abilities = p.abilities.map(function (ab, i) {
         var cost = ab.modes ? Math.min.apply(null, ab.modes.map(function (m) { return m.cost; })) : ab.cost;
         return {
-          label: ab.name + ', ' + cost + ' энергии' + (ab.desc ? '. ' + ab.desc : ''),
+          label: ab.name + ', ' + cost + ' энергии' + (ab.desc ? '. ' + digits(ab.desc) : ''),
           run: function () { pickAbilityTarget(ab, i); }
         };
       });
@@ -657,7 +687,7 @@
         var art = E.artifactById(id);
         var price = art.world === p.world ? 0 : art.cost;
         return {
-          label: art.name + ', ' + price + ' менталки' + (art.desc ? '. ' + art.desc : ''),
+          label: art.name + ', ' + price + ' менталки' + (art.desc ? '. ' + digits(art.desc) : ''),
           run: function () { pickArtifactTarget(art, i); }
         };
       });

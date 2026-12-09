@@ -67,6 +67,9 @@
   };
 
   
+  function digits(text) { return text; }
+
+  
 
   var lastSaidAt = 0;
   var lastTurnSaid = -1;
@@ -358,7 +361,7 @@
       var b = document.createElement('button');
       b.type = 'button';
       var cost = ab.modes ? Math.min.apply(null, ab.modes.map(function (m) { return m.cost; })) : ab.cost;
-      b.textContent = (i + 1) + '. ' + ab.name + ', ' + cost + ' energy' + (ab.desc ? '. ' + ab.desc : '');
+      b.textContent = (i + 1) + '. ' + ab.name + ', ' + cost + ' energy' + (ab.desc ? '. ' + digits(ab.desc) : '');
       b.dataset.draft = String(i);
       b.addEventListener('click', function () { pickCard(i); });
       el.actions.appendChild(b);
@@ -425,8 +428,8 @@
         '<td>' + q.dmg + '</td>' +
         '<td>' + (q.alive ? q.hp + ' of ' + q.maxHp : 'Out') + '</td>' +
         '<td>' + q.mental + ' of ' + q.maxMental + '</td>' +
-        '<td>' + (q.alive ? q.abilities.length + ' of ' + q.handLimit : '—') + '</td>' +
         '<td>' + q.mana + ' of ' + q.maxMana + '</td>' +
+        '<td>' + (q.alive ? q.abilities.length + ' of ' + q.handLimit : '—') + '</td>' +
         '<td>' + (q.shield > 0 ? q.shield : 0) + '</td>' +
         '<td>' + q.hand.length + '</td>';
       if (q.idx === human) tr.className = 'you';
@@ -641,7 +644,7 @@
       var abilities = p.abilities.map(function (ab, i) {
         var cost = ab.modes ? Math.min.apply(null, ab.modes.map(function (m) { return m.cost; })) : ab.cost;
         return {
-          label: ab.name + ', ' + cost + ' energy' + (ab.desc ? '. ' + ab.desc : ''),
+          label: ab.name + ', ' + cost + ' energy' + (ab.desc ? '. ' + digits(ab.desc) : ''),
           run: function () { pickAbilityTarget(ab, i); }
         };
       });
@@ -654,7 +657,7 @@
         var art = E.artifactById(id);
         var price = art.world === p.world ? 0 : art.cost;
         return {
-          label: art.name + ', ' + price + ' mental' + (art.desc ? '. ' + art.desc : ''),
+          label: art.name + ', ' + price + ' mental' + (art.desc ? '. ' + digits(art.desc) : ''),
           run: function () { pickArtifactTarget(art, i); }
         };
       });

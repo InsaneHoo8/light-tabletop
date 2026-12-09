@@ -750,8 +750,24 @@
   function pickArtifactTarget(art, index) {
     var p = state.players[human];
     if (needsTargetCard(art)) {
+      /* у карт вроде «Горящего дедлайна» условие зависит от артефактов цели */
+      var needArtifacts = 0;
+      (art.ops || []).forEach(function (op) {
+        if (op.t === 'dmgIfArtifacts' && op.need) needArtifacts = op.need;
+      });
+
       var targets = E.playerTargets(state, p).map(function (t) {
-        return { label: t.label + ', ' + state.players[t.index].hp + ' здоровья', run: function () { doApply('useArtifact', { artifact: index, target: t.index }); } };
+        var q = state.players[t.index];
+        var note = '';
+        if (needArtifacts) {
+          note = q.hand.length >= needArtifacts
+            ? ', артефактов ' + q.hand.length + ' — урон пройдёт'
+            : ', артефактов ' + q.hand.length + ' — урона не будет';
+        }
+        return {
+          label: t.label + ', ' + q.hp + ' здоровья' + note,
+          run: function () { doApply('useArtifact', { artifact: index, target: t.index }); }
+        };
       });
       menu(targets, 'На кого направить?');
       return;

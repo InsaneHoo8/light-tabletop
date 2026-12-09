@@ -747,8 +747,24 @@
   function pickArtifactTarget(art, index) {
     var p = state.players[human];
     if (needsTargetCard(art)) {
+      
+      var needArtifacts = 0;
+      (art.ops || []).forEach(function (op) {
+        if (op.t === 'dmgIfArtifacts' && op.need) needArtifacts = op.need;
+      });
+
       var targets = E.playerTargets(state, p).map(function (t) {
-        return { label: t.label + ', ' + state.players[t.index].hp + ' health', run: function () { doApply('useArtifact', { artifact: index, target: t.index }); } };
+        var q = state.players[t.index];
+        var note = '';
+        if (needArtifacts) {
+          note = q.hand.length >= needArtifacts
+            ? ', artifacts ' + q.hand.length + ' — damage will land'
+            : ', artifacts ' + q.hand.length + ' — no damage';
+        }
+        return {
+          label: t.label + ', ' + q.hp + ' health' + note,
+          run: function () { doApply('useArtifact', { artifact: index, target: t.index }); }
+        };
       });
       menu(targets, 'Who to target?');
       return;

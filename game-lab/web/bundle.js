@@ -819,8 +819,11 @@ function applyOps(s, actor, ops, ctx, events) {
       case 'dmgIfArtifacts':
         var buffArt = takeBuff(actor, events);
         for (var da = 0; da < targets.length; da++) {
-          if (s.players[targets[da]].hand.length >= op.need) {
+          var daTarget = s.players[targets[da]];
+          if (daTarget.hand.length >= op.need) {
             damage(s, targets[da], amount + buffArt, events, { attacker: actor.idx });
+          } else {
+            events.push(daTarget.name + ': артефактов ' + daTarget.hand.length + ' из нужных ' + op.need + ', урона нет.');
           }
         }
         break;

@@ -155,6 +155,7 @@ var CHARACTERS = [
         "name": "Corporate Blackmail",
         "cost": 4,
         "target": true,
+        "byTarget": true,
         "desc": "Choose one: removes 3 mental, steals 1 artifact, deals 2 damage to the chosen target; or deals 6 damage to the chosen target",
         "modes": [
           {

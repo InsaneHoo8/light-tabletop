@@ -550,8 +550,8 @@
     step = null;
   }
 
-  function menu(options, prompt) {
-    step = { options: options, prompt: prompt };
+  function menu(options, prompt, noBack) {
+    step = { options: options, prompt: prompt, noBack: !!noBack };
     say(prompt + ' ' + options.map(function (o, i) { return (i + 1) + ', ' + o.label; }).join('. '));
     renderStepPanel();
   }
@@ -570,12 +570,14 @@
       el.actions.appendChild(b);
     });
 
-    var back = document.createElement('button');
-    back.type = 'button';
-    back.className = 'back';
-    back.textContent = '0. Назад к действиям';
-    back.addEventListener('click', function () { cancelStep(); });
-    el.actions.appendChild(back);
+    if (!step.noBack) {
+      var back = document.createElement('button');
+      back.type = 'button';
+      back.className = 'back';
+      back.textContent = '0. Назад к действиям';
+      back.addEventListener('click', function () { cancelStep(); });
+      el.actions.appendChild(back);
+    }
 
     var first = el.actions.querySelector('button');
     if (first) first.focus({ preventScroll: true });
@@ -695,7 +697,7 @@
   function pickAbilityTarget(ab, index) {
     var p = state.players[human];
 
-    if (ab.modes) {
+    if (ab.modes && !ab.byTarget) {
       var modes = ab.modes.map(function (m, mi) {
         return {
           label: m.label + ', ' + m.cost + ' энергии. ' + describeOps(m.ops),
@@ -840,6 +842,14 @@
     render();
     if (!state || E.isOver(state)) { renderActions(); return; }
 
+    /* вас шантажируют: выбор за вами */
+    if (state.pendingChoice && !step && state.pendingChoice.target === human) {
+      menu(state.pendingChoice.modes.map(function (m, i) {
+        return { label: m.label, run: function () { doApply('targetChoice', { choice: i }); } };
+      }), 'Вас шантажируют: отдать ресурсы или получить шесть урона?', true);
+      return;
+    }
+
     /* ход под пропуском: спрашиваем, играть ли карту против пропуска */
     if (state.pendingSkip && !step) {
       var skipChoice = state.pendingSkip.choice;
@@ -852,7 +862,7 @@
           label: 'Пропустить ход',
           run: function () { doApply('releaseSkip', { use: false }); }
         }
-      ], 'Ваш ход под пропуском. Сыграть карту, снимающую пропуск?');
+      ], 'Ваш ход под пропуском. Сыграть карту, снимающую пропуск?', true);
       return;
     }
 

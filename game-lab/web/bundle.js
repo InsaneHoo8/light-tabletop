@@ -40,7 +40,7 @@ var CHARACTERS = [
       { id: 'parashyut', name: 'Золотой парашют', cost: 2, reaction: true, desc: 'реакция: при получении урона с здоровьем семь и меньше урон отменяется, лечит пять и даёт четыре щита', ops: [{ t: 'negate' }, { t: 'heal', who: 'self', n: 5 }, { t: 'shield', n: 4 }] },
       { id: 'vrazhdebnoe', name: 'Враждебное поглощение', cost: 3, target: true, desc: 'четыре урона цели и кража одного её артефакта', ops: [{ t: 'dmg', who: 'target', n: 4 }, { t: 'stealArtifact', who: 'target', n: 1 }] },
       { id: 'insayd', name: 'Инсайдерская сделка', cost: 1, desc: 'сбрасывает свой артефакт и берёт две карты способностей из колоды', ops: [{ t: 'discardArtifact', who: 'self' }, { t: 'drawAbility', n: 2 }] },
-      { id: 'shantazh', name: 'Корпоративный шантаж', cost: 4, target: true, desc: 'цель либо отдаёт три менталки, артефакт и получает два урона, либо получает шесть урона', modes: [
+      { id: 'shantazh', name: 'Корпоративный шантаж', cost: 4, target: true, byTarget: true, desc: 'цель выбирает: отдать три менталки, артефакт и получить два урона — или получить шесть урона', modes: [
         { label: 'цель отдаёт ресурсы', cost: 4, target: true, ops: [{ t: 'mental', who: 'target', n: -3 }, { t: 'stealArtifact', who: 'target', n: 1 }, { t: 'dmg', who: 'target', n: 2 }] },
         { label: 'цель получает шесть урона', cost: 4, target: true, ops: [{ t: 'dmg', who: 'target', n: 6 }] }
       ] }
@@ -413,7 +413,8 @@ function newGame(opts) {
     pickOrder: [],
     pickIndex: 0,
     humanIdx: opts.humanIdx === undefined ? -1 : opts.humanIdx,
-    pendingSkip: null
+    pendingSkip: null,
+    pendingChoice: null
   };
 
   var chars = opts.chars ? opts.chars.map(charById) : shuffle(s, D.CHARACTERS).slice(0, count);
@@ -1584,6 +1585,10 @@ function apply(s, actionId, picks) {
   if (s.pendingSkip && actionId !== 'releaseSkip') {
     return { ok: false, text: 'Сначала решите, играть ли карту против пропуска.' };
   }
+
+  if (s.pendingChoice && actionId !== 'targetChoice') {
+    return { ok: false, text: 'Сначала цель выбирает, отдать ресурсы или получить урон.' };
+  }
   if (s.phase !== 'main') return { ok: false, text: 'Сейчас не ваш ход.' };
 
   if (actionId === 'attack') {
@@ -1626,7 +1631,9 @@ function apply(s, actionId, picks) {
     if (p.noAbilities > 0) return { ok: false, text: 'Способности запрещены.' };
     var def = ab;
     var cost = ab.cost;
-    if (ab.modes) {
+    var byTarget = !!ab.byTarget && !!ab.modes;
+
+    if (ab.modes && !byTarget) {
       if (picks.mode === undefined || picks.mode === null) return { ok: false, text: 'Не выбран вариант.' };
       def = ab.modes[picks.mode];
       if (!def) return { ok: false, text: 'Нет такого варианта.' };
@@ -1646,8 +1653,28 @@ function apply(s, actionId, picks) {
     if (needT && (picks.target === undefined || picks.target === null)) return { ok: false, text: 'Нужна цель.' };
     p.mana -= totalCost;
     p.tax = 0;
-    events.push(p.name + ' применяет «' + ab.name + '»' + (ab.modes ? ' — ' + def.label : '') + '.');
-    applyOps(s, p, def.ops, { target: needT ? picks.target : null }, events);
+    events.push(p.name + ' применяет «' + ab.name + '»' + (ab.modes && !byTarget ? ' — ' + def.label : '') + '.');
+
+    if (byTarget) {
+      /* карта уходит сразу, решение остаётся за целью */
+      var btAt = p.abilities.indexOf(ab);
+      if (btAt >= 0) {
+        p.abilities.splice(btAt, 1);
+        pileAfterUse(s, p, ab);
+      }
+
+      if (s.humanIdx === picks.target) {
+        s.pendingChoice = { actor: p.idx, target: picks.target, modes: ab.modes, name: ab.name };
+        s.events = events;
+        return { ok: true, text: events.join(' ') + ' Цель решает: отдать ресурсы или получить шесть урона.' };
+      }
+
+      var botMode = pickTargetModeForBot(s, picks.target, ab.modes);
+      events.push(s.players[picks.target].name + ' выбирает: ' + ab.modes[botMode].label + '.');
+      applyOps(s, p, ab.modes[botMode].ops, { target: picks.target }, events);
+    } else {
+      applyOps(s, p, def.ops, { target: needT ? picks.target : null }, events);
+    }
     var usedAt = p.abilities.indexOf(ab);
     if (usedAt >= 0) {
       p.abilities.splice(usedAt, 1);
@@ -1717,6 +1744,18 @@ function apply(s, actionId, picks) {
     p.passiveUsed.trade = true;
     s.events = events;
     return { ok: true, text: events.join(' ') };
+  } else if (actionId === 'targetChoice') {
+    if (!s.pendingChoice) return { ok: false, text: 'Сейчас нечего решать.' };
+
+    var pc = s.pendingChoice;
+    s.pendingChoice = null;
+
+    var pcActor = s.players[pc.actor];
+    var pcMode = pc.modes[picks.choice ? 1 : 0];
+    if (!pcMode) return { ok: false, text: 'Нет такого варианта.' };
+
+    events.push(pcActor.name + ': ' + s.players[pc.target].name + ' выбирает — ' + pcMode.label + '.');
+    applyOps(s, pcActor, pcMode.ops, { target: pc.target }, events);
   } else if (actionId === 'releaseSkip') {
     if (!s.pendingSkip) return { ok: false, text: 'Сейчас нечего решать.' };
     if (s.pendingSkip.idx !== s.turn) return { ok: false, text: 'Сейчас не ваш ход.' };
@@ -1934,6 +1973,19 @@ function endTurn(s, events) {
 }
 
 /* карта, которая снимает пропуск: способность или артефакт с операцией purge */
+/* как бот-цель отвечает на выбор «ресурсы или урон» */
+function pickTargetModeForBot(s, targetIdx, modes) {
+  var t = s.players[targetIdx];
+  for (var i = 0; i < modes.length; i++) {
+    var isResources = (modes[i].ops || []).some(function (op) { return op.t === 'mental' && op.n < 0; });
+    if (isResources) {
+      if (t.mental >= 3 && t.hand.length > 0) return i;
+      return i === 0 ? 1 : 0;
+    }
+  }
+  return 0;
+}
+
 function findSkipPurge(s, p) {
   if (p.noAbilities === 0) {
     for (var i = 0; i < p.abilities.length; i++) {

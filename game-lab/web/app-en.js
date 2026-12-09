@@ -547,8 +547,8 @@
     step = null;
   }
 
-  function menu(options, prompt) {
-    step = { options: options, prompt: prompt };
+  function menu(options, prompt, noBack) {
+    step = { options: options, prompt: prompt, noBack: !!noBack };
     say(prompt + ' ' + options.map(function (o, i) { return (i + 1) + ', ' + o.label; }).join('. '));
     renderStepPanel();
   }
@@ -567,12 +567,14 @@
       el.actions.appendChild(b);
     });
 
-    var back = document.createElement('button');
-    back.type = 'button';
-    back.className = 'back';
-    back.textContent = '0. Back to actions';
-    back.addEventListener('click', function () { cancelStep(); });
-    el.actions.appendChild(back);
+    if (!step.noBack) {
+      var back = document.createElement('button');
+      back.type = 'button';
+      back.className = 'back';
+      back.textContent = '0. Back to actions';
+      back.addEventListener('click', function () { cancelStep(); });
+      el.actions.appendChild(back);
+    }
 
     var first = el.actions.querySelector('button');
     if (first) first.focus({ preventScroll: true });
@@ -692,7 +694,7 @@
   function pickAbilityTarget(ab, index) {
     var p = state.players[human];
 
-    if (ab.modes) {
+    if (ab.modes && !ab.byTarget) {
       var modes = ab.modes.map(function (m, mi) {
         return {
           label: m.label + ', ' + m.cost + ' energy. ' + describeOps(m.ops),
@@ -838,6 +840,14 @@
     if (!state || E.isOver(state)) { renderActions(); return; }
 
     
+    if (state.pendingChoice && !step && state.pendingChoice.target === human) {
+      menu(state.pendingChoice.modes.map(function (m, i) {
+        return { label: m.label, run: function () { doApply('targetChoice', { choice: i }); } };
+      }), 'You are being blackmailed: hand over resources or take six damage?', true);
+      return;
+    }
+
+    
     if (state.pendingSkip && !step) {
       var skipChoice = state.pendingSkip.choice;
       menu([
@@ -849,7 +859,7 @@
           label: 'Skip the turn',
           run: function () { doApply('releaseSkip', { use: false }); }
         }
-      ], 'Your turn is under a skip. Play the card that removes it?');
+      ], 'Your turn is under a skip. Play the card that removes it?', true);
       return;
     }
 

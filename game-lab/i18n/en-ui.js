@@ -179,4 +179,5 @@ export default {
   ' и не пропускать ход': ' and skip nothing',
   'Пропустить ход': 'Skip the turn',
   'Ваш ход под пропуском. Сыграть карту, снимающую пропуск?': 'Your turn is under a skip. Play the card that removes it?',
+  'Вас шантажируют: отдать ресурсы или получить шесть урона?': 'You are being blackmailed: hand over resources or take six damage?',
 };

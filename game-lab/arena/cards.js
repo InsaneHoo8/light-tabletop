@@ -23,7 +23,7 @@ var CHARACTERS = [
       { id: 'parashyut', name: 'Золотой парашют', cost: 2, reaction: true, desc: 'реакция: при получении урона с здоровьем семь и меньше урон отменяется, лечит пять и даёт четыре щита', ops: [{ t: 'negate' }, { t: 'heal', who: 'self', n: 5 }, { t: 'shield', n: 4 }] },
       { id: 'vrazhdebnoe', name: 'Враждебное поглощение', cost: 3, target: true, desc: 'четыре урона цели и кража одного её артефакта', ops: [{ t: 'dmg', who: 'target', n: 4 }, { t: 'stealArtifact', who: 'target', n: 1 }] },
       { id: 'insayd', name: 'Инсайдерская сделка', cost: 1, desc: 'сбрасывает свой артефакт и берёт две карты способностей из колоды', ops: [{ t: 'discardArtifact', who: 'self' }, { t: 'drawAbility', n: 2 }] },
-      { id: 'shantazh', name: 'Корпоративный шантаж', cost: 4, target: true, desc: 'цель либо отдаёт три менталки, артефакт и получает два урона, либо получает шесть урона', modes: [
+      { id: 'shantazh', name: 'Корпоративный шантаж', cost: 4, target: true, byTarget: true, desc: 'цель выбирает: отдать три менталки, артефакт и получить два урона — или получить шесть урона', modes: [
         { label: 'цель отдаёт ресурсы', cost: 4, target: true, ops: [{ t: 'mental', who: 'target', n: -3 }, { t: 'stealArtifact', who: 'target', n: 1 }, { t: 'dmg', who: 'target', n: 2 }] },
         { label: 'цель получает шесть урона', cost: 4, target: true, ops: [{ t: 'dmg', who: 'target', n: 6 }] }
       ] }

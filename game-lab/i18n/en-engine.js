@@ -98,6 +98,12 @@ export default {
     /* реакции и прочее */
     [/^(.+) играет (.+) и не пропускает ход\.$/, '$1 plays $2 and does not skip the turn.'],
     [/^(.+): ход под пропуском, есть карта против пропуска\.$/, '$1: turn under a skip, and there is a card against it.'],
+    [/^(.+) выбирает: (.+)\.$/, '$1 chooses: $2.'],
+    [/^(.+): (.+) выбирает — (.+)\.$/, '$1: $2 chooses — $3.'],
+    [/^Цель решает: отдать ресурсы или получить шесть урона\.$/, 'The target decides: hand over resources or take six damage.'],
+    [/^Сейчас нечего решать\.$/, 'There is nothing to decide right now.'],
+    [/^Сначала цель выбирает, отдать ресурсы или получить урон\.$/, 'The target must first choose: hand over resources or take damage.'],
+    [/^Нет такого варианта\.$/, 'No such option.'],
     [/^(.+) играет реакцию «(.+)»\.$/, '$1 plays the reaction "$2".'],
     [/^(.+) играет реакцию «(.+)».?$/, '$1 plays the reaction "$2".'],
     [/^Парирование: весь удар возвращается нападающему\.$/, 'Parry: the whole hit returns to the attacker.'],

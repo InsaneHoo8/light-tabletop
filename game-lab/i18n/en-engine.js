@@ -73,6 +73,8 @@ export default {
     [/^(.+) пропускает ход и восстанавливает менталку: (\d+) стало (\d+) из (\d+)\.$/, '$1 skips the turn and recovers mental: $2 to $3 of $4.'],
     [/^Щит разрушен: все теряют по (\d+) энергии\.$/, 'Shield broken: everyone loses $1 energy.'],
     [/^Щит разрушен: (.+) теряет (\d+) энергии\.$/, 'Shield broken: $1 loses $2 energy.'],
+    [/^Пропуск хода: (.+) пропустит следующий ход\.$/, 'Skip: $1 will miss the next turn.'],
+    [/^Пропуск хода: цели нет\.$/, 'Skip: no target.'],
     [/^(.+) пропускает ход\.$/, '$1 skips a turn.'],
     [/^(.+) получает дополнительное действие\.$/, '$1 gains an extra action.'],
     [/^(.+) сбрасывает контроль и запреты\.$/, '$1 clears control effects and bans.'],

@@ -957,7 +957,8 @@ var CHARACTERS = [
             "who": "self",
             "n": 2
           }
-        ]
+        ],
+        "chooseDiscard": true
       },
       {
         "id": "ukaz",

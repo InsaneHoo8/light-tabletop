@@ -428,6 +428,7 @@
         '<td>' + q.dmg + '</td>' +
         '<td>' + (q.alive ? q.hp + ' из ' + q.maxHp : 'выбыл') + '</td>' +
         '<td>' + q.mental + ' из ' + q.maxMental + '</td>' +
+        '<td>' + (q.alive ? q.abilities.length + ' из ' + q.handLimit : '—') + '</td>' +
         '<td>' + q.mana + ' из ' + q.maxMana + '</td>' +
         '<td>' + (q.shield > 0 ? q.shield : 0) + '</td>' +
         '<td>' + q.hand.length + '</td>';
@@ -848,6 +849,19 @@
   function maybeStep() {
     render();
     if (!state || E.isOver(state)) { renderActions(); return; }
+
+    /* выбор артефакта для сброса (Распил бюджета) */
+    if (state.pendingDiscard && !step) {
+      var meDiscard = state.players[human];
+      menu(meDiscard.hand.map(function (id, i) {
+        var art = E.artifactById(id);
+        return {
+          label: 'Сбросить: ' + art.name,
+          run: function () { doApply('castChoice', { artifact: i }); }
+        };
+      }), 'Какой артефакт сбросить?', true);
+      return;
+    }
 
     /* вас шантажируют: выбор за вами */
     if (state.pendingChoice && !step && state.pendingChoice.target === human) {

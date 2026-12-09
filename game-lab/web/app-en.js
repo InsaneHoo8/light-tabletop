@@ -425,6 +425,7 @@
         '<td>' + q.dmg + '</td>' +
         '<td>' + (q.alive ? q.hp + ' of ' + q.maxHp : 'Out') + '</td>' +
         '<td>' + q.mental + ' of ' + q.maxMental + '</td>' +
+        '<td>' + (q.alive ? q.abilities.length + ' of ' + q.handLimit : '—') + '</td>' +
         '<td>' + q.mana + ' of ' + q.maxMana + '</td>' +
         '<td>' + (q.shield > 0 ? q.shield : 0) + '</td>' +
         '<td>' + q.hand.length + '</td>';
@@ -845,6 +846,19 @@
   function maybeStep() {
     render();
     if (!state || E.isOver(state)) { renderActions(); return; }
+
+    
+    if (state.pendingDiscard && !step) {
+      var meDiscard = state.players[human];
+      menu(meDiscard.hand.map(function (id, i) {
+        var art = E.artifactById(id);
+        return {
+          label: 'Discard: ' + art.name,
+          run: function () { doApply('castChoice', { artifact: i }); }
+        };
+      }), 'Which artifact to discard?', true);
+      return;
+    }
 
     
     if (state.pendingChoice && !step && state.pendingChoice.target === human) {

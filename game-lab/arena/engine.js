@@ -80,7 +80,8 @@ function newGame(opts) {
     pickIndex: 0,
     humanIdx: opts.humanIdx === undefined ? -1 : opts.humanIdx,
     pendingSkip: null,
-    pendingChoice: null
+    pendingChoice: null,
+    pendingDiscard: null
   };
 
   var chars = opts.chars ? opts.chars.map(charById) : shuffle(s, D.CHARACTERS).slice(0, count);
@@ -590,10 +591,15 @@ function applyOps(s, actor, ops, ctx, events) {
         }
         break;
 
-      case 'skip':
-        for (var sk = 0; sk < targets.length; sk++) s.players[targets[sk]].skipNext = 1;
-        events.push('Пропуск хода.');
+      case 'skip': {
+        var skipNames = [];
+        for (var sk = 0; sk < targets.length; sk++) {
+          s.players[targets[sk]].skipNext = 1;
+          skipNames.push(s.players[targets[sk]].name);
+        }
+        events.push('Пропуск хода: ' + (skipNames.length ? skipNames.join(', ') + ' пропустит следующий ход.' : 'цели нет.'));
         break;
+      }
 
       case 'dot':
         for (var dt = 0; dt < targets.length; dt++) {
@@ -645,6 +651,7 @@ function applyOps(s, actor, ops, ctx, events) {
 
       case 'discardArtifact':
         var dcountA = op.n || 1;
+        var forcedDiscard = ctx && ctx.discardIndex !== undefined ? ctx.discardIndex : null;
         for (var dca = 0; dca < targets.length; dca++) {
           var tdc = s.players[targets[dca]];
           if (!tdc.hand.length) {
@@ -653,7 +660,9 @@ function applyOps(s, actor, ops, ctx, events) {
           }
           for (var dcA = 0; dcA < dcountA; dcA++) {
             if (!tdc.hand.length) break;
-            var dropped = tdc.hand.splice(Math.floor(rand(s) * tdc.hand.length), 1)[0];
+            var dropIdx = Math.floor(rand(s) * tdc.hand.length);
+            if (forcedDiscard !== null && forcedDiscard >= 0 && forcedDiscard < tdc.hand.length) dropIdx = forcedDiscard;
+            var dropped = tdc.hand.splice(dropIdx, 1)[0];
             pileArtifact(s, dropped);
             events.push(tdc.name + ' сбрасывает ' + artifactById(dropped).name + '.');
           }
@@ -1253,6 +1262,10 @@ function apply(s, actionId, picks) {
     return { ok: false, text: 'Сначала решите, играть ли карту против пропуска.' };
   }
 
+  if (s.pendingDiscard && actionId !== 'castChoice') {
+    return { ok: false, text: 'Сначала выберите артефакт для сброса.' };
+  }
+
   if (s.pendingChoice && actionId !== 'targetChoice') {
     return { ok: false, text: 'Сначала цель выбирает, отдать ресурсы или получить урон.' };
   }
@@ -1322,6 +1335,32 @@ function apply(s, actionId, picks) {
     p.tax = 0;
     events.push(p.name + ' применяет «' + ab.name + '»' + (ab.modes && !byTarget ? ' — ' + def.label : '') + '.');
 
+    if (ab.chooseDiscard && s.humanIdx === p.idx && p.hand.length > 1) {
+      /* карта уже оплачена и убрана, осталось выбрать артефакт для сброса */
+      var cdAt = p.abilities.indexOf(ab);
+      if (cdAt >= 0) {
+        p.abilities.splice(cdAt, 1);
+        pileAfterUse(s, p, ab);
+      }
+      s.pendingDiscard = {
+        actor: p.idx,
+        target: needT ? picks.target : null,
+        ops: def.ops,
+        name: ab.name
+      };
+      s.events = events;
+      return { ok: true, text: events.join(' ') + ' Выберите артефакт для сброса.' };
+    }
+
+    var discardForChoice = null;
+    if (ab.chooseDiscard && p.hand.length > 1) {
+      /* бот сбрасывает самую дешёвую карту */
+      discardForChoice = 0;
+      for (var cdI = 1; cdI < p.hand.length; cdI++) {
+        if (artifactById(p.hand[cdI]).cost < artifactById(p.hand[discardForChoice]).cost) discardForChoice = cdI;
+      }
+    }
+
     if (byTarget) {
       /* карта уходит сразу, решение остаётся за целью */
       var btAt = p.abilities.indexOf(ab);
@@ -1340,7 +1379,10 @@ function apply(s, actionId, picks) {
       events.push(s.players[picks.target].name + ' выбирает: ' + ab.modes[botMode].label + '.');
       applyOps(s, p, ab.modes[botMode].ops, { target: picks.target }, events);
     } else {
-      applyOps(s, p, def.ops, { target: needT ? picks.target : null }, events);
+      applyOps(s, p, def.ops, {
+        target: needT ? picks.target : null,
+        discardIndex: discardForChoice === null ? undefined : discardForChoice
+      }, events);
     }
     var usedAt = p.abilities.indexOf(ab);
     if (usedAt >= 0) {
@@ -1411,6 +1453,19 @@ function apply(s, actionId, picks) {
     p.passiveUsed.trade = true;
     s.events = events;
     return { ok: true, text: events.join(' ') };
+  } else if (actionId === 'castChoice') {
+    if (!s.pendingDiscard) return { ok: false, text: 'Сейчас нечего выбирать.' };
+
+    var pd = s.pendingDiscard;
+    s.pendingDiscard = null;
+
+    var pdActor = s.players[pd.actor];
+    var pdIdx = Number(picks.artifact);
+    if (isNaN(pdIdx) || pdIdx < 0 || pdIdx >= pdActor.hand.length) {
+      return { ok: false, text: 'Нет такого артефакта.' };
+    }
+
+    applyOps(s, pdActor, pd.ops, { target: pd.target, discardIndex: pdIdx }, events);
   } else if (actionId === 'targetChoice') {
     if (!s.pendingChoice) return { ok: false, text: 'Сейчас нечего решать.' };
 

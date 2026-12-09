@@ -182,4 +182,8 @@ export default {
   'Вас шантажируют: отдать ресурсы или получить шесть урона?': 'You are being blackmailed: hand over resources or take six damage?',
   'Артефакт уже взят в этом ходу (один за ход)': 'An artifact was already taken this turn (one per turn)',
   'Взять артефакт из колоды (ход не тратит, один за ход)': 'Take an artifact from the deck (free action, one per turn)',
+  'Сбросить: ': 'Discard: ',
+  'Какой артефакт сбросить?': 'Which artifact to discard?',
+  'Способности в руке': 'Abilities in hand',
+  'Урон обычной атаки, здоровье, щит, менталка, энергия и способности в руке всех участников': 'Normal attack damage, health, shield, mental, energy and abilities in hand for all participants',
 };

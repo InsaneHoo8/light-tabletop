@@ -2344,12 +2344,13 @@ var ARTIFACTS = [
     "world": "earth404",
     "cost": 2,
     "trade": 2,
-    "desc": "Deals 3 damage if the target holds 2 artifacts or more",
+    "desc": "",
     "ops": [
       {
-        "t": "dmgIfArtifacts",
+        "t": "dmgBonusArtifacts",
         "who": "target",
-        "n": 3,
+        "base": 3,
+        "bonus": 2,
         "need": 2
       }
     ],

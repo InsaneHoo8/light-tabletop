@@ -748,18 +748,17 @@
     var p = state.players[human];
     if (needsTargetCard(art)) {
       
-      var needArtifacts = 0;
+      var bonusOp = null;
       (art.ops || []).forEach(function (op) {
-        if (op.t === 'dmgIfArtifacts' && op.need) needArtifacts = op.need;
+        if (op.t === 'dmgBonusArtifacts') bonusOp = op;
       });
 
       var targets = E.playerTargets(state, p).map(function (t) {
         var q = state.players[t.index];
         var note = '';
-        if (needArtifacts) {
-          note = q.hand.length >= needArtifacts
-            ? ', artifacts ' + q.hand.length + ' — damage will land'
-            : ', artifacts ' + q.hand.length + ' — no damage';
+        if (bonusOp) {
+          var damageNow = bonusOp.base + (q.hand.length >= bonusOp.need ? bonusOp.bonus : 0);
+          note = ', artifacts ' + q.hand.length + ' — damage ' + damageNow;
         }
         return {
           label: t.label + ', ' + q.hp + ' health' + note,

@@ -36,6 +36,7 @@ export default {
     [/^(.+) берёт «(.+)» из колоды\.$/, '$1 takes "$2" from the deck.'],
     [/^(.+) берёт из колоды: (.+)\.$/, '$1 draws from the deck: $2.'],
     [/^(.+) берёт артефактов: (\d+) и может ещё действовать\.$/, '$1 takes an artifact ($2) and may still act.'],
+    [/^(.+): артефактов (\d+), урон (\d+)\.$/, '$1: $2 artifacts, damage $3.'],
     [/^(.+): артефактов (\d+) из нужных (\d+), урона нет\.$/, '$1: has $2 of the $3 artifacts required, no damage.'],
     [/^(.+) берёт артефактов: (\d+)\.$/, '$1 draws artifacts: $2.'],
     [/^(.+) забирает способность «(.+)» сверх лимита руки\.$/, '$1 takes the ability "$2" beyond the hand limit.'],

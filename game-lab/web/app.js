@@ -750,19 +750,18 @@
   function pickArtifactTarget(art, index) {
     var p = state.players[human];
     if (needsTargetCard(art)) {
-      /* у карт вроде «Горящего дедлайна» условие зависит от артефактов цели */
-      var needArtifacts = 0;
+      /* у карт вроде «Горящего дедлайна» урон зависит от артефактов цели */
+      var bonusOp = null;
       (art.ops || []).forEach(function (op) {
-        if (op.t === 'dmgIfArtifacts' && op.need) needArtifacts = op.need;
+        if (op.t === 'dmgBonusArtifacts') bonusOp = op;
       });
 
       var targets = E.playerTargets(state, p).map(function (t) {
         var q = state.players[t.index];
         var note = '';
-        if (needArtifacts) {
-          note = q.hand.length >= needArtifacts
-            ? ', артефактов ' + q.hand.length + ' — урон пройдёт'
-            : ', артефактов ' + q.hand.length + ' — урона не будет';
+        if (bonusOp) {
+          var damageNow = bonusOp.base + (q.hand.length >= bonusOp.need ? bonusOp.bonus : 0);
+          note = ', артефактов ' + q.hand.length + ' — урон ' + damageNow;
         }
         return {
           label: t.label + ', ' + q.hp + ' здоровья' + note,

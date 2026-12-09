@@ -188,4 +188,5 @@ export default {
   'Урон обычной атаки, здоровье, щит, менталка, энергия и способности в руке всех участников': 'Normal attack damage, health, shield, mental, energy and abilities in hand for all participants',
   ' — урон пройдёт': ' — damage will land',
   ' — урона не будет': ' — no damage',
+  ' — урон ': ' — damage ',
 };

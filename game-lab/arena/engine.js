@@ -482,14 +482,25 @@ function applyOps(s, actor, ops, ctx, events) {
         }
         break;
 
+      case 'dmgBonusArtifacts':
+        /* базовый урон плюс надбавка, если у цели достаточно артефактов */
+        var buffArtBonus = takeBuff(actor, events);
+        for (var dba = 0; dba < targets.length; dba++) {
+          var dbaT = s.players[targets[dba]];
+          var dbaBonus = dbaT.hand.length >= op.need ? op.bonus : 0;
+          events.push(dbaT.name + ': артефактов ' + dbaT.hand.length + ', урон ' + (op.base + dbaBonus) + '.');
+          damage(s, targets[dba], op.base + dbaBonus + buffArtBonus, events, { attacker: actor.idx });
+        }
+        break;
+
       case 'dmgIfArtifacts':
+        /* добавляет урон, если у цели достаточно артефактов */
         var buffArt = takeBuff(actor, events);
         for (var da = 0; da < targets.length; da++) {
           var daTarget = s.players[targets[da]];
           if (daTarget.hand.length >= op.need) {
             damage(s, targets[da], amount + buffArt, events, { attacker: actor.idx });
-          } else {
-            events.push(daTarget.name + ': артефактов ' + daTarget.hand.length + ' из нужных ' + op.need + ', урона нет.');
+            events.push(daTarget.name + ': артефактов ' + daTarget.hand.length + ', урона больше.');
           }
         }
         break;

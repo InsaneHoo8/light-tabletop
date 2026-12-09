@@ -146,6 +146,7 @@
     }
 
     drafting = false;
+    applyStartSeat();
     for (var i = 0; i < data.history.length; i++) {
       var mv = data.history[i];
       var res = E.apply(state, mv.a, mv.p);
@@ -307,6 +308,15 @@
       '. Passive: ' + c.passive;
   }
 
+  
+  function startSeat() {
+    return Math.abs(seedUsed || 0) % 4;
+  }
+
+  function applyStartSeat() {
+    if (state && state.phase === 'main') state.turn = startSeat();
+  }
+
   function beginDraft() {
     drafting = true;
     showMyCharacter();
@@ -321,7 +331,8 @@
   function renderDraft() {
     if (!state || state.phase !== 'pick') {
       drafting = false;
-      say('Hand assembled. The fight begins.');
+      applyStartSeat();
+      say('Hands are built. The fight begins. First to act: ' + state.players[state.turn].name + '.');
       render();
       maybeStep();
       return;
@@ -484,6 +495,12 @@
   }
 
   function renderActions() {
+    
+    if (step && state && !E.isOver(state) && state.turn === human) {
+      renderStepPanel();
+      return;
+    }
+
     el.actions.innerHTML = '';
     el.options.innerHTML = '';
     el.prompt.textContent = '';
@@ -531,17 +548,40 @@
   }
 
   function menu(options, prompt) {
-    step = { options: options };
-    el.prompt.textContent = prompt;
+    step = { options: options, prompt: prompt };
+    say(prompt + ' ' + options.map(function (o, i) { return (i + 1) + ', ' + o.label; }).join('. '));
+    renderStepPanel();
+  }
+
+  
+  function renderStepPanel() {
+    el.actions.innerHTML = '';
     el.options.innerHTML = '';
-    options.forEach(function (o, i) {
+    el.prompt.textContent = step.prompt || '';
+
+    step.options.forEach(function (o, i) {
       var b = document.createElement('button');
       b.type = 'button';
       b.textContent = (i + 1) + '. ' + o.label;
       b.addEventListener('click', function () { optionPicked(i); });
-      el.options.appendChild(b);
+      el.actions.appendChild(b);
     });
-    say(prompt + ' ' + options.map(function (o, i) { return (i + 1) + ', ' + o.label; }).join('. '));
+
+    var back = document.createElement('button');
+    back.type = 'button';
+    back.className = 'back';
+    back.textContent = '0. Back to actions';
+    back.addEventListener('click', function () { cancelStep(); });
+    el.actions.appendChild(back);
+
+    var first = el.actions.querySelector('button');
+    if (first) first.focus({ preventScroll: true });
+  }
+
+  function cancelStep() {
+    step = null;
+    say('Selection cancelled.');
+    renderActions();
   }
 
   function optionPicked(i) {
@@ -752,6 +792,24 @@
     el.log.insertBefore(li, el.log.firstChild);
   }
 
+  function exitToMenu() {
+    clearTimeout(botTimer);
+    step = null;
+    drafting = false;
+    if (state && !E.isOver(state)) saveGame();
+    state = null;
+    el.game.hidden = true;
+    el.start.hidden = false;
+    el.status.textContent = '';
+    el.log.innerHTML = '';
+    el.actions.innerHTML = '';
+    el.options.innerHTML = '';
+    el.prompt.textContent = '';
+    el.turnInfo.textContent = '';
+    say('Main menu. Character selection.');
+    el.charToggle.focus();
+  }
+
   function maybeStep() {
     render();
     if (!state || E.isOver(state)) { renderActions(); return; }
@@ -798,7 +856,7 @@
 
   
   function moveFocus(delta) {
-    var container = step ? el.options : el.actions;
+    var container = el.actions;
     var buttons = Array.prototype.slice.call(container.querySelectorAll('button:not([disabled])'));
     if (!buttons.length) return false;
     var current = buttons.indexOf(document.activeElement);
@@ -918,7 +976,7 @@
     }
 
     if (key === 'escape') {
-      if (step) { clearStep(); renderActions(); say('Selection cancelled.'); }
+      if (step) { cancelStep(); }
       return;
     }
 
@@ -957,6 +1015,9 @@
 
 
   el.startButton.addEventListener('click', startGame);
+
+  var exitButton = document.getElementById('exit-button');
+  if (exitButton) exitButton.addEventListener('click', exitToMenu);
 
   var autoBox = document.getElementById('auto-bots');
   var soundBox = document.getElementById('sound-on');

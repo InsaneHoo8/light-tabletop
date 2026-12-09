@@ -167,4 +167,8 @@ export default {
   'Поменяться артефактом (пассивка, ход не тратит)': 'Trade an artifact (passive, does not end your turn)',
   'Вернуть две способности (пассивка, ход не тратит)': 'Return two abilities (passive, does not end your turn)',
   'С кем поменяться?': 'Trade with whom?',
+  'Рука собрана. Бой начинается. Первым ходит ': 'Hands are built. The fight begins. First to act: ',
+  '0. Назад к действиям': '0. Back to actions',
+  'Главное меню. Выбор персонажа.': 'Main menu. Character selection.',
+  'В главное меню': 'Back to main menu',
 };

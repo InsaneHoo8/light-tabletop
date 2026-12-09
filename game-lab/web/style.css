@@ -209,3 +209,10 @@ button.char[aria-checked='true'] {
   outline: 3px solid #8fd3ff;
   outline-offset: 2px;
 }
+
+
+/* кнопка возврата в панели выбора */
+button.back {
+  color: #c9d6e2;
+  border-style: dashed;
+}

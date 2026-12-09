@@ -106,7 +106,7 @@ Piercing damage goes straight through the shield into health and does not consum
 - **Bans.** A target may be deprived of basic attacks, abilities, or artifacts until their next turn.
 - **Bonus damage.** A card with a boost stays in front of the player and adds to damage on their next turn, from any source.
 - **Extra action.** Allows one more action during the same turn.
-- **Skip.** The target loses their next turn.
+- **Skip.** The target loses their next turn. If the target holds a card that removes a skip (for example Scroll of Cleansing or Overcoming Pain), they may play it at the start of their turn and act normally.
 - **Theft.** Artifacts and abilities move from the target to the player who used the card. A stolen ability, once used, goes to the discard pile of its former owner, not of the player who used it.
 - **Mind control.** The chosen player hits the named target with their damage.
 - **Tax.** Until their next turn the target pays one more for their cards.

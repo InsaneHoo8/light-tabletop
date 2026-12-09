@@ -2554,7 +2554,9 @@ function newGame(opts) {
     players: [],
     events: [],
     pickOrder: [],
-    pickIndex: 0
+    pickIndex: 0,
+    humanIdx: opts.humanIdx === undefined ? -1 : opts.humanIdx,
+    pendingSkip: null
   };
 
   var chars = opts.chars ? opts.chars.map(charById) : shuffle(s, D.CHARACTERS).slice(0, count);
@@ -3721,6 +3723,10 @@ function apply(s, actionId, picks) {
   var freeAction = false;
 
   if (s.phase === 'over') return { ok: false, text: 'Партия окончена.' };
+
+  if (s.pendingSkip && actionId !== 'releaseSkip') {
+    return { ok: false, text: 'Сначала решите, играть ли карту против пропуска.' };
+  }
   if (s.phase !== 'main') return { ok: false, text: 'Сейчас не ваш ход.' };
 
   if (actionId === 'attack') {
@@ -3852,6 +3858,30 @@ function apply(s, actionId, picks) {
       events.push(p.name + ' забирает ' + artifactById(gotCard).name + '.');
     }
     p.passiveUsed.trade = true;
+    s.events = events;
+    return { ok: true, text: events.join(' ') };
+  } else if (actionId === 'releaseSkip') {
+    if (!s.pendingSkip) return { ok: false, text: 'Сейчас нечего решать.' };
+    if (s.pendingSkip.idx !== s.turn) return { ok: false, text: 'Сейчас не ваш ход.' };
+
+    var pending = s.pendingSkip;
+    s.pendingSkip = null;
+
+    if (picks.use) {
+      useSkipPurge(s, p, pending.choice, events);
+      s.events = events;
+      return { ok: true, text: events.join(' ') };
+    }
+
+    p.skipNext = 0;
+    events.push(p.name + ' пропускает ход.');
+    s.turn = nextAlive(s, s.turn);
+
+    var nextAfterSkip = s.players[s.turn];
+    nextAfterSkip.passiveUsed = {};
+    nextAfterSkip.grantedThisAction = false;
+    if (s.turn === 0) s.round++;
+
     s.events = events;
     return { ok: true, text: events.join(' ') };
   } else if (actionId === 'restore') {
@@ -4027,15 +4057,74 @@ function endTurn(s, events) {
   if (s.turn === 0) s.round++;
 
   if (cur.skipNext > 0) {
-    cur.skipNext = 0;
-    events.push(cur.name + ' пропускает ход.');
-    s.turn = nextAlive(s, s.turn);
+    var purgeChoice = findSkipPurge(s, cur);
+
+    if (purgeChoice && s.humanIdx === cur.idx) {
+      /* человек решает сам: сыграть карту против пропуска или пропустить */
+      s.pendingSkip = { idx: cur.idx, choice: purgeChoice };
+      events.push(cur.name + ': ход под пропуском, есть карта против пропуска.');
+    } else {
+      cur.skipNext = 0;
+      events.push(cur.name + ' пропускает ход.');
+      s.turn = nextAlive(s, s.turn);
+    }
   }
   var startP = s.players[s.turn];
   if (startP.dotStart) {
     startP.dotStart = false;
     startP.dot = 0;
   }
+}
+
+/* карта, которая снимает пропуск: способность или артефакт с операцией purge */
+function findSkipPurge(s, p) {
+  if (p.noAbilities === 0) {
+    for (var i = 0; i < p.abilities.length; i++) {
+      var ab = p.abilities[i];
+      var lists = ab.modes ? ab.modes.map(function (m) { return m.ops || []; }) : [ab.ops || []];
+      var hasPurge = lists.some(function (ops) {
+        return ops.some(function (op) { return op.t === 'purge'; });
+      });
+      if (hasPurge && p.mana >= (ab.cost || 0)) {
+        return { kind: 'ability', index: i, name: ab.name, mana: ab.cost || 0, mental: 0 };
+      }
+    }
+  }
+
+  if (p.noArtifacts === 0) {
+    for (var j = 0; j < p.hand.length; j++) {
+      var art = artifactById(p.hand[j]);
+      var hasPurgeArt = (art.ops || []).some(function (op) { return op.t === 'purge'; });
+      if (!hasPurgeArt) continue;
+      var pay = art.world === p.world ? 0 : (art.mentalCost || art.cost);
+      if (p.mental >= pay) {
+        return { kind: 'artifact', index: j, name: art.name, mana: 0, mental: pay };
+      }
+    }
+  }
+
+  return null;
+}
+
+/* применяем карту против пропуска */
+function useSkipPurge(s, p, choice, events) {
+  if (choice.kind === 'ability') {
+    var ab = p.abilities[choice.index];
+    p.mana -= choice.mana;
+    p.abilities.splice(choice.index, 1);
+    pileAfterUse(s, p, ab);
+  } else {
+    var cardId = p.hand[choice.index];
+    p.mental -= choice.mental;
+    p.hand.splice(choice.index, 1);
+    pileArtifact(s, cardId);
+  }
+
+  p.skipNext = 0;
+  p.noAttack = 0;
+  p.noAbilities = 0;
+  p.noArtifacts = 0;
+  events.push(p.name + ' играет ' + choice.name + ' и не пропускает ход.');
 }
 
 function nextAlive(s, from) {
@@ -4441,7 +4530,7 @@ module.exports = {
   window.GameData = require("game-data.js");
   window.Engine = require("engine.js");
 
-  var EN_RULES = [["^(.+) меняется: отдаёт (.+) и берёт (.+)\\.$","$1 swaps: gives away $2 and takes $3."],["^(.+) сбрасывает контроль и запреты\\.$","$1 clears control effects and bans."],["^(.+) восстанавливает (\\d+) способности без действия\\.$","$1 recovers $2 abilities without spending an action."],["^Партия окончена, победил (.+)\\.$","$1 wins the game."],["^Партия окончена, ничья\\.$","The game is over: a draw."],["^Ничья\\.$","A draw."],["^(.+) наносит (.+) урона (.+)\\.$","$1 deals $2 damage to $3."],["^Метка контракта на (.+)\\.$","Contract mark on $1."],["^Психоз: (.+) бьёт способностью «(.+)\"\\.$","Psychosis: $1 hits with the ability \"$2\"."],["^Психоз: (.+) бьёт способностью «(.+)\"\\u00bb\\.$","Psychosis: $1 hits with the ability \"$2\"."],["^Психоз: (.+) применяет (.+)\\.$","Psychosis: $1 uses $2."],["^Психоз: (.+)\\.$","Psychosis: $1."],["^(.+) получает (\\d+)\\.$","$1 takes $2 damage."],["^Осталось (\\d+) из (\\d+)\\.$","$1 of $2 health left."],["^(.+) восстанавливает (\\d+) за задетую цель\\.$","$1 restores $2 per target hit."],["^(.+) восстанавливает (\\d+), теперь (\\d+)\\.$","$1 restores $2, now at $3."],["^(.+) выбывает\\.$","$1 is eliminated."],["^Его артефакты уходят в сброс: (\\d+)\\.$","Their artifacts go to the discard pile: $1."],["^(.+) бьёт (.+)\\.$","$1 hits $2."],["^(.+) атакует (.+)\\.$","$1 attacks $2."],["^(.+) применяет «(.+)» — (.+)\\.$","$1 uses \"$2\" — $3."],["^(.+) применяет «(.+)»\\.$","$1 uses \"$2\"."],["^(.+) применяет (.+)\\.$","$1 uses $2."],["^(.+) берёт «(.+)» из колоды\\.$","$1 takes \"$2\" from the deck."],["^(.+) берёт из колоды: (.+)\\.$","$1 draws from the deck: $2."],["^(.+) берёт артефактов: (\\d+)\\.$","$1 draws artifacts: $2."],["^(.+) забирает способность «(.+)» сверх лимита руки\\.$","$1 takes the ability \"$2\" beyond the hand limit."],["^(.+) забирает способность «(.+)»\\.$","$1 takes the ability \"$2\"."],["^(.+) теряет способность «(.+)»\\.$","$1 loses the ability \"$2\"."],["^(.+) забирает (.+)\\.$","$1 takes $2."],["^(.+) отдаёт (.+)\\.$","$1 gives away $2."],["^(.+) возвращает «(.+)»\\.$","$1 returns \"$2\"."],["^(.+) сбрасывает (\\d+) артефактов\\.$","$1 discards $2 artifacts."],["^(.+) сбрасывает (.+)\\.$","$1 discards $2."],["^(.+) меняется: отдаёт (.+) и берёт (.+)\\.$","$1 swaps: gives away $2 and takes $3."],["^(.+) крадёт (.+) вместо удара\\.$","$1 steals $2 instead of attacking."],["^(.+) обменивает (.+) и берёт «(.+)» из свежего пула\\.$","$1 trades $2 and takes \"$3\" from the fresh pool."],["^(.+) обменивает (.+) и берёт «(.+)» сверху старого сброса\\.$","$1 trades $2 and takes \"$3\" from the top of the old discard pile."],["^(.+) обменивает (.+) и получает «(.+)» из свежего пула по выбору, а также (\\d+) энергии\\.$","$1 trades $2 and takes \"$3\" from the fresh pool by choice, plus $4 energy."],["^(.+) обменивает (.+) на энергию\\.$","$1 trades $2 for energy."],["^Щит (.+): (\\d+) из (\\d+)\\.$","$1's shield: $2 of $3."],["^(.+): щит поглотил (\\d+), осталось (\\d+)\\.$","$1: shield absorbed $2, $3 left."],["^(.+): щит поглотил (\\d+), щит разрушен\\.$","$1: shield absorbed $2 and broke."],["^Щит (.+) разрушен, карта уходит в сброс\\.$","$1's shield is broken, the card goes to the discard pile."],["^Щит (.+) уменьшен до (\\d+)\\.$","$1's shield reduced to $2."],["^Защита (.+) гасит (\\d+)\\.$","$1's defence absorbs $2."],["^Следующий удар будет заблокирован\\.$","The next hit will be blocked."],["^(.+): энергия (\\d+)\\.$","$1: energy $2."],["^(.+): менталка (\\d+)\\.$","$1: mental $2."],["^(.+): артефактов нет\\.$","$1: no artifacts."],["^Пропуск хода\\.$","Turn skipped."],["^(.+) пропускает ход\\.$","$1 skips a turn."],["^(.+) получает дополнительное действие\\.$","$1 gains an extra action."],["^(.+) сбрасывает контроль и запреты\\.$","$1 clears control effects and bans."],["^(.+) на следующем ходу не сможет бить (.+)\\.$","$1 will not be able to hit $2 next turn."],["^(.+) полностью игнорирует урон, теряя две менталки\\.$","$1 ignores the damage entirely, losing two mental."],["^Запрет обычной атаки\\.$","Basic attacks banned."],["^Запрет артефактов\\.$","Artifacts banned."],["^Запрет способностей\\.$","Abilities banned."],["^Запрет: способности от (\\d+), артефакты от (\\d+)\\.$","Ban: abilities from $1, artifacts from $2."],["^Дебаф: (\\d+) урона в конце хода цели, если не вылечится\\.$","Debuff: $1 damage at the end of the target's turn unless healed."],["^Отложенный урон по (.+) срабатывает\\.$","Delayed damage on $1 triggers."],["^Отложенный урон снят лечением\\.$","Delayed damage removed by healing."],["^Получаемый урон снижен на (\\d+) на (\\d+) хода\\.$","Incoming damage reduced by $1 for $2 turn."],["^Урон следующей атаки увеличен на (\\d+)\\.$","Next attack damage increased by $1."],["^Прибавка к урону: \\+(\\d+)\\.$","Damage bonus: +$1."],["^(.+) смотрит карты (.+)\\.$","$1 looks at $2's cards."],["^(.+) смотрит верх колоды: колода пуста\\.$","$1 looks at the top of the deck: the deck is empty."],["^(.+) смотрит верх колоды: (.+)\\.$","$1 looks at the top of the deck: $2."],["^Артефакты: нет\\.$","Artifacts: none."],["^Артефактов нет\\.$","No artifacts."],["^Артефакты: (.+)\\.$","Artifacts: $1."],["^Способности: нет\\.$","Abilities: none."],["^Способности: (.+)\\.$","Abilities: $1."],["^(.+) играет реакцию «(.+)»\\.$","$1 plays the reaction \"$2\"."],["^(.+) играет реакцию «(.+)».?$","$1 plays the reaction \"$2\"."],["^Парирование: весь удар возвращается нападающему\\.$","Parry: the whole hit returns to the attacker."],["^Пьяная траектория: урон уходит в соседа атакующего\\.$","Drunk trajectory: the damage goes to the attacker's neighbour."],["^Урон отменён, (.+) восстанавливает (\\d+) и получает щит\\.$","Damage cancelled, $1 restores $2 and gains a shield."],["^Контракт: (.+) восстанавливает (\\d+)\\.$","Contract: $1 restores $2."],["^Психоз: (.+) бьёт способностью «(.+)»\\.$","Psychosis: $1 hits with the ability \"$2\"."],["^(.+) обязана ударить (.+)\\.$","$1 must hit $2."],["^Цель обязана ударить соседа\\.$","The target must hit a neighbour."],["^Старый сброс артефактов перемешан в колоду\\.$","The old artifact discard pile is shuffled into the deck."],["^Новый сброс артефактов перемешан в колоду\\.$","The new artifact discard pile is shuffled into the deck."],["^(.+) берёт в руку «(.+)»\\.$","$1 takes \"$2\" into their hand."],["^Партия окончена\\.$","The game is over."],["^Сейчас не ваш ход\\.$","It is not your turn."],["^Нечего обменивать\\.$","Nothing to trade."],["^Нет такого артефакта\\.$","No such artifact."],["^Рука заполнена\\.$","Your hand is full."],["^Рука заполнена: сначала сыграйте способность, потом возвращайте\\.$","Your hand is full: play an ability before returning one."],["^Брать нечего: пул и старый сброс пусты\\.$","Nothing to take: the pool and the old discard pile are empty."],["^Возвращать нечего: свежий пул и старый сброс пусты\\. Из нового сброса брать нельзя, пока не закончится старый\\.$","Nothing to return: the fresh pool and the old discard pile are empty."],["^Выбор уже закончен\\.$","The pick is already over."],["^Некому выбирать\\.$","Nobody to pick."],["^Такой способности нет в вашем пуле\\.$","That ability is not in your pool."],["^Неизвестное действие\\.$","Unknown action."],["^Нужна цель\\.$","A target is required."],["^Бить можно только соседа\\.$","You can only hit a neighbour."],["^Обычная атака запрещена\\.$","Basic attacks are banned."],["^Способности запрещены\\.$","Abilities are banned."],["^Артефакты запрещены\\.$","Artifacts are banned."],["^У цели нет артефактов\\.$","The target has no artifacts."],["^Цель потеряла артефакт\\.$","The target lost an artifact."],["^Сейчас не ваш ход\\.$","It is not your turn."]];
+  var EN_RULES = [["^(.+) меняется: отдаёт (.+) и берёт (.+)\\.$","$1 swaps: gives away $2 and takes $3."],["^(.+) сбрасывает контроль и запреты\\.$","$1 clears control effects and bans."],["^(.+) восстанавливает (\\d+) способности без действия\\.$","$1 recovers $2 abilities without spending an action."],["^Партия окончена, победил (.+)\\.$","$1 wins the game."],["^Партия окончена, ничья\\.$","The game is over: a draw."],["^Ничья\\.$","A draw."],["^(.+) наносит (.+) урона (.+)\\.$","$1 deals $2 damage to $3."],["^Метка контракта на (.+)\\.$","Contract mark on $1."],["^Психоз: (.+) бьёт способностью «(.+)\"\\.$","Psychosis: $1 hits with the ability \"$2\"."],["^Психоз: (.+) бьёт способностью «(.+)\"\\u00bb\\.$","Psychosis: $1 hits with the ability \"$2\"."],["^Психоз: (.+) применяет (.+)\\.$","Psychosis: $1 uses $2."],["^Психоз: (.+)\\.$","Psychosis: $1."],["^(.+) получает (\\d+)\\.$","$1 takes $2 damage."],["^Осталось (\\d+) из (\\d+)\\.$","$1 of $2 health left."],["^(.+) восстанавливает (\\d+) за задетую цель\\.$","$1 restores $2 per target hit."],["^(.+) восстанавливает (\\d+), теперь (\\d+)\\.$","$1 restores $2, now at $3."],["^(.+) выбывает\\.$","$1 is eliminated."],["^Его артефакты уходят в сброс: (\\d+)\\.$","Their artifacts go to the discard pile: $1."],["^(.+) бьёт (.+)\\.$","$1 hits $2."],["^(.+) атакует (.+)\\.$","$1 attacks $2."],["^(.+) применяет «(.+)» — (.+)\\.$","$1 uses \"$2\" — $3."],["^(.+) применяет «(.+)»\\.$","$1 uses \"$2\"."],["^(.+) применяет (.+)\\.$","$1 uses $2."],["^(.+) берёт «(.+)» из колоды\\.$","$1 takes \"$2\" from the deck."],["^(.+) берёт из колоды: (.+)\\.$","$1 draws from the deck: $2."],["^(.+) берёт артефактов: (\\d+)\\.$","$1 draws artifacts: $2."],["^(.+) забирает способность «(.+)» сверх лимита руки\\.$","$1 takes the ability \"$2\" beyond the hand limit."],["^(.+) забирает способность «(.+)»\\.$","$1 takes the ability \"$2\"."],["^(.+) теряет способность «(.+)»\\.$","$1 loses the ability \"$2\"."],["^(.+) забирает (.+)\\.$","$1 takes $2."],["^(.+) отдаёт (.+)\\.$","$1 gives away $2."],["^(.+) возвращает «(.+)»\\.$","$1 returns \"$2\"."],["^(.+) сбрасывает (\\d+) артефактов\\.$","$1 discards $2 artifacts."],["^(.+) сбрасывает (.+)\\.$","$1 discards $2."],["^(.+) меняется: отдаёт (.+) и берёт (.+)\\.$","$1 swaps: gives away $2 and takes $3."],["^(.+) крадёт (.+) вместо удара\\.$","$1 steals $2 instead of attacking."],["^(.+) обменивает (.+) и берёт «(.+)» из свежего пула\\.$","$1 trades $2 and takes \"$3\" from the fresh pool."],["^(.+) обменивает (.+) и берёт «(.+)» сверху старого сброса\\.$","$1 trades $2 and takes \"$3\" from the top of the old discard pile."],["^(.+) обменивает (.+) и получает «(.+)» из свежего пула по выбору, а также (\\d+) энергии\\.$","$1 trades $2 and takes \"$3\" from the fresh pool by choice, plus $4 energy."],["^(.+) обменивает (.+) на энергию\\.$","$1 trades $2 for energy."],["^Щит (.+): (\\d+) из (\\d+)\\.$","$1's shield: $2 of $3."],["^(.+): щит поглотил (\\d+), осталось (\\d+)\\.$","$1: shield absorbed $2, $3 left."],["^(.+): щит поглотил (\\d+), щит разрушен\\.$","$1: shield absorbed $2 and broke."],["^Щит (.+) разрушен, карта уходит в сброс\\.$","$1's shield is broken, the card goes to the discard pile."],["^Щит (.+) уменьшен до (\\d+)\\.$","$1's shield reduced to $2."],["^Защита (.+) гасит (\\d+)\\.$","$1's defence absorbs $2."],["^Следующий удар будет заблокирован\\.$","The next hit will be blocked."],["^(.+): энергия (\\d+)\\.$","$1: energy $2."],["^(.+): менталка (\\d+)\\.$","$1: mental $2."],["^(.+): артефактов нет\\.$","$1: no artifacts."],["^Пропуск хода\\.$","Turn skipped."],["^(.+) пропускает ход\\.$","$1 skips a turn."],["^(.+) получает дополнительное действие\\.$","$1 gains an extra action."],["^(.+) сбрасывает контроль и запреты\\.$","$1 clears control effects and bans."],["^(.+) на следующем ходу не сможет бить (.+)\\.$","$1 will not be able to hit $2 next turn."],["^(.+) полностью игнорирует урон, теряя две менталки\\.$","$1 ignores the damage entirely, losing two mental."],["^Запрет обычной атаки\\.$","Basic attacks banned."],["^Запрет артефактов\\.$","Artifacts banned."],["^Запрет способностей\\.$","Abilities banned."],["^Запрет: способности от (\\d+), артефакты от (\\d+)\\.$","Ban: abilities from $1, artifacts from $2."],["^Дебаф: (\\d+) урона в конце хода цели, если не вылечится\\.$","Debuff: $1 damage at the end of the target's turn unless healed."],["^Отложенный урон по (.+) срабатывает\\.$","Delayed damage on $1 triggers."],["^Отложенный урон снят лечением\\.$","Delayed damage removed by healing."],["^Получаемый урон снижен на (\\d+) на (\\d+) хода\\.$","Incoming damage reduced by $1 for $2 turn."],["^Урон следующей атаки увеличен на (\\d+)\\.$","Next attack damage increased by $1."],["^Прибавка к урону: \\+(\\d+)\\.$","Damage bonus: +$1."],["^(.+) смотрит карты (.+)\\.$","$1 looks at $2's cards."],["^(.+) смотрит верх колоды: колода пуста\\.$","$1 looks at the top of the deck: the deck is empty."],["^(.+) смотрит верх колоды: (.+)\\.$","$1 looks at the top of the deck: $2."],["^Артефакты: нет\\.$","Artifacts: none."],["^Артефактов нет\\.$","No artifacts."],["^Артефакты: (.+)\\.$","Artifacts: $1."],["^Способности: нет\\.$","Abilities: none."],["^Способности: (.+)\\.$","Abilities: $1."],["^(.+) играет (.+) и не пропускает ход\\.$","$1 plays $2 and does not skip the turn."],["^(.+): ход под пропуском, есть карта против пропуска\\.$","$1: turn under a skip, and there is a card against it."],["^(.+) играет реакцию «(.+)»\\.$","$1 plays the reaction \"$2\"."],["^(.+) играет реакцию «(.+)».?$","$1 plays the reaction \"$2\"."],["^Парирование: весь удар возвращается нападающему\\.$","Parry: the whole hit returns to the attacker."],["^Пьяная траектория: урон уходит в соседа атакующего\\.$","Drunk trajectory: the damage goes to the attacker's neighbour."],["^Урон отменён, (.+) восстанавливает (\\d+) и получает щит\\.$","Damage cancelled, $1 restores $2 and gains a shield."],["^Контракт: (.+) восстанавливает (\\d+)\\.$","Contract: $1 restores $2."],["^Психоз: (.+) бьёт способностью «(.+)»\\.$","Psychosis: $1 hits with the ability \"$2\"."],["^(.+) обязана ударить (.+)\\.$","$1 must hit $2."],["^Цель обязана ударить соседа\\.$","The target must hit a neighbour."],["^Старый сброс артефактов перемешан в колоду\\.$","The old artifact discard pile is shuffled into the deck."],["^Новый сброс артефактов перемешан в колоду\\.$","The new artifact discard pile is shuffled into the deck."],["^(.+) берёт в руку «(.+)»\\.$","$1 takes \"$2\" into their hand."],["^Партия окончена\\.$","The game is over."],["^Сейчас не ваш ход\\.$","It is not your turn."],["^Нечего обменивать\\.$","Nothing to trade."],["^Нет такого артефакта\\.$","No such artifact."],["^Рука заполнена\\.$","Your hand is full."],["^Рука заполнена: сначала сыграйте способность, потом возвращайте\\.$","Your hand is full: play an ability before returning one."],["^Брать нечего: пул и старый сброс пусты\\.$","Nothing to take: the pool and the old discard pile are empty."],["^Возвращать нечего: свежий пул и старый сброс пусты\\. Из нового сброса брать нельзя, пока не закончится старый\\.$","Nothing to return: the fresh pool and the old discard pile are empty."],["^Выбор уже закончен\\.$","The pick is already over."],["^Некому выбирать\\.$","Nobody to pick."],["^Такой способности нет в вашем пуле\\.$","That ability is not in your pool."],["^Неизвестное действие\\.$","Unknown action."],["^Нужна цель\\.$","A target is required."],["^Бить можно только соседа\\.$","You can only hit a neighbour."],["^Обычная атака запрещена\\.$","Basic attacks are banned."],["^Способности запрещены\\.$","Abilities are banned."],["^Артефакты запрещены\\.$","Artifacts are banned."],["^У цели нет артефактов\\.$","The target has no artifacts."],["^Цель потеряла артефакт\\.$","The target lost an artifact."],["^Сейчас не ваш ход\\.$","It is not your turn."]];
   var EN_PHRASES = {};
 
   function translateSentence(sentence) {

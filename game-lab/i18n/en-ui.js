@@ -175,4 +175,8 @@ export default {
   'Взять: ': 'Take: ',
   'Какой артефакт отдать?': 'Which artifact to give away?',
   'Что взять у ': 'What to take from ',
+  'Сыграть ': 'Play ',
+  ' и не пропускать ход': ' and skip nothing',
+  'Пропустить ход': 'Skip the turn',
+  'Ваш ход под пропуском. Сыграть карту, снимающую пропуск?': 'Your turn is under a skip. Play the card that removes it?',
 };

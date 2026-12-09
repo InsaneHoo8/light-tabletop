@@ -125,7 +125,7 @@
     var data = loadSave();
     if (!data) { say('Сохранённой партии нет.'); return; }
 
-    state = E.newGame({ count: 4, seed: data.seed, chars: data.chars, fairBots: true });
+    state = E.newGame({ count: 4, seed: data.seed, chars: data.chars, fairBots: true, humanIdx: data.seat === undefined ? 0 : data.seat });
     human = data.seat === undefined ? 0 : data.seat;
 
     seedUsed = data.seed;
@@ -282,7 +282,7 @@
     var lineup = botsLine.slice();
     lineup.splice(seat, 0, myChar.id);
 
-    state = E.newGame({ count: 4, seed: seed, chars: lineup, fairBots: true });
+    state = E.newGame({ count: 4, seed: seed, chars: lineup, fairBots: true, humanIdx: seat });
     human = seat;
     seedUsed = seed;
     charsUsed = lineup;
@@ -840,6 +840,22 @@
     render();
     if (!state || E.isOver(state)) { renderActions(); return; }
 
+    /* ход под пропуском: спрашиваем, играть ли карту против пропуска */
+    if (state.pendingSkip && !step) {
+      var skipChoice = state.pendingSkip.choice;
+      menu([
+        {
+          label: 'Сыграть ' + skipChoice.name + ' и не пропускать ход',
+          run: function () { doApply('releaseSkip', { use: true }); }
+        },
+        {
+          label: 'Пропустить ход',
+          run: function () { doApply('releaseSkip', { use: false }); }
+        }
+      ], 'Ваш ход под пропуском. Сыграть карту, снимающую пропуск?');
+      return;
+    }
+
     if (state.turn === human) {
       renderActions();
       var me = state.players[human];
@@ -1077,6 +1093,7 @@
       finish: function () { render(); renderActions(); },
       resume: function () { resumeGame(); },
       seat: function () { return human; },
+      step: function () { maybeStep(); },
       save: function () { saveGame(); }
     };
   }

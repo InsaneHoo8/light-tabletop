@@ -171,4 +171,8 @@ export default {
   '0. Назад к действиям': '0. Back to actions',
   'Главное меню. Выбор персонажа.': 'Main menu. Character selection.',
   'В главное меню': 'Back to main menu',
+  'Отдать: ': 'Give away: ',
+  'Взять: ': 'Take: ',
+  'Какой артефакт отдать?': 'Which artifact to give away?',
+  'Что взять у ': 'What to take from ',
 };

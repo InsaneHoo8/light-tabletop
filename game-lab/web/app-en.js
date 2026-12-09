@@ -618,7 +618,7 @@
       menu(candidates.map(function (q) {
         return {
           label: q.name + ', artifacts ' + q.hand.length,
-          run: function () { doApply('trade', { target: q.idx }); }
+          run: function () { pickTradeGive(q.idx); }
         };
       }), 'Trade with whom?');
       return;
@@ -744,6 +744,29 @@
       return;
     }
     doApply('useArtifact', { artifact: index });
+  }
+
+  
+  function pickTradeGive(target) {
+    var p = state.players[human];
+    menu(p.hand.map(function (id) {
+      var art = E.artifactById(id);
+      return {
+        label: 'Give away: ' + art.name,
+        run: function () { pickTradeTake(target, p.hand.indexOf(id)); }
+      };
+    }), 'Which artifact to give away?');
+  }
+
+  function pickTradeTake(target, give) {
+    var tp = state.players[target];
+    menu(tp.hand.map(function (id) {
+      var art = E.artifactById(id);
+      return {
+        label: 'Take: ' + art.name,
+        run: function () { doApply('trade', { target: target, give: give, take: tp.hand.indexOf(id) }); }
+      };
+    }), 'What to take from ' + tp.name + '?');
   }
 
   function pickExchangeMode(index) {

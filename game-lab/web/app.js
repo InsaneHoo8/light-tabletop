@@ -621,7 +621,7 @@
       menu(candidates.map(function (q) {
         return {
           label: q.name + ', артефактов ' + q.hand.length,
-          run: function () { doApply('trade', { target: q.idx }); }
+          run: function () { pickTradeGive(q.idx); }
         };
       }), 'С кем поменяться?');
       return;
@@ -747,6 +747,29 @@
       return;
     }
     doApply('useArtifact', { artifact: index });
+  }
+
+  /* пассивка Мирай: сначала выбираем свой артефакт, потом чужой */
+  function pickTradeGive(target) {
+    var p = state.players[human];
+    menu(p.hand.map(function (id) {
+      var art = E.artifactById(id);
+      return {
+        label: 'Отдать: ' + art.name,
+        run: function () { pickTradeTake(target, p.hand.indexOf(id)); }
+      };
+    }), 'Какой артефакт отдать?');
+  }
+
+  function pickTradeTake(target, give) {
+    var tp = state.players[target];
+    menu(tp.hand.map(function (id) {
+      var art = E.artifactById(id);
+      return {
+        label: 'Взять: ' + art.name,
+        run: function () { doApply('trade', { target: target, give: give, take: tp.hand.indexOf(id) }); }
+      };
+    }), 'Что взять у ' + tp.name + '?');
   }
 
   function pickExchangeMode(index) {

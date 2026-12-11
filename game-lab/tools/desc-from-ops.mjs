@@ -4,6 +4,7 @@ const NUM = (n) => String(n);
 
 function whoText(who) {
   if (who === 'others') return 'всем остальным';
+  if (who === 'othersNotTarget') return 'всем остальным, кроме цели';
   if (who === 'neighbors') return 'обоим соседям';
   if (who === 'self') return 'себе';
   return 'выбранной цели';
@@ -30,6 +31,7 @@ function opText(op) {
   switch (op.t) {
     case 'dmg':
       if (w === 'others') return `наносит по ${NUM(n)} урона всем остальным`;
+      if (w === 'othersNotTarget') return `наносит по ${NUM(n)} урона всем остальным, кроме цели`;
       if (w === 'neighbors') return `наносит по ${NUM(n)} урона обоим соседям`;
       if (w === 'self') return `при этом получает ${n === 1 ? 'один урон' : NUM(n) + ' урона'}`;
       return `наносит ${n === 1 ? 'один урон' : NUM(n) + ' урона'} выбранной цели`;

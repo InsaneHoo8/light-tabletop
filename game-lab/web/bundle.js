@@ -127,7 +127,7 @@ var CHARACTERS = [
   /* ---------------- Фэнтези ---------------- */
   {
     id: 'mag', name: 'Безумный Маг', full: 'Безумный Маг', gen: 'Безумного Мага', acc: 'Безумного Мага', dat: 'Безумному Магу',
-    world: 'fantasy', hp: 26, dmg: 1, mental: 5, mana: 8, handLimit: 5, artifactLimit: 999, passive: 'Обмен артефакта даёт и энергию, и способность, причём карту маг выбирает сам.', shieldCap: 5,
+    world: 'fantasy', hp: 26, dmg: 1, mental: 5, mana: 8, handLimit: 5, artifactLimit: 999, passive: 'Обмен артефакта даёт и энергию, и способность по обычным правилам.', shieldCap: 5,
     text: 'Безумный Маг — нестабильный гений, который черпает силу из хаоса. Его заклинания разрушительны, мощны и абсолютно непредсказуемы, неся угрозу как его врагам, так и его собственному телу и разуму.',
     abilities: [
       { id: 'vspyshka', name: 'Вспышка Бездны', cost: 2, target: true, desc: 'шесть урона цели и два себе', ops: [{ t: 'dmg', who: 'target', n: 6 }, { t: 'dmg', who: 'self', n: 2, pierce: true }] },
@@ -141,7 +141,7 @@ var CHARACTERS = [
       { id: 'mutaciya', name: 'Мутация', cost: 2, target: true, desc: 'либо цель бьёт на три меньше, либо вы получаете семь и прибавку к максимуму здоровья', modes: [{ label: 'ослабить цель', cost: 2, target: true, ops: [{ t: 'weaken', who: 'target', n: 2, turns: 2 }] }, { label: 'усилить себя', cost: 2, ops: [{ t: 'magBuff', n: 1, turns: 2 }] }] },
       { id: 'proryv', name: 'Научный прорыв', cost: 0, desc: 'три щита, две энергии, две менталки и дополнительное действие', ops: [{ t: 'shield', n: 3 }, { t: 'energy', who: 'self', n: 2 }, { t: 'mental', who: 'self', n: 2 }, { t: 'extraAction', n: 1 }] },
       { id: 'porcha', name: 'Порча', cost: 3, target: true, desc: 'четыре урона цели и сброс двух её способностей', ops: [{ t: 'dmg', who: 'target', n: 4 }, { t: 'discardAbility', who: 'target', n: 2 }] },
-      { id: 'singulyarnost', name: 'Перегрузка сингулярности', cost: 4, target: true, desc: 'восемь урона цели, по два всем остальным, два себе', ops: [{ t: 'dmg', who: 'target', n: 8 }, { t: 'dmg', who: 'others', n: 2 }, { t: 'dmg', who: 'self', n: 2, pierce: true }] }
+      { id: 'singulyarnost', name: 'Перегрузка сингулярности', cost: 4, target: true, desc: 'восемь урона цели, по два всем остальным, кроме цели, и два себе', ops: [{ t: 'dmg', who: 'target', n: 8 }, { t: 'dmg', who: 'othersNotTarget', n: 2 }, { t: 'dmg', who: 'self', n: 2, pierce: true }] }
     ]
   },
   {
@@ -748,6 +748,16 @@ function tryReaction(s, victimIdx, amount, events, opts) {
 /* ---------- операции ---------- */
 
 function applyOps(s, actor, ops, ctx, events) {
+  /* прибавка к урону одна на всё действие: срабатывает на каждый урон, кроме своего */
+  var actionBuff = actor.buff > 0 ? actor.buff : 0;
+  var buffUsed = false;
+
+  function useBuff() {
+    if (!actionBuff) return 0;
+    buffUsed = true;
+    return actionBuff;
+  }
+
   for (var i = 0; i < ops.length; i++) {
     var op = ops[i];
     var targets = resolveTargets(s, actor, op, ctx);
@@ -757,11 +767,7 @@ function applyOps(s, actor, ops, ctx, events) {
       case 'dmg':
         /* прибавка к урону работает от любого источника: атака, способность, артефакт */
         var opBonus = 0;
-        if (actor.buff > 0 && op.who !== 'self') {
-          opBonus = actor.buff;
-          actor.buff = 0;
-          events.push('Прибавка к урону: +' + opBonus + '.');
-        }
+        if (actionBuff > 0 && op.who !== 'self') opBonus = useBuff();
         for (var d = 0; d < targets.length; d++) {
           var amountNow = amount + opBonus;
           var dealt = damage(s, targets[d], amountNow, events, { attacker: actor.idx, pierce: op.pierce, directed: op.who === 'target' });
@@ -790,7 +796,7 @@ function applyOps(s, actor, ops, ctx, events) {
       case 'dmgMissing':
         var ownMissing = Math.max(0, actor.maxHp - actor.hp);
         var ownBonus = Math.floor(ownMissing / op.per);
-        var buffMissing = takeBuff(actor, events);
+        var buffMissing = useBuff();
         for (var m = 0; m < targets.length; m++) {
           var missVal = op.base + ownBonus + buffMissing;
           damage(s, targets[m], missVal, events, { attacker: actor.idx });
@@ -798,7 +804,7 @@ function applyOps(s, actor, ops, ctx, events) {
         break;
 
       case 'dmgMissingMental':
-        var buffMental = takeBuff(actor, events);
+        var buffMental = useBuff();
         for (var mm = 0; mm < targets.length; mm++) {
           var tm = s.players[targets[mm]];
           var lack = Math.max(0, tm.maxMental - tm.mental);
@@ -808,7 +814,7 @@ function applyOps(s, actor, ops, ctx, events) {
         break;
 
       case 'dmgDiff':
-        var buffDiff = takeBuff(actor, events);
+        var buffDiff = useBuff();
         for (var dd = 0; dd < targets.length; dd++) {
           var td = s.players[targets[dd]];
           var diff = td.hp - actor.hp;
@@ -820,7 +826,7 @@ function applyOps(s, actor, ops, ctx, events) {
 
       case 'dmgBonusArtifacts':
         /* базовый урон плюс надбавка, если у цели достаточно артефактов */
-        var buffArtBonus = takeBuff(actor, events);
+        var buffArtBonus = useBuff();
         for (var dba = 0; dba < targets.length; dba++) {
           var dbaT = s.players[targets[dba]];
           var dbaBonus = dbaT.hand.length >= op.need ? op.bonus : 0;
@@ -831,7 +837,7 @@ function applyOps(s, actor, ops, ctx, events) {
 
       case 'dmgIfArtifacts':
         /* добавляет урон, если у цели достаточно артефактов */
-        var buffArt = takeBuff(actor, events);
+        var buffArt = useBuff();
         for (var da = 0; da < targets.length; da++) {
           var daTarget = s.players[targets[da]];
           if (daTarget.hand.length >= op.need) {
@@ -842,7 +848,7 @@ function applyOps(s, actor, ops, ctx, events) {
         break;
 
       case 'shieldBreaker':
-        var buffBreaker = takeBuff(actor, events);
+        var buffBreaker = useBuff();
         for (var sb = 0; sb < targets.length; sb++) {
           var tsb = s.players[targets[sb]];
           var breakBonus = buffBreaker;
@@ -1433,6 +1439,11 @@ function applyOps(s, actor, ops, ctx, events) {
         break;
     }
   }
+
+  if (buffUsed) {
+    events.push('Прибавка к урону: +' + actionBuff + '.');
+    actor.buff = 0;
+  }
 }
 
 function resolveTargets(s, actor, op, ctx) {
@@ -1444,6 +1455,16 @@ function resolveTargets(s, actor, op, ctx) {
     for (var i = 0; i < s.players.length; i++) if (i !== actor.idx && s.players[i].alive) out.push(i);
     return out;
   }
+  if (who === 'othersNotTarget') {
+    var rest = [];
+    for (var j = 0; j < s.players.length; j++) {
+      if (j === actor.idx || !s.players[j].alive) continue;
+      if (ctx.target !== null && ctx.target !== undefined && j === ctx.target) continue;
+      rest.push(j);
+    }
+    return rest;
+  }
+
   if (who === 'neighbors') return neighbors(s, actor.idx);
   return [];
 }

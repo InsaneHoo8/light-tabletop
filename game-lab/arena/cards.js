@@ -124,7 +124,7 @@ var CHARACTERS = [
       { id: 'mutaciya', name: 'Мутация', cost: 2, target: true, desc: 'либо цель бьёт на три меньше, либо вы получаете семь и прибавку к максимуму здоровья', modes: [{ label: 'ослабить цель', cost: 2, target: true, ops: [{ t: 'weaken', who: 'target', n: 2, turns: 2 }] }, { label: 'усилить себя', cost: 2, ops: [{ t: 'magBuff', n: 1, turns: 2 }] }] },
       { id: 'proryv', name: 'Научный прорыв', cost: 0, desc: 'три щита, две энергии, две менталки и дополнительное действие', ops: [{ t: 'shield', n: 3 }, { t: 'energy', who: 'self', n: 2 }, { t: 'mental', who: 'self', n: 2 }, { t: 'extraAction', n: 1 }] },
       { id: 'porcha', name: 'Порча', cost: 3, target: true, desc: 'четыре урона цели и сброс двух её способностей', ops: [{ t: 'dmg', who: 'target', n: 4 }, { t: 'discardAbility', who: 'target', n: 2 }] },
-      { id: 'singulyarnost', name: 'Перегрузка сингулярности', cost: 4, target: true, desc: 'восемь урона цели, по два всем остальным, два себе', ops: [{ t: 'dmg', who: 'target', n: 8 }, { t: 'dmg', who: 'others', n: 2 }, { t: 'dmg', who: 'self', n: 2, pierce: true }] }
+      { id: 'singulyarnost', name: 'Перегрузка сингулярности', cost: 4, target: true, desc: 'восемь урона цели, по два всем остальным, кроме цели, и два себе', ops: [{ t: 'dmg', who: 'target', n: 8 }, { t: 'dmg', who: 'othersNotTarget', n: 2 }, { t: 'dmg', who: 'self', n: 2, pierce: true }] }
     ]
   },
   {

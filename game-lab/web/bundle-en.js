@@ -1182,7 +1182,7 @@ var CHARACTERS = [
         "name": "Singularity Overload",
         "cost": 4,
         "target": true,
-        "desc": "Deals 8 damage to the chosen target, deals 2 damage to everyone else, takes 2 damage itself",
+        "desc": "Deals 8 damage to the chosen target, deals 2 damage to everyone else except the target, takes 2 damage itself",
         "ops": [
           {
             "t": "dmg",
@@ -1191,7 +1191,7 @@ var CHARACTERS = [
           },
           {
             "t": "dmg",
-            "who": "others",
+            "who": "othersNotTarget",
             "n": 2
           },
           {
@@ -2893,6 +2893,16 @@ function tryReaction(s, victimIdx, amount, events, opts) {
 /* ---------- операции ---------- */
 
 function applyOps(s, actor, ops, ctx, events) {
+  /* прибавка к урону одна на всё действие: срабатывает на каждый урон, кроме своего */
+  var actionBuff = actor.buff > 0 ? actor.buff : 0;
+  var buffUsed = false;
+
+  function useBuff() {
+    if (!actionBuff) return 0;
+    buffUsed = true;
+    return actionBuff;
+  }
+
   for (var i = 0; i < ops.length; i++) {
     var op = ops[i];
     var targets = resolveTargets(s, actor, op, ctx);
@@ -2902,11 +2912,7 @@ function applyOps(s, actor, ops, ctx, events) {
       case 'dmg':
         /* прибавка к урону работает от любого источника: атака, способность, артефакт */
         var opBonus = 0;
-        if (actor.buff > 0 && op.who !== 'self') {
-          opBonus = actor.buff;
-          actor.buff = 0;
-          events.push('Прибавка к урону: +' + opBonus + '.');
-        }
+        if (actionBuff > 0 && op.who !== 'self') opBonus = useBuff();
         for (var d = 0; d < targets.length; d++) {
           var amountNow = amount + opBonus;
           var dealt = damage(s, targets[d], amountNow, events, { attacker: actor.idx, pierce: op.pierce, directed: op.who === 'target' });
@@ -2935,7 +2941,7 @@ function applyOps(s, actor, ops, ctx, events) {
       case 'dmgMissing':
         var ownMissing = Math.max(0, actor.maxHp - actor.hp);
         var ownBonus = Math.floor(ownMissing / op.per);
-        var buffMissing = takeBuff(actor, events);
+        var buffMissing = useBuff();
         for (var m = 0; m < targets.length; m++) {
           var missVal = op.base + ownBonus + buffMissing;
           damage(s, targets[m], missVal, events, { attacker: actor.idx });
@@ -2943,7 +2949,7 @@ function applyOps(s, actor, ops, ctx, events) {
         break;
 
       case 'dmgMissingMental':
-        var buffMental = takeBuff(actor, events);
+        var buffMental = useBuff();
         for (var mm = 0; mm < targets.length; mm++) {
           var tm = s.players[targets[mm]];
           var lack = Math.max(0, tm.maxMental - tm.mental);
@@ -2953,7 +2959,7 @@ function applyOps(s, actor, ops, ctx, events) {
         break;
 
       case 'dmgDiff':
-        var buffDiff = takeBuff(actor, events);
+        var buffDiff = useBuff();
         for (var dd = 0; dd < targets.length; dd++) {
           var td = s.players[targets[dd]];
           var diff = td.hp - actor.hp;
@@ -2965,7 +2971,7 @@ function applyOps(s, actor, ops, ctx, events) {
 
       case 'dmgBonusArtifacts':
         /* базовый урон плюс надбавка, если у цели достаточно артефактов */
-        var buffArtBonus = takeBuff(actor, events);
+        var buffArtBonus = useBuff();
         for (var dba = 0; dba < targets.length; dba++) {
           var dbaT = s.players[targets[dba]];
           var dbaBonus = dbaT.hand.length >= op.need ? op.bonus : 0;
@@ -2976,7 +2982,7 @@ function applyOps(s, actor, ops, ctx, events) {
 
       case 'dmgIfArtifacts':
         /* добавляет урон, если у цели достаточно артефактов */
-        var buffArt = takeBuff(actor, events);
+        var buffArt = useBuff();
         for (var da = 0; da < targets.length; da++) {
           var daTarget = s.players[targets[da]];
           if (daTarget.hand.length >= op.need) {
@@ -2987,7 +2993,7 @@ function applyOps(s, actor, ops, ctx, events) {
         break;
 
       case 'shieldBreaker':
-        var buffBreaker = takeBuff(actor, events);
+        var buffBreaker = useBuff();
         for (var sb = 0; sb < targets.length; sb++) {
           var tsb = s.players[targets[sb]];
           var breakBonus = buffBreaker;
@@ -3578,6 +3584,11 @@ function applyOps(s, actor, ops, ctx, events) {
         break;
     }
   }
+
+  if (buffUsed) {
+    events.push('Прибавка к урону: +' + actionBuff + '.');
+    actor.buff = 0;
+  }
 }
 
 function resolveTargets(s, actor, op, ctx) {
@@ -3589,6 +3600,16 @@ function resolveTargets(s, actor, op, ctx) {
     for (var i = 0; i < s.players.length; i++) if (i !== actor.idx && s.players[i].alive) out.push(i);
     return out;
   }
+  if (who === 'othersNotTarget') {
+    var rest = [];
+    for (var j = 0; j < s.players.length; j++) {
+      if (j === actor.idx || !s.players[j].alive) continue;
+      if (ctx.target !== null && ctx.target !== undefined && j === ctx.target) continue;
+      rest.push(j);
+    }
+    return rest;
+  }
+
   if (who === 'neighbors') return neighbors(s, actor.idx);
   return [];
 }

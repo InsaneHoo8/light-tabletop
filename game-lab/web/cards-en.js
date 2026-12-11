@@ -1166,7 +1166,7 @@ var CHARACTERS = [
         "name": "Singularity Overload",
         "cost": 4,
         "target": true,
-        "desc": "Deals 8 damage to the chosen target, deals 2 damage to everyone else, takes 2 damage itself",
+        "desc": "Deals 8 damage to the chosen target, deals 2 damage to everyone else except the target, takes 2 damage itself",
         "ops": [
           {
             "t": "dmg",
@@ -1175,7 +1175,7 @@ var CHARACTERS = [
           },
           {
             "t": "dmg",
-            "who": "others",
+            "who": "othersNotTarget",
             "n": 2
           },
           {

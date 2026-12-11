@@ -44,5 +44,14 @@ parts.push('  window.Engine = require("engine.js");');
 parts.push('})();');
 
 fs.writeFileSync(OUT, parts.join('\n'), 'utf8');
+
+/* cache-stamp: метка версии, чтобы браузер не держал старые файлы */
+var stamp = Date.now().toString(36);
+var indexFile = 'game-lab/web/index.html';
+if (fs.existsSync(indexFile)) {
+  var html = fs.readFileSync(indexFile, 'utf8');
+  html = html.replace(/\?v=[^"]*/g, '?v=' + stamp);
+  fs.writeFileSync(indexFile, html, 'utf8');
+}
 const size = fs.statSync(OUT).size;
 console.log('бандл собран: ' + OUT + ' — ' + Math.round(size / 1024) + ' КБ');

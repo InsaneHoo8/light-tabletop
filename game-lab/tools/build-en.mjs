@@ -305,6 +305,10 @@ htmlEn = htmlEn.replace(
   '<a href="index.html" hreflang="ru" lang="ru">Русская версия</a>'
 );
 
+/* cache-stamp-en: метка версии для английской страницы */
+var stampEn = Date.now().toString(36);
+htmlEn = htmlEn.replace(/\?v=[^"]*/g, '?v=' + stampEn);
+
 fs.writeFileSync(path.join(WEB, 'index-en.html'), htmlEn, 'utf8');
 console.log('страница: index-en.html — ' + Math.round(htmlEn.length / 1024) + ' КБ');
 

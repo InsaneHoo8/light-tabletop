@@ -141,7 +141,7 @@ var CHARACTERS = [
       { id: 'mutaciya', name: 'Мутация', cost: 2, target: true, desc: 'либо цель бьёт на три меньше, либо вы получаете семь и прибавку к максимуму здоровья', modes: [{ label: 'ослабить цель', cost: 2, target: true, ops: [{ t: 'weaken', who: 'target', n: 2, turns: 2 }] }, { label: 'усилить себя', cost: 2, ops: [{ t: 'magBuff', n: 1, turns: 2 }] }] },
       { id: 'proryv', name: 'Научный прорыв', cost: 0, desc: 'три щита, две энергии, две менталки и дополнительное действие', ops: [{ t: 'shield', n: 3 }, { t: 'energy', who: 'self', n: 2 }, { t: 'mental', who: 'self', n: 2 }, { t: 'extraAction', n: 1 }] },
       { id: 'porcha', name: 'Порча', cost: 3, target: true, desc: 'четыре урона цели и сброс двух её способностей', ops: [{ t: 'dmg', who: 'target', n: 4 }, { t: 'discardAbility', who: 'target', n: 2 }] },
-      { id: 'singulyarnost', name: 'Перегрузка сингулярности', cost: 4, target: true, desc: 'восемь урона цели, по два всем остальным, кроме цели, и два себе', ops: [{ t: 'dmg', who: 'target', n: 8 }, { t: 'dmg', who: 'othersNotTarget', n: 2 }, { t: 'dmg', who: 'self', n: 2, pierce: true }] }
+      { id: 'singulyarnost', name: 'Перегрузка сингулярности', cost: 4, target: true, desc: 'семь урона цели, по два всем остальным, кроме цели, и два себе', ops: [{ t: 'dmg', who: 'target', n: 7 }, { t: 'dmg', who: 'othersNotTarget', n: 2 }, { t: 'dmg', who: 'self', n: 2, pierce: true }] }
     ]
   },
   {
@@ -237,7 +237,7 @@ var ARTIFACTS = [
   art('klinok', 'Клинок Рассвета', 'fantasy', 2, 'четыре урона цели', [{ t: 'dmg', who: 'target', n: 4 }], { target: true }),
   art('shchit_drevnih', 'Щит Древних', 'fantasy', 2, 'пять единиц щита до разрушения', [{ t: 'shield', n: 5, forever: true }]),
   art('eliksir', 'Эликсир Бездны', 'fantasy', 2, 'восстанавливает пять здоровья', [{ t: 'heal', who: 'self', n: 5 }]),
-  art('berserk', 'Зелье берсерка', 'fantasy', 2, 'на следующем ходу плюс три к урону', [{ t: 'buff', n: 3 }]),
+  art('berserk', 'Зелье берсерка', 'fantasy', 2, 'на следующем ходу плюс 2 к урону', [{ t: 'buff', n: 2 }]),
   art('svitok', 'Свиток очищения', 'fantasy', 1, 'снимает негативные эффекты, пропуски и запреты', [{ t: 'purge' }]),
   art('altar', 'Жертвенный алтарь', 'fantasy', 3, 'теряете пять здоровья, получаете пять энергии и три действия', [{ t: 'dmg', who: 'self', n: 5, pierce: true }, { t: 'energy', who: 'self', n: 5 }, { t: 'extraAction', n: 3 }]),
 

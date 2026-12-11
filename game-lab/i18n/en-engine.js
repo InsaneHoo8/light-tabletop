@@ -6,6 +6,10 @@
 
 export default {
   rules: [
+    [/^(.+) на своём ходу обязан атаковать соседа, но не (.+)\.$/, '$1 must attack a neighbour on their turn, but not $2.'],
+    [/^(.+) обязан атаковать соседа, но не (.+)\.$/, '$1 must attack a neighbour, but not $2.'],
+    [/^(.+) обязан атаковать соседа\.$/, '$1 must attack a neighbour.'],
+
     /* частные случаи раньше общих */
     [/^Цель бьёт слабее на (\d+)\.$/, 'The target hits $1 weaker.'],
     [/^(.+) бьёт слабее на (\d+)\.$/, '$1 hits $2 weaker.'],

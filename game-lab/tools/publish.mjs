@@ -58,7 +58,10 @@ execFileSync('node', ['game-lab/tools/make-changelog.mjs'], { stdio: 'inherit' }
 
 /* 4. коммит */
 console.log('--- коммит');
-run(['add', '-A']);
+/* в коммит попадают только файлы проекта: посторонние файлы в рабочей папке не мешают */
+run(['add', 'game-lab']);
+run(['add', '.github']);
+run(['add', 'README.md', 'CHANGELOG.md', 'AGENTS.md', '.gitignore', '.gitattributes']);
 const status = run(['status', '--porcelain'], true).trim();
 if (!status) {
   console.log('изменений нет, коммитить нечего');

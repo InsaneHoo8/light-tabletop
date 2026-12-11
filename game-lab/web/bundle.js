@@ -255,7 +255,7 @@ var ARTIFACTS = [
   art('emp', 'Импульс ЭМИ', 'space', 2, 'все теряют по две энергии', [{ t: 'energy', who: 'others', n: -2 }]),
   art('gravitaciya', 'Гравитационная ловушка', 'space', 4, 'соседи получают по два урона и не могут бить вас', [{ t: 'dmg', who: 'neighbors', n: 2 }, { t: 'noAttackNeighbors' }]),
   art('foton', 'Фотонный барьер', 'space', 1, 'блокирует следующий удар целиком', [{ t: 'blockNext' }]),
-  art('skaner', 'Орбитальный сканер', 'space', 1, 'смотрит три карты колоды и берёт одну', [{ t: 'drawArtifact', n: 1 }, { t: 'lookDeck' }]),
+  art('skaner', 'Орбитальный сканер', 'space', 1, 'смотрит три верхние карты колоды и берёт одну, остальные остаются в колоде', [{ t: 'chooseFromDeck', n: 3, take: 1 }]),
 
   /* Земля 404 */
   art('uvolnenie', 'Увольнение', 'earth404', 3, 'три урона и минус три энергии', [{ t: 'dmg', who: 'target', n: 3 }, { t: 'energy', who: 'target', n: -3 }], { target: true }),
@@ -415,7 +415,8 @@ function newGame(opts) {
     humanIdx: opts.humanIdx === undefined ? -1 : opts.humanIdx,
     pendingSkip: null,
     pendingChoice: null,
-    pendingDiscard: null
+    pendingDiscard: null,
+    pendingDeck: null
   };
 
   var chars = opts.chars ? opts.chars.map(charById) : shuffle(s, D.CHARACTERS).slice(0, count);
@@ -1367,6 +1368,36 @@ function applyOps(s, actor, ops, ctx, events) {
         break;
       }
 
+      case 'chooseFromDeck': {
+        var takeCountCD = op.take || 1;
+        var lookCountCD = op.n || 3;
+
+        if (!s.deck.length) reshuffleDeck(s, events);
+        var topCards = s.deck.slice(0, lookCountCD);
+
+        if (!topCards.length) {
+          events.push(actor.name + ': колода пуста.');
+          break;
+        }
+
+        if (s.humanIdx === actor.idx) {
+          s.pendingDeck = { actor: actor.idx, cards: topCards, take: takeCountCD, name: 'Орбитальный сканер' };
+          events.push(actor.name + ' смотрит верх колоды: ' +
+            topCards.map(function (id) { return artifactById(id).name; }).join(', ') + '.');
+          break;
+        }
+
+        /* бот берёт самую дорогую карту, остальные остаются в колоде */
+        var bestCD = 0;
+        for (var cdI = 1; cdI < topCards.length; cdI++) {
+          if (artifactById(topCards[cdI]).cost > artifactById(topCards[bestCD]).cost) bestCD = cdI;
+        }
+        var takenCD = s.deck.splice(bestCD, 1)[0];
+        actor.hand.push(takenCD);
+        events.push(actor.name + ' смотрит верх колоды и берёт ' + artifactById(takenCD).name + ', остальные возвращаются в колоду.');
+        break;
+      }
+
       case 'lookDeck': {
         var top = s.deck.slice(0, 3).map(function (id) { return artifactById(id).name; });
         events.push(actor.name + ' смотрит верх колоды: ' + (top.length ? top.join(', ') : 'колода пуста') + '.');
@@ -1613,6 +1644,10 @@ function apply(s, actionId, picks) {
     return { ok: false, text: 'Сначала решите, играть ли карту против пропуска.' };
   }
 
+  if (s.pendingDeck && actionId !== 'deckChoice') {
+    return { ok: false, text: 'Сначала выберите артефакт из верхних карт колоды.' };
+  }
+
   if (s.pendingDiscard && actionId !== 'castChoice') {
     return { ok: false, text: 'Сначала выберите артефакт для сброса.' };
   }
@@ -1819,6 +1854,20 @@ function apply(s, actionId, picks) {
     p.passiveUsed.trade = true;
     s.events = events;
     return { ok: true, text: events.join(' ') };
+  } else if (actionId === 'deckChoice') {
+    if (!s.pendingDeck) return { ok: false, text: 'Сейчас нечего выбирать.' };
+
+    var pdDeck = s.pendingDeck;
+    s.pendingDeck = null;
+
+    var pdIdx = Number(picks.card);
+    if (isNaN(pdIdx) || pdIdx < 0 || pdIdx >= pdDeck.cards.length) {
+      return { ok: false, text: 'Нет такой карты.' };
+    }
+
+    var chosenCD = s.deck.splice(pdIdx, 1)[0];
+    p.hand.push(chosenCD);
+    events.push(p.name + ' берёт ' + artifactById(chosenCD).name + ', остальные карты возвращаются в колоду.');
   } else if (actionId === 'castChoice') {
     if (!s.pendingDiscard) return { ok: false, text: 'Сейчас нечего выбирать.' };
 
@@ -1969,6 +2018,14 @@ function apply(s, actionId, picks) {
       beforePass + ' стало ' + p.mental + ' из ' + p.maxMental + '.');
   } else {
     return { ok: false, text: 'Неизвестное действие.' };
+  }
+
+  /* если карта оставила выбор за игроком, ход не передаём */
+  if ((s.pendingDeck && s.pendingDeck.actor === p.idx) ||
+      (s.pendingChoice && s.pendingChoice.actor === p.idx) ||
+      (s.pendingDiscard && s.pendingDiscard.actor === p.idx)) {
+    s.events = events;
+    return { ok: true, text: events.join(' ') };
   }
 
   s.events = events;

@@ -189,4 +189,5 @@ export default {
   ' — урон пройдёт': ' — damage will land',
   ' — урона не будет': ' — no damage',
   ' — урон ': ' — damage ',
+  'Верх колоды: какую карту взять?': 'Top of the deck: which card to take?',
 };

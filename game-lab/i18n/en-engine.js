@@ -95,6 +95,8 @@ export default {
 
     /* просмотр карт */
     [/^(.+) смотрит карты (.+)\.$/, "$1 looks at $2's cards."],
+    [/^(.+) смотрит верх колоды и берёт (.+), остальные возвращаются в колоду\.$/, '$1 looks at the top of the deck, takes $2, and puts the rest back.'],
+    [/^(.+) берёт (.+), остальные карты возвращаются в колоду\.$/, '$1 takes $2, and the rest go back into the deck.'],
     [/^(.+) смотрит верх колоды: колода пуста\.$/, '$1 looks at the top of the deck: the deck is empty.'],
     [/^(.+) смотрит верх колоды: (.+)\.$/, '$1 looks at the top of the deck: $2.'],
     [/^Артефакты: нет\.$/, 'Artifacts: none.'],

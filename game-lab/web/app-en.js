@@ -866,6 +866,19 @@
     if (!state || E.isOver(state)) { renderActions(); return; }
 
     
+    if (state.pendingDeck && !step && state.pendingDeck.actor === human) {
+      menu(state.pendingDeck.cards.map(function (id, i) {
+        var art = E.artifactById(id);
+        var price = art.world === state.players[human].world ? 0 : art.cost;
+        return {
+          label: 'Take: ' + art.name + ', ' + price + ' mental' + (art.desc ? '. ' + digits(art.desc) : ''),
+          run: function () { doApply('deckChoice', { card: i }); }
+        };
+      }), 'Top of the deck: which card to take?', true);
+      return;
+    }
+
+    
     if (state.pendingDiscard && !step) {
       var meDiscard = state.players[human];
       menu(meDiscard.hand.map(function (id, i) {

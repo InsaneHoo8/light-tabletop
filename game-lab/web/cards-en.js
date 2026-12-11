@@ -2272,14 +2272,12 @@ var ARTIFACTS = [
     "world": "space",
     "cost": 1,
     "trade": 1,
-    "desc": "Draws 1 artifact from the deck, looks at the top of the deck",
+    "desc": "Looks at the top 3 cards of the deck and takes one, the rest stay in the deck",
     "ops": [
       {
-        "t": "drawArtifact",
-        "n": 1
-      },
-      {
-        "t": "lookDeck"
+        "t": "chooseFromDeck",
+        "n": 3,
+        "take": 1
       }
     ]
   },

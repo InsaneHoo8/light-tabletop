@@ -238,7 +238,7 @@ var ARTIFACTS = [
   art('emp', 'Импульс ЭМИ', 'space', 2, 'все теряют по две энергии', [{ t: 'energy', who: 'others', n: -2 }]),
   art('gravitaciya', 'Гравитационная ловушка', 'space', 4, 'соседи получают по два урона и не могут бить вас', [{ t: 'dmg', who: 'neighbors', n: 2 }, { t: 'noAttackNeighbors' }]),
   art('foton', 'Фотонный барьер', 'space', 1, 'блокирует следующий удар целиком', [{ t: 'blockNext' }]),
-  art('skaner', 'Орбитальный сканер', 'space', 1, 'смотрит три карты колоды и берёт одну', [{ t: 'drawArtifact', n: 1 }, { t: 'lookDeck' }]),
+  art('skaner', 'Орбитальный сканер', 'space', 1, 'смотрит три верхние карты колоды и берёт одну, остальные остаются в колоде', [{ t: 'chooseFromDeck', n: 3, take: 1 }]),
 
   /* Земля 404 */
   art('uvolnenie', 'Увольнение', 'earth404', 3, 'три урона и минус три энергии', [{ t: 'dmg', who: 'target', n: 3 }, { t: 'energy', who: 'target', n: -3 }], { target: true }),

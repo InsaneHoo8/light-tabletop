@@ -895,6 +895,19 @@
     render();
     if (!state || E.isOver(state)) { renderActions(); return; }
 
+    /* выбор из верхних карт колоды (Орбитальный сканер) */
+    if (state.pendingDeck && !step && state.pendingDeck.actor === human) {
+      menu(state.pendingDeck.cards.map(function (id, i) {
+        var art = E.artifactById(id);
+        var price = art.world === state.players[human].world ? 0 : art.cost;
+        return {
+          label: 'Взять: ' + art.name + ', ' + price + ' менталки' + (art.desc ? '. ' + digits(art.desc) : ''),
+          run: function () { doApply('deckChoice', { card: i }); }
+        };
+      }), 'Верх колоды: какую карту взять?', true);
+      return;
+    }
+
     /* выбор артефакта для сброса (Распил бюджета) */
     if (state.pendingDiscard && !step) {
       var meDiscard = state.players[human];

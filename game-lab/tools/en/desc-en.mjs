@@ -181,6 +181,9 @@ function opText(op) {
     case 'look':
       return "reveals the target's hand";
 
+    case 'chooseFromDeck':
+      return `looks at the top ${NUM(op.n || 3)} cards of the deck and takes one, the rest stay in the deck`;
+
     case 'lookDeck':
       return 'looks at the top of the deck';
 

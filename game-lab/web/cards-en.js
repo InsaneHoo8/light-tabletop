@@ -990,7 +990,7 @@ var CHARACTERS = [
     "mana": 8,
     "handLimit": 5,
     "artifactLimit": 999,
-    "passive": "Exchanging an artifact gives both energy and an ability, and the mage chooses the card himself.",
+    "passive": "Exchanging an artifact gives both energy and an ability under the usual rules.",
     "shieldCap": 5,
     "text": "Mad Mage",
     "abilities": [

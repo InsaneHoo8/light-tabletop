@@ -26,7 +26,7 @@ export default {
     },
     mag: {
       full: 'Mad Mage',
-      passive: 'Exchanging an artifact gives both energy and an ability, and the mage chooses the card himself.'
+      passive: 'Exchanging an artifact gives both energy and an ability under the usual rules.'
     },
     grog: {
       full: 'Troll Berserker Grog',

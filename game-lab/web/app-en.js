@@ -62,6 +62,7 @@
     options: document.getElementById('options'),
     prompt: document.getElementById('prompt'),
     table: document.getElementById('table-body'),
+    buffs: document.getElementById('buffs-body'),
     log: document.getElementById('log'),
     status: document.getElementById('status-line')
   };
@@ -436,8 +437,57 @@
       el.table.appendChild(tr);
     });
 
+    renderBuffs();
+
     el.turnInfo.textContent = 'Round ' + state.round + '. Cards in your hand: ' +
       p.abilities.length + ', artifacts: ' + p.hand.length + '.';
+  }
+
+  
+  function buffLines(q) {
+    if (!q.alive) return ['Out'];
+
+    var list = [];
+
+    if (q.shield > 0) list.push('shield ' + q.shield + ' of ' + q.shieldCap);
+    if (q.buff > 0) list.push('damage +' + q.buff);
+    if (q.buffAll > 0) list.push('damage +' + q.buffAll + ' to everyone');
+    if (q.reduce > 0) list.push('incoming damage minus ' + q.reduce);
+    if (q.weakened > 0) list.push('hits weaker by ' + q.weakened);
+    if (q.dot > 0) list.push('delayed damage ' + q.dot);
+    if (q.marked > 0) list.push('contract mark: heals the attacker for ' + q.marked);
+    if (q.skipNext > 0) list.push('will skip the next turn');
+    if (q.noAttack > 0) list.push('basic attacks banned');
+    if (q.noAbilities > 0) list.push('abilities banned');
+    if (q.noArtifacts > 0) list.push('artifacts banned');
+    if (q.tax > 0) list.push('cards cost more by ' + q.tax);
+    if (q.blockNext > 0) list.push('next hit is blocked');
+    if (q.extraActions > 0) list.push('extra actions: ' + q.extraActions);
+
+    if (q.forceAttack !== null && q.forceAttack !== undefined) {
+      var forced = q.forceAttack >= 0 ? state.players[q.forceAttack].name : 'a neighbour';
+      var notPart = (q.forceNot !== null && q.forceNot !== undefined)
+        ? ', but not ' + state.players[q.forceNot].name
+        : '';
+      list.push('must attack ' + forced + notPart);
+    }
+
+    if (q.restrictArmed && q.restrictTarget !== null) {
+      list.push('cannot hit ' + state.players[q.restrictTarget].name);
+    }
+
+    return list.length ? list : ['no effects'];
+  }
+
+  function renderBuffs() {
+    if (!el.buffs) return;
+    el.buffs.innerHTML = '';
+    state.players.forEach(function (q) {
+      var tr = document.createElement('tr');
+      tr.innerHTML = '<td>' + q.name + (q.idx === human ? ' (you)' : '') + '</td>' +
+        '<td>' + buffLines(q).join('; ') + '</td>';
+      el.buffs.appendChild(tr);
+    });
   }
 
   function statusSummary() {
@@ -799,6 +849,13 @@
 
   function pickExchangeMode(index) {
     var p = state.players[human];
+
+    
+    if (p.charId === 'mag') {
+      doApply('exchange', { artifact: index });
+      return;
+    }
+
     var handFull = p.abilities.length >= p.handLimit;
     var hasCards = p.pool.length > 0 || p.oldDiscard.length > 0;
 

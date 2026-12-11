@@ -6,6 +6,12 @@
 
 export default {
   rules: [
+    /* частные случаи раньше общих */
+    [/^Цель бьёт слабее на (\d+)\.$/, 'The target hits $1 weaker.'],
+    [/^(.+) бьёт слабее на (\d+)\.$/, '$1 hits $2 weaker.'],
+    [/^(.+) усиливает свой урон на (\d+) на (\d+) хода\.$/, '$1 boosts its damage by $2 for $3 turn.'],
+    [/^Партия окончена, все выбыли\.$/, 'The game is over: everyone was eliminated.'],
+
     /* особые случаи, которые должны срабатывать раньше общих правил */
     [/^(.+) меняется: отдаёт (.+) и берёт (.+)\.$/, '$1 swaps: gives away $2 and takes $3.'],
     [/^(.+) сбрасывает контроль и запреты\.$/, '$1 clears control effects and bans.'],
@@ -54,6 +60,12 @@ export default {
     [/^(.+) обменивает (.+) и берёт «(.+)» из свежего пула\.$/, '$1 trades $2 and takes "$3" from the fresh pool.'],
     [/^(.+) обменивает (.+) и берёт «(.+)» сверху старого сброса\.$/, '$1 trades $2 and takes "$3" from the top of the old discard pile.'],
     [/^(.+) обменивает (.+) и получает «(.+)» из свежего пула по выбору, а также (\d+) энергии\.$/, '$1 trades $2 and takes "$3" from the fresh pool by choice, plus $4 energy.'],
+    [/^(.+) обменивает (.+) на (\d+) энергии\.$/, '$1 trades $2 for $3 energy.'],
+    [/^(.+) меняет (.+) на (\d+) энергии и берёт способность «(.+)» из свежего пула\.$/, '$1 trades $2 for $3 energy and takes the ability "$4" from the fresh pool.'],
+    [/^(.+) меняет (.+) на (\d+) энергии и берёт способность «(.+)» сверху старого сброса\.$/, '$1 trades $2 for $3 energy and takes the ability "$4" from the top of the old discard pile.'],
+    [/^(.+) меняет (.+) на (\d+) энергии\.$/, '$1 trades $2 for $3 energy.'],
+    [/^Цель hits слабее на (\d+)\.$/, 'The target hits $1 weaker.'],
+    [/^(.+) hits слабее на (\d+)\.$/, '$1 hits $2 weaker.'],
     [/^(.+) обменивает (.+) на энергию\.$/, '$1 trades $2 for energy.'],
 
     /* щиты */

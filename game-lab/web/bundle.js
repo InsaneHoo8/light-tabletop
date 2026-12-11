@@ -1957,6 +1957,33 @@ function apply(s, actionId, picks) {
     var exId = p.hand[idx];
     if (!exId) return { ok: false, text: 'Нет такого артефакта.' };
     var ex = artifactById(exId);
+
+    if (p.charId === 'mag') {
+      p.hand.splice(idx, 1);
+      pileArtifact(s, exId);
+
+      var beforeMana = p.mana;
+      p.mana = Math.min(p.maxMana, p.mana + ex.trade);
+      var gainedMana = p.mana - beforeMana;
+
+      var magCard = '';
+      if (p.abilities.length < p.handLimit) {
+        if (p.pool.length > 0) {
+          var fromPool = p.pool.pop();
+          p.abilities.push(fromPool);
+          magCard = ' и берёт способность «' + fromPool.name + '» из свежего пула';
+        } else if (p.oldDiscard.length > 0) {
+          var fromOld = p.oldDiscard.pop();
+          p.abilities.push(fromOld);
+          magCard = ' и берёт способность «' + fromOld.name + '» сверху старого сброса';
+        }
+      }
+
+      events.push(p.name + ' меняет ' + ex.name + ' на ' + gainedMana + ' энергии' + magCard + '.');
+      s.events = events;
+      return { ok: true, text: events.join(' ') };
+    }
+
     var wantAbility = picks.mode === 1;
 
     if (wantAbility) {

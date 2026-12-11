@@ -176,7 +176,8 @@ function makePlayer(idx, ch, noArtifactLimit) {
     weakenTurns: 0,
     buffAll: 0,
     buffTurns: 0,
-    forceAttack: 0,
+    forceAttack: null,
+    forceNot: null,
     restrictTarget: null,
     restrictArmed: false,
     blockNext: 0,
@@ -1013,9 +1014,11 @@ function applyOps(s, actor, ops, ctx, events) {
       case 'attackNeighbor':
         for (var anb = 0; anb < targets.length; anb++) {
           var tanb = s.players[targets[anb]];
-          tanb.forceAttack = actor.idx;
+          /* обязан ударить любого своего соседа, кроме Люси */
+          tanb.forceAttack = -1;
+          tanb.forceNot = actor.idx;
+          events.push(tanb.name + ' на своём ходу обязан атаковать соседа, но не ' + actor.name + '.');
         }
-        events.push('Цель обязана ударить соседа.');
         break;
 
       case 'look': {
@@ -1302,6 +1305,21 @@ function apply(s, actionId, picks) {
     }
     if (p.restrictArmed && p.restrictTarget !== null && picks.target === p.restrictTarget) {
       return { ok: false, text: 'Мирный договор: эту цель бить нельзя до конца хода.' };
+    }
+
+    if (p.forceAttack !== null && p.forceAttack !== undefined) {
+      if (picks.target === undefined || picks.target === null) {
+        return { ok: true, text: 'Сначала выберите цель, которую требует принуждение.' };
+      }
+      if (p.forceAttack >= 0 && picks.target !== p.forceAttack) {
+        return { ok: false, text: 'Вас обязали атаковать ' + s.players[p.forceAttack].name + '.' };
+      }
+      if (p.forceAttack === -1 && neighbors(s, p.idx).indexOf(picks.target) === -1) {
+        return { ok: false, text: 'Вас обязали атаковать соседа.' };
+      }
+      if (p.forceNot !== null && picks.target === p.forceNot) {
+        return { ok: false, text: 'Кликбейт: ' + s.players[p.forceNot].name + ' бить нельзя.' };
+      }
     }
     var nb = neighbors(s, p.idx);
     if (!nb.length) return { ok: false, text: 'Соседей нет.' };
@@ -1665,7 +1683,8 @@ function endTurn(s, events) {
     p.buffTurns--;
     if (p.buffTurns === 0) p.buffAll = 0;
   }
-  p.forceAttack = 0;
+  p.forceAttack = null;
+  p.forceNot = null;
   p.marked = 0;
   s.forbidExpensive = 0;
   s.forbidAbilityMin = 0;
@@ -1691,6 +1710,12 @@ function endTurn(s, events) {
   s.round = Math.floor(s.turnsTaken ? 0 : 0) + s.round;
   var cur = s.players[s.turn];
   if (s.turn === 0) s.round++;
+
+  if (cur.forceAttack !== null && cur.forceAttack !== undefined) {
+    events.push(cur.name + ' обязан атаковать ' +
+      (cur.forceAttack >= 0 ? s.players[cur.forceAttack].name : 'соседа') +
+      (cur.forceNot !== null && cur.forceNot !== undefined ? ', но не ' + s.players[cur.forceNot].name : '') + '.');
+  }
 
   if (cur.skipNext > 0) {
     var purgeChoice = findSkipPurge(s, cur);
@@ -1908,7 +1933,11 @@ function candidates(s, p) {
       if (p.restrictArmed && p.restrictTarget !== null && nb[i] === p.restrictTarget) continue;
       var t = s.players[nb[i]];
       var eff = Math.min(t.hp, p.dmg + p.buff);
-      out.push({ action: 'attack', picks: { target: nb[i] }, score: eff * 1.1 + (t.hp <= 4 ? 2 : 0) });
+      var forcedBonus = 0;
+      if (p.forceNot !== null && nb[i] === p.forceNot) continue;
+      if (p.forceAttack === nb[i]) forcedBonus = 100;
+      else if (p.forceAttack !== null && p.forceAttack !== undefined && p.forceAttack !== -1 && p.forceAttack !== nb[i]) continue;
+      out.push({ action: 'attack', picks: { target: nb[i] }, score: forcedBonus + eff * 1.1 + (t.hp <= 4 ? 2 : 0) });
     }
   }
 

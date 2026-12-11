@@ -84,7 +84,7 @@ var CHARACTERS = [
       { id: 'strim', name: 'Стрим на миллион', cost: 2, desc: 'все остальные теряют по две энергии и по две менталки', ops: [{ t: 'energy', who: 'others', n: -1 }, { t: 'mental', who: 'others', n: -1 }] },
       { id: 'hayp', name: 'Хайповый взрыв', cost: 3, target: true, desc: 'три урона цели и запрет обычной атаки на её ходу', ops: [{ t: 'dmg', who: 'target', n: 3 }, { t: 'noAttack', who: 'target' }] },
       { id: 'donat', name: 'Донатный щит', cost: 2, desc: 'шесть щита при двух артефактах в руке, иначе три', ops: [{ t: 'shield', n: 6, lessIfFewArtifacts: 3, richAt: 2 }] },
-      { id: 'klikbeyt', name: 'Кликбейт', cost: 1, target: true, desc: 'ваш сосед обязан на своём ходу ударить второго вашего соседа, но не вас', ops: [{ t: 'attackNeighbor' }] },
+      { id: 'klikbeyt', name: 'Кликбейт', cost: 1, target: true, desc: 'выбранный сосед обязан на своём ходу атаковать любого соседа, но не вас', ops: [{ t: 'attackNeighbor', who: 'target' }] },
       { id: 'toksich', name: 'Токсичный коммент', cost: 2, target: true, desc: 'два урона, минус две менталки и одна энергия у цели', ops: [{ t: 'dmg', who: 'target', n: 1 }, { t: 'mental', who: 'target', n: -1 }, { t: 'energy', who: 'target', n: -1 }] },
       { id: 'raspakovka', name: 'Распаковка на стриме', cost: 1, desc: 'сбрасывает артефакт и берёт два новых из колоды', ops: [{ t: 'discardArtifact', who: 'self' }, { t: 'drawArtifact', n: 2 }] },
       { id: 'ohota', name: 'Охота за лайками', cost: 2, desc: 'по два урона всем остальным, лечение на весь нанесённый урон', ops: [{ t: 'dmg', who: 'others', n: 1, leechPerTarget: 1 }] },

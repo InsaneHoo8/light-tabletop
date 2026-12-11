@@ -721,10 +721,11 @@ var CHARACTERS = [
         "name": "Clickbait",
         "cost": 1,
         "target": true,
-        "desc": "The target must attack a neighbour",
+        "desc": "The target must attack a neighbour, but not you",
         "ops": [
           {
-            "t": "attackNeighbor"
+            "t": "attackNeighbor",
+            "who": "target"
           }
         ]
       },

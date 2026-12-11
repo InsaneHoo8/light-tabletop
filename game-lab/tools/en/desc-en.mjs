@@ -152,8 +152,10 @@ function opText(op) {
       return `the chosen player hits another one for ${NUM(op.bonus || 0)} more`;
 
     case 'forceAttack':
-    case 'attackNeighbor':
       return 'the target must attack a neighbour';
+
+    case 'attackNeighbor':
+      return 'the target must attack a neighbour, but not you';
 
     case 'purge':
       return 'clears negative effects and skips';

@@ -471,13 +471,8 @@
 
     el.table.innerHTML = '';
 
-    /* порядок строк повторяет очередь: сверху тот, чей ход сейчас */
-    var order = [];
-    var aliveOrder = state.players.map(function (q) { return q.idx; });
-    for (var k = 0; k < aliveOrder.length; k++) order.push((state.turn + k) % aliveOrder.length);
-
-    order.forEach(function (idx) {
-      var q = state.players[idx];
+    /* строки стоят на своих местах: порядок не меняется по ходу партии */
+    state.players.forEach(function (q) {
       var tr = document.createElement('tr');
       if (!q.alive) {
         tr.innerHTML =

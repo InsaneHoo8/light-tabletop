@@ -428,12 +428,7 @@
     el.table.innerHTML = '';
 
     
-    var order = [];
-    var aliveOrder = state.players.map(function (q) { return q.idx; });
-    for (var k = 0; k < aliveOrder.length; k++) order.push((state.turn + k) % aliveOrder.length);
-
-    order.forEach(function (idx) {
-      var q = state.players[idx];
+    state.players.forEach(function (q) {
       var tr = document.createElement('tr');
       if (!q.alive) {
         tr.innerHTML =

@@ -1770,8 +1770,17 @@ function apply(s, actionId, picks) {
   } else if (actionId === 'pass') {
     var beforePass = p.mental;
     p.mental = Math.min(p.maxMental, p.mental + 2);
-    events.push(p.name + ' пропускает ход и восстанавливает менталку: ' +
-      beforePass + ' стало ' + p.mental + ' из ' + p.maxMental + '.');
+
+    /* если в запасе ещё есть дополнительные действия, ход не перейдёт */
+    var passKeepsTurn = p.extraActions > 1;
+    if (passKeepsTurn) {
+      events.push(p.name + ' тратит действие на пропуск и восстанавливает менталку: ' +
+        beforePass + ' стало ' + p.mental + ' из ' + p.maxMental +
+        '; осталось дополнительных действий: ' + (p.extraActions - 1) + '.');
+    } else {
+      events.push(p.name + ' пропускает ход и восстанавливает менталку: ' +
+        beforePass + ' стало ' + p.mental + ' из ' + p.maxMental + '.');
+    }
   } else {
     return { ok: false, text: 'Неизвестное действие.' };
   }

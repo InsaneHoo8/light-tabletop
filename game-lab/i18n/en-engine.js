@@ -6,6 +6,9 @@
 
 export default {
   rules: [
+    [/^(.+) тратит действие на пропуск и восстанавливает менталку: (\d+) стало (\d+) из (\d+); осталось дополнительных действий: (\d+)\.$/,
+      '$1 spends an action on the pass and recovers mental: $2 to $3 of $4. Extra actions left: $5.'],
+
     [/^Запрет брать артефакты из колоды\.$/, 'Taking artifacts from the deck is banned.'],
     [/^Запрет: способности от (\d+), артефакты от (\d+)\.$/, 'Ban: abilities from $1, artifacts from $2.'],
 

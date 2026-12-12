@@ -66,9 +66,6 @@
     prompt: document.getElementById('prompt'),
     table: document.getElementById('table-body'),
     buffs: document.getElementById('buffs-body'),
-    stolenBody: document.getElementById('stolen-body'),
-    stolenTable: document.getElementById('stolen-table'),
-    stolenTitle: document.getElementById('stolen-title'),
     log: document.getElementById('log'),
     status: document.getElementById('status-line')
   };
@@ -498,7 +495,6 @@
     });
 
     renderBuffs();
-    renderStolen();
 
     el.turnInfo.textContent = 'Круг ' + state.round + '. Способностей в руке: ' +
       p.abilities.length + ', артефактов: ' + p.hand.length + '.';
@@ -549,33 +545,6 @@
       tr.innerHTML = '<td>' + q.name + (q.idx === human ? ' (вы)' : '') + '</td>' +
         '<td>' + buffLines(q).join('; ') + '</td>';
       el.buffs.appendChild(tr);
-    });
-  }
-
-  function renderStolen() {
-    if (!el.stolenBody) return;
-
-    var rows = [];
-    state.players.forEach(function (q) {
-      var stolenCards = q.abilities.filter(function (x) { return x.stolen; });
-      if (!stolenCards.length) return;
-      rows.push({ name: q.name + (q.idx === human ? ' (вы)' : ''), cards: stolenCards.map(function (x) { return x.name; }) });
-    });
-
-    el.stolenBody.innerHTML = '';
-    if (!rows.length) {
-      if (el.stolenTable) el.stolenTable.hidden = true;
-      if (el.stolenTitle) el.stolenTitle.hidden = true;
-      return;
-    }
-
-    if (el.stolenTable) el.stolenTable.hidden = false;
-    if (el.stolenTitle) el.stolenTitle.hidden = false;
-
-    rows.forEach(function (r) {
-      var tr = document.createElement('tr');
-      tr.innerHTML = '<td>' + r.name + '</td><td>' + r.cards.join(', ') + '</td>';
-      el.stolenBody.appendChild(tr);
     });
   }
 

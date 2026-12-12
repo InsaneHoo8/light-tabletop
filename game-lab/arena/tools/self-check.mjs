@@ -38,7 +38,7 @@ check('по шесть артефактов на мир', Object.keys(D.WORLDS).
   E.runBotsPick(s, -1);
   check('после выбора начинается игра', s.phase === 'main', s.phase);
   check('рука не больше лимита', s.players.every((x) => x.abilities.length <= x.handLimit), '');
-  check('всем раздали по артефакту', s.players.every((x) => x.hand.length === 1), '');
+  check('все начинают без артефактов', s.players.every((x) => x.hand.length === 0), '');
 }
 
 /* --- атака --- */

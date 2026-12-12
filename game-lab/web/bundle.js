@@ -110,7 +110,7 @@ var CHARACTERS = [
   },
   {
     id: 'grigori', name: 'Григорий', full: 'Президент Сверхгуманности Григорий Великий', gen: 'Григория', acc: 'Григория', dat: 'Григорию',
-    world: 'earth404', hp: 27, dmg: 1, mental: 6, mana: 5, handLimit: 4, artifactLimit: 999, passive: 'С одним артефактом в руке прибавляет единицу к урону атаки, с двумя усиливает лечение на единицу, с тремя получает на единицу меньше урона.', shieldCap: 5,
+    world: 'earth404', hp: 27, dmg: 1, mental: 6, mana: 5, handLimit: 4, artifactLimit: 999, passive: 'С тремя артефактами в руке прибавляет единицу к урону обычной атаки, с четырьмя усиливает лечение на единицу.', shieldCap: 5,
     text: 'Григорий Великий — бессменный лидер вымышленного департамента всеобщего блага, решающий любые конфликты наложением пошлин, пакетами санкций и принудительным миром.',
     abilities: [
       { id: 'pomoshch', name: 'Гуманитарная помощь', cost: 1, target: true, desc: 'четыре здоровья себе и по одному всем остальным', ops: [{ t: 'heal', who: 'self', n: 4 }, { t: 'heal', who: 'others', n: 1 }] },
@@ -565,9 +565,8 @@ function pickAbility(s, abilityId) {
 }
 
 function dealStartArtifacts(s) {
-  for (var i = 0; i < s.players.length; i++) {
-    if (s.deck.length) s.players[i].hand.push(s.deck.shift());
-  }
+  /* все начинают без артефактов: первый берётся уже в игре */
+  return;
 }
 
 function abilityOptions(s, p) {
@@ -614,9 +613,7 @@ function damage(s, targetIdx, amount, events, opts) {
   var dmg = amount;
 
   /* Григорий: три артефакта в руке — получает на единицу меньше */
-  if (t.charId === 'grigori' && t.hand.length >= 3) {
-    dmg = Math.max(1, dmg - 1);
-  }
+
 
   /* Боря: при недостаче четырёх энергии получает на единицу больше */
   if (t.charId === 'borya') {
@@ -869,7 +866,7 @@ function applyOps(s, actor, ops, ctx, events) {
           var healAmount = amount;
           if (op.lowHp !== undefined && th.hp <= op.lowHp) healAmount = op.lowN;
           if (th.charId === 'grog' && th.hp <= 11) healAmount += 1;
-          if (th.charId === 'grigori' && th.hand.length >= 2) healAmount += 1;
+          if (th.charId === 'grigori' && th.hand.length >= 4) healAmount += 1;
           var beforeH = th.hp;
           th.hp = Math.min(th.maxHp, th.hp + healAmount);
           events.push(th.name + ' восстанавливает ' + (th.hp - beforeH) + ', теперь ' + th.hp + '.');
@@ -892,7 +889,7 @@ function applyOps(s, actor, ops, ctx, events) {
         var shieldVal = amount;
         if (op.lessIfNoArtifact !== undefined && !actor.hand.length) shieldVal = op.lessIfNoArtifact;
         if (op.lessIfFewArtifacts !== undefined && actor.hand.length < (op.richAt || 1)) shieldVal = op.lessIfFewArtifacts;
-        if (actor.charId === 'grigori' && actor.hand.length >= 2) shieldVal += 1;
+    
 
         var maxCards = actor.charId === 'heil' ? 2 : 1;
         var cards = actor.shieldCards;
@@ -1721,7 +1718,7 @@ function apply(s, actionId, picks) {
       if (missBA >= 4) dmgVal += 2;
       else if (missBA >= 2) dmgVal += 1;
     }
-    if (p.charId === 'grigori' && p.hand.length >= 1) dmgVal += 1;
+    if (p.charId === 'grigori' && p.hand.length >= 3) dmgVal += 1;
     if (p.charId === 'grog' && p.hp <= 7) dmgVal += 1;
     if (p.weakened) dmgVal = Math.max(1, dmgVal - p.weakened);
     events.push(p.name + ' атакует ' + s.players[target].acc + '.');

@@ -822,7 +822,7 @@ var CHARACTERS = [
     "mana": 5,
     "handLimit": 4,
     "artifactLimit": 999,
-    "passive": "With one artifact in hand, he adds one point to attack damage; with two, he increases healing by one; with three, he takes one point less damage.",
+    "passive": "With three artifacts in hand he adds one point to basic attack damage, with four he increases healing by one.",
     "shieldCap": 5,
     "text": "President of Superhumanity Grigory the Great",
     "abilities": [

@@ -198,10 +198,10 @@ var CHARACTERS = [
       { id: 'boli', name: 'Иллюзия боли', cost: 3, target: true, desc: 'пропуск хода и три урона', ops: [{ t: 'skip', who: 'target' }, { t: 'dmg', who: 'target', n: 3 }] },
       { id: 'klinok', name: 'Ментальный клинок', cost: 2, target: true, desc: 'пять урона сквозь щит', ops: [{ t: 'dmg', who: 'target', n: 5, pierce: true }] },
       { id: 'volna', name: 'Волна ужаса', cost: 4, desc: 'по три урона всем, минус энергия и кража способности у каждого', ops: [{ t: 'dmg', who: 'others', n: 3 }, { t: 'energy', who: 'others', n: -1 }, { t: 'stealAbility', who: 'others', n: 1 }] },
-      { id: 'kontrol', name: 'Контроль разума', cost: 3, target: true, desc: 'либо цель бьёт любого на две больше, либо три урона и кража карты и артефакта', modes: [
+      { id: 'kontrol', name: 'Контроль разума', cost: 3, target: true, desc: 'либо выбранный игрок бьёт того, кого вы укажете, на 2 больше; либо 3 урона и кража способности с артефактом', modes: [
         { label: 'цель бьёт любого', cost: 3, target: true, ops: [{ t: 'puppet', who: 'target', bonus: 2 }] },
         { label: 'урон и кража', cost: 3, target: true, ops: [{ t: 'dmg', who: 'target', n: 3 }, { t: 'stealAbility', who: 'target', n: 1 }, { t: 'stealArtifact', who: 'target', n: 1 }] }
-      ] },
+      ], choosePuppet: true },
       { id: 'bronya', name: 'Психическая броня', cost: 1, desc: 'четыре единицы щита', ops: [{ t: 'shield', n: 4 }] },
       { id: 'pozhiranie', name: 'Пожирание мысли', cost: 3, target: true, desc: 'четыре урона, три здоровья себе и кража двух способностей', ops: [{ t: 'dmg', who: 'target', n: 4 }, { t: 'heal', who: 'self', n: 3 }, { t: 'stealAbility', who: 'target', n: 2 }] },
       { id: 'psihkoz', name: 'Массовый психоз', cost: 4, desc: 'подчиняет всех: каждый игрок делает одно действие на выбор Эт’Коры, не тратя ресурсов', ops: [{ t: 'massControl' }] }

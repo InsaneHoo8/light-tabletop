@@ -224,4 +224,6 @@ export default {
   ' вор.': ' stolen',
   'нельзя брать артефакты из колоды': 'cannot take artifacts from the deck',
   'Взять артефакт нельзя: санкции': 'Cannot take an artifact: sanctions',
+  'Кого бьёт ': 'Who does ',
+  '?': ' hit?',
 };

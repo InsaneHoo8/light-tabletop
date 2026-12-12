@@ -811,12 +811,42 @@
     doApply('ability', { ability: index });
   }
 
+  
+  function pickPuppetVictim(ab, index, mode, target) {
+    var victims = state.players.filter(function (q) {
+      return q.alive && q.idx !== human && q.idx !== target;
+    });
+
+    if (!victims.length) {
+      doApply('ability', { ability: index, mode: mode, target: target });
+      return;
+    }
+
+    menu(victims.map(function (q) {
+      return {
+        label: q.name + ', ' + q.hp + ' ' + healthWord(q.hp),
+        run: function () {
+          doApply('ability', { ability: index, mode: mode, target: target, victim: q.idx });
+        }
+      };
+    }), 'Who does ' + state.players[target].name + ' hit?');
+  }
+
   function afterMode(ab, index, mi) {
     var m = ab.modes[mi];
     var p = state.players[human];
     if (m.target) {
       var targets = E.playerTargets(state, p).map(function (t) {
-        return { label: t.label + ', ' + state.players[t.index].hp + ' health', run: function () { doApply('ability', { ability: index, mode: mi, target: t.index }); } };
+        return {
+          label: t.label + ', ' + state.players[t.index].hp + ' ' + healthWord(state.players[t.index].hp),
+          run: function () {
+            if (ab.choosePuppet && m.ops && m.ops.some(function (o) { return o.t === 'puppet'; })) {
+              pickPuppetVictim(ab, index, mi, t.index);
+            } else {
+              doApply('ability', { ability: index, mode: mi, target: t.index });
+            }
+          }
+        };
       });
       menu(targets, 'Target who?');
     } else {
@@ -871,7 +901,7 @@
         label: 'Take: ' + art.name,
         run: function () { doApply('trade', { target: target, give: give, take: tp.hand.indexOf(id) }); }
       };
-    }), 'What to take from ' + tp.name + '?');
+    }), 'What to take from ' + tp.name + ' hit?');
   }
 
   function pickExchangeMode(index) {

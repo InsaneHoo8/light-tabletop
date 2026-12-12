@@ -1944,7 +1944,8 @@ var CHARACTERS = [
               }
             ]
           }
-        ]
+        ],
+        "choosePuppet": true
       },
       {
         "id": "bronya",

@@ -215,10 +215,10 @@ var CHARACTERS = [
       { id: 'boli', name: 'Иллюзия боли', cost: 3, target: true, desc: 'пропуск хода и три урона', ops: [{ t: 'skip', who: 'target' }, { t: 'dmg', who: 'target', n: 3 }] },
       { id: 'klinok', name: 'Ментальный клинок', cost: 2, target: true, desc: 'пять урона сквозь щит', ops: [{ t: 'dmg', who: 'target', n: 5, pierce: true }] },
       { id: 'volna', name: 'Волна ужаса', cost: 4, desc: 'по три урона всем, минус энергия и кража способности у каждого', ops: [{ t: 'dmg', who: 'others', n: 3 }, { t: 'energy', who: 'others', n: -1 }, { t: 'stealAbility', who: 'others', n: 1 }] },
-      { id: 'kontrol', name: 'Контроль разума', cost: 3, target: true, desc: 'либо цель бьёт любого на две больше, либо три урона и кража карты и артефакта', modes: [
+      { id: 'kontrol', name: 'Контроль разума', cost: 3, target: true, desc: 'либо выбранный игрок бьёт того, кого вы укажете, на 2 больше; либо 3 урона и кража способности с артефактом', modes: [
         { label: 'цель бьёт любого', cost: 3, target: true, ops: [{ t: 'puppet', who: 'target', bonus: 2 }] },
         { label: 'урон и кража', cost: 3, target: true, ops: [{ t: 'dmg', who: 'target', n: 3 }, { t: 'stealAbility', who: 'target', n: 1 }, { t: 'stealArtifact', who: 'target', n: 1 }] }
-      ] },
+      ], choosePuppet: true },
       { id: 'bronya', name: 'Психическая броня', cost: 1, desc: 'четыре единицы щита', ops: [{ t: 'shield', n: 4 }] },
       { id: 'pozhiranie', name: 'Пожирание мысли', cost: 3, target: true, desc: 'четыре урона, три здоровья себе и кража двух способностей', ops: [{ t: 'dmg', who: 'target', n: 4 }, { t: 'heal', who: 'self', n: 3 }, { t: 'stealAbility', who: 'target', n: 2 }] },
       { id: 'psihkoz', name: 'Массовый психоз', cost: 4, desc: 'подчиняет всех: каждый игрок делает одно действие на выбор Эт’Коры, не тратя ресурсов', ops: [{ t: 'massControl' }] }
@@ -1184,7 +1184,9 @@ function applyOps(s, actor, ops, ctx, events) {
         break;
 
       case 'puppet':
-        var victim = pickWeakest(s, actor.idx, targets[0]);
+        var victim = (ctx.victim !== undefined && ctx.victim !== null)
+          ? ctx.victim
+          : pickWeakest(s, actor.idx, targets[0]);
         if (victim !== null) {
           events.push(s.players[targets[0]].name + ' бьёт ' + s.players[victim].name + '.');
           damage(s, victim, s.players[targets[0]].dmg + (op.bonus || 0), events, { attacker: targets[0] });
@@ -1753,15 +1755,38 @@ function apply(s, actionId, picks) {
     if (p.charId === 'hrom' && p.shield > 0) totalCost = Math.max(0, totalCost - 1);
     if (p.charId === 'etkora' && ab.stolen) totalCost = Math.max(0, totalCost - 1);
       if (p.mana < totalCost) return { ok: false, text: 'Не хватает энергии: нужно ' + totalCost + ', есть ' + p.mana + '.' };
+
+    if (ab.choosePuppet && s.humanIdx === p.idx) {
+      var victimsForChoice = s.players.filter(function (q) {
+        return q.alive && q.idx !== p.idx && q.idx !== picks.target;
+      });
+      if (victimsForChoice.length && !(picks.victim !== undefined && picks.victim !== null)) {
+        return { ok: false, text: 'Выберите, кого бьёт цель.' };
+      }
+    }
     if (ab.needArtifacts && p.hand.length < ab.needArtifacts) {
       return { ok: false, text: 'Нужно артефактов в руке: ' + ab.needArtifacts + ', есть ' + p.hand.length + '.' };
     }
     if (hasShieldOp(def) && shieldCardsFull(p)) return { ok: false, text: 'Щит уже активен, новую карту щита ставить нельзя.' };
     var needT = needsTarget(def);
     if (needT && (picks.target === undefined || picks.target === null)) return { ok: false, text: 'Нужна цель.' };
+
+    /* «цель бьёт любого»: если бить некого (дуэль), срабатывает второй вариант */
+    var fallbackPuppet = false;
+    var hasPuppet = (def.ops || []).some(function (o) { return o.t === 'puppet'; });
+    if (hasPuppet) {
+      var possibleVictims = s.players.filter(function (q) {
+        return q.alive && q.idx !== p.idx && q.idx !== picks.target;
+      });
+      if (!possibleVictims.length && ab.modes && ab.modes.length > 1) {
+        def = ab.modes[1];
+        fallbackPuppet = true;
+      }
+    }
     p.mana -= totalCost;
     p.tax = 0;
     events.push(p.name + ' применяет «' + ab.name + '»' + (ab.modes && !byTarget ? ' — ' + def.label : '') + '.');
+    if (fallbackPuppet) events.push('Бить некого: срабатывает вариант с уроном и кражей.');
 
     if (ab.chooseDiscard && s.humanIdx === p.idx && p.hand.length > 1) {
       /* карта уже оплачена и убрана, осталось выбрать артефакт для сброса */
@@ -1809,6 +1834,7 @@ function apply(s, actionId, picks) {
     } else {
       applyOps(s, p, def.ops, {
         target: needT ? picks.target : null,
+        victim: picks.victim === undefined ? null : picks.victim,
         discardIndex: discardForChoice === null ? undefined : discardForChoice
       }, events);
     }

@@ -855,12 +855,42 @@
     doApply('ability', { ability: index });
   }
 
+  /* контроль разума: выбираем, кого бьёт цель */
+  function pickPuppetVictim(ab, index, mode, target) {
+    var victims = state.players.filter(function (q) {
+      return q.alive && q.idx !== human && q.idx !== target;
+    });
+
+    if (!victims.length) {
+      doApply('ability', { ability: index, mode: mode, target: target });
+      return;
+    }
+
+    menu(victims.map(function (q) {
+      return {
+        label: q.name + ', ' + q.hp + ' ' + healthWord(q.hp),
+        run: function () {
+          doApply('ability', { ability: index, mode: mode, target: target, victim: q.idx });
+        }
+      };
+    }), 'Кого бьёт ' + state.players[target].name + '?');
+  }
+
   function afterMode(ab, index, mi) {
     var m = ab.modes[mi];
     var p = state.players[human];
     if (m.target) {
       var targets = E.playerTargets(state, p).map(function (t) {
-        return { label: t.label + ', ' + state.players[t.index].hp + ' здоровья', run: function () { doApply('ability', { ability: index, mode: mi, target: t.index }); } };
+        return {
+          label: t.label + ', ' + state.players[t.index].hp + ' ' + healthWord(state.players[t.index].hp),
+          run: function () {
+            if (ab.choosePuppet && m.ops && m.ops.some(function (o) { return o.t === 'puppet'; })) {
+              pickPuppetVictim(ab, index, mi, t.index);
+            } else {
+              doApply('ability', { ability: index, mode: mi, target: t.index });
+            }
+          }
+        };
       });
       menu(targets, 'По кому?');
     } else {

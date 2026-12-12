@@ -362,7 +362,7 @@
       var b = document.createElement('button');
       b.type = 'button';
       var cost = ab.modes ? Math.min.apply(null, ab.modes.map(function (m) { return m.cost; })) : ab.cost;
-      b.textContent = (i + 1) + '. ' + ab.name + ', ' + cost + ' energy' + (ab.desc ? '. ' + digits(ab.desc) : '');
+      b.textContent = (i + 1) + '. ' + ab.name + ', ' + cost + ' ' + energyWord(cost) + (ab.desc ? '. ' + digits(ab.desc) : '');
       b.dataset.draft = String(i);
       b.addEventListener('click', function () { pickCard(i); });
       el.actions.appendChild(b);
@@ -526,7 +526,7 @@
         targets: []
       });
     } else {
-      list.push({ id: 'attack', label: 'Attack a neighbor — ' + p.dmg + ' damage (ends turn)', disabled: nb.length === 0, kind: 'attack', targets: nb });
+      list.push({ id: 'attack', label: 'Attack a neighbor — ' + p.dmg + ' ' + damageWord(p.dmg) + ' (ends the turn)', disabled: nb.length === 0, kind: 'attack', targets: nb });
     }
     list.push({ id: 'ability', label: 'Ability from hand (ends turn)', disabled: p.abilities.length === 0, kind: 'ability' });
     list.push({ id: 'artifact', label: 'Use an artifact (ends turn)', disabled: p.hand.length === 0, kind: 'artifact' });
@@ -610,8 +610,8 @@
     var nbText = nbNow.length === 2
       ? 'Left ' + state.players[nbNow[0]].name + ', right ' + state.players[nbNow[1]].name + '. '
       : '';
-    el.turnInfo.textContent = nbText + 'Your turn. A normal attack deals ' + p.dmg +
-      ' damage. A number selects an action, arrows scroll, Enter confirms.';
+    el.turnInfo.textContent = nbText + 'Your turn. A normal attack deals ' + p.dmg + ' ' + damageWord(p.dmg) +
+      '. A number picks an action, arrows scroll, Enter confirms.';
   }
 
   function clearStep() {
@@ -704,7 +704,7 @@
       var abilities = p.abilities.map(function (ab, i) {
         var cost = ab.modes ? Math.min.apply(null, ab.modes.map(function (m) { return m.cost; })) : ab.cost;
         return {
-          label: ab.name + ', ' + cost + ' energy' + (ab.desc ? '. ' + digits(ab.desc) : ''),
+          label: ab.name + ', ' + cost + ' ' + energyWord(cost) + (ab.desc ? '. ' + digits(ab.desc) : ''),
           run: function () { pickAbilityTarget(ab, i); }
         };
       });
@@ -717,7 +717,7 @@
         var art = E.artifactById(id);
         var price = art.world === p.world ? 0 : art.cost;
         return {
-          label: art.name + ', ' + price + ' mental' + (art.desc ? '. ' + digits(art.desc) : ''),
+          label: art.name + ', ' + price + ' ' + mentalWord(price) + (art.desc ? '. ' + digits(art.desc) : ''),
           run: function () { pickArtifactTarget(art, i); }
         };
       });
@@ -992,6 +992,10 @@
       return;
     }
 
+    step = null;
+    el.actions.innerHTML = '';
+    el.options.innerHTML = '';
+    el.prompt.textContent = '';
     step = null;
     el.actions.innerHTML = '';
     el.options.innerHTML = '';

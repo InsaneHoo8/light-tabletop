@@ -214,4 +214,7 @@ export default {
   'Способностей в руке: ': 'Abilities in hand: ',
   'Атаковать нельзя: запрет обычной атаки': 'Cannot attack: basic attacks are banned',
   '. Способностей в руке: ': '. Abilities in hand: ',
+  '(закончит ход)': '(ends the turn)',
+  '. Цифра выбирает действие, стрелки листают, Enter подтверждает.': '. A number picks an action, arrows scroll, Enter confirms.',
+  ' (закончит ход)': ' (ends the turn)',
 };

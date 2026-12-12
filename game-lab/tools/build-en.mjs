@@ -249,6 +249,10 @@ const appSource = fs.readFileSync(path.join(WEB, 'app.js'), 'utf8');
 let appEn = translateSource(appSource, enUi, true);
 
 /* таблица русских числительных в английской версии не нужна */
+/* energyWord заменены на простые: в английском нет склонений */
+appEn = appEn.replace(/function plural\([\s\S]*?function digits\(text\) \{/,
+  'function energyWord(text) { return text; }\n  function damageWord(text) { return text; }\n  function healthWord(text) { return text; }\n  function mentalWord(text) { return text; }\n  function digits(text) {');
+
 appEn = appEn.replace(/\/\* DIGITS_START \*\/[\s\S]*?\/\* DIGITS_END \*\//,
   'function digits(text) { return text; }');
 

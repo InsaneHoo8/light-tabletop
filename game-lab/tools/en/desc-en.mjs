@@ -187,10 +187,11 @@ function opText(op) {
       return "reveals the target's hand";
 
     case 'chooseFromDeck':
-      return `looks at the top ${NUM(op.n || 3)} cards of the deck and takes one, the rest stay in the deck`;
+      var takeEn = op.take || 1;
+      return `looks at the top ${NUM(op.n || 3)} cards of the artifact deck and takes ${NUM(takeEn)}, the rest stay in the deck`;
 
     case 'lookDeck':
-      return 'looks at the top of the deck';
+      return 'looks at the top of the artifact deck';
 
     case 'giveArtifact':
       return 'gives away its own artifact';

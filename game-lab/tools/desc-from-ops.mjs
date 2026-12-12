@@ -134,7 +134,7 @@ function opText(op) {
     case 'look':
       return 'показывает руку цели';
     case 'lookDeck':
-      return 'смотрит верхние карты колоды';
+      return 'смотрит верхние карты колоды артефактов';
     case 'giveArtifact':
       return 'отдаёт свой артефакт';
     case 'gainMaxHp':

@@ -1655,14 +1655,12 @@ var CHARACTERS = [
         "id": "veroyatnosti",
         "name": "Probability Calculation",
         "cost": 1,
-        "desc": "Draws 2 artifacts from the deck, looks at the top of the deck",
+        "desc": "Looks at the top 3 cards of the artifact deck and takes 2, the rest stay in the deck",
         "ops": [
           {
-            "t": "drawArtifact",
-            "n": 2
-          },
-          {
-            "t": "lookDeck"
+            "t": "chooseFromDeck",
+            "n": 3,
+            "take": 2
           }
         ]
       }
@@ -2276,7 +2274,7 @@ var ARTIFACTS = [
     "world": "space",
     "cost": 1,
     "trade": 1,
-    "desc": "Looks at the top 3 cards of the deck and takes one, the rest stay in the deck",
+    "desc": "Looks at the top 3 cards of the artifact deck and takes 1, the rest stay in the deck",
     "ops": [
       {
         "t": "chooseFromDeck",

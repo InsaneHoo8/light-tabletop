@@ -188,7 +188,7 @@ var CHARACTERS = [
       { id: 'pereliv', name: 'Энергетический перелив', cost: 0, desc: 'две менталки в три энергии или две энергии в три менталки, плюс дополнительное действие', modes: [{ label: 'менталка в энергию', cost: 0, ops: [{ t: 'mental', who: 'self', n: -2 }, { t: 'energy', who: 'self', n: 3 }, { t: 'extraAction', n: 1 }] }, { label: 'энергия в менталку', cost: 0, ops: [{ t: 'energy', who: 'self', n: -2 }, { t: 'mental', who: 'self', n: 3 }, { t: 'extraAction', n: 1 }] }] },
       { id: 'fazovyi', name: 'Фазовый сдвиг', cost: 2, reaction: true, desc: 'реакция: полностью игнорирует входящий урон без затрат менталки', ops: [{ t: 'negate' }] },
       { id: 'turel', name: 'Плазменная турель', cost: 3, desc: 'по три урона обоим соседям', ops: [{ t: 'dmg', who: 'neighbors', n: 3 }] },
-      { id: 'veroyatnosti', name: 'Вычисление вероятностей', cost: 1, desc: 'смотрит три верхних артефакта колоды, берёт два и один возвращает наверх', ops: [{ t: 'drawArtifact', n: 2 }, { t: 'lookDeck' }] }
+      { id: 'veroyatnosti', name: 'Вычисление вероятностей', cost: 1, desc: 'смотрит три верхние карты колоды артефактов и берёт две, третья остаётся в колоде', ops: [{ t: 'chooseFromDeck', n: 3, take: 2 }] }
     ]
   },
   {
@@ -255,7 +255,7 @@ var ARTIFACTS = [
   art('emp', 'Импульс ЭМИ', 'space', 2, 'все теряют по две энергии', [{ t: 'energy', who: 'others', n: -2 }]),
   art('gravitaciya', 'Гравитационная ловушка', 'space', 4, 'соседи получают по два урона и не могут бить вас', [{ t: 'dmg', who: 'neighbors', n: 2 }, { t: 'noAttackNeighbors' }]),
   art('foton', 'Фотонный барьер', 'space', 1, 'блокирует следующий удар целиком', [{ t: 'blockNext' }]),
-  art('skaner', 'Орбитальный сканер', 'space', 1, 'смотрит три верхние карты колоды и берёт одну, остальные остаются в колоде', [{ t: 'chooseFromDeck', n: 3, take: 1 }]),
+  art('skaner', 'Орбитальный сканер', 'space', 1, 'смотрит три верхние карты колоды артефактов и берёт одну, остальные остаются в колоде', [{ t: 'chooseFromDeck', n: 3, take: 1 }]),
 
   /* Земля 404 */
   art('uvolnenie', 'Увольнение', 'earth404', 3, 'три урона и минус три энергии', [{ t: 'dmg', who: 'target', n: 3 }, { t: 'energy', who: 'target', n: -3 }], { target: true }),
@@ -1342,20 +1342,25 @@ function applyOps(s, actor, ops, ctx, events) {
         }
 
         if (s.humanIdx === actor.idx) {
-          s.pendingDeck = { actor: actor.idx, cards: topCards, take: takeCountCD, name: 'Орбитальный сканер' };
+          s.pendingDeck = { actor: actor.idx, cards: topCards, take: takeCountCD, chosen: 0, name: op.cardName || 'выбор из колоды' };
           events.push(actor.name + ' смотрит верх колоды: ' +
             topCards.map(function (id) { return artifactById(id).name; }).join(', ') + '.');
           break;
         }
 
-        /* бот берёт самую дорогую карту, остальные остаются в колоде */
-        var bestCD = 0;
-        for (var cdI = 1; cdI < topCards.length; cdI++) {
-          if (artifactById(topCards[cdI]).cost > artifactById(topCards[bestCD]).cost) bestCD = cdI;
+        /* бот берёт несколько самых дорогих карт, остальные остаются в колоде */
+        var takenNames = [];
+        for (var cdT = 0; cdT < takeCountCD; cdT++) {
+          if (s.deck.length < 2) break;
+          var bestCD = 0;
+          for (var cdI = 1; cdI < s.deck.length && cdI < topCards.length; cdI++) {
+            if (artifactById(s.deck[cdI]).cost > artifactById(s.deck[bestCD]).cost) bestCD = cdI;
+          }
+          var takenCD = s.deck.splice(bestCD, 1)[0];
+          actor.hand.push(takenCD);
+          takenNames.push(artifactById(takenCD).name);
         }
-        var takenCD = s.deck.splice(bestCD, 1)[0];
-        actor.hand.push(takenCD);
-        events.push(actor.name + ' смотрит верх колоды и берёт ' + artifactById(takenCD).name + ', остальные возвращаются в колоду.');
+        events.push(actor.name + ' смотрит верх колоды и берёт ' + takenNames.join(', ') + ', остальные возвращаются в колоду.');
         break;
       }
 
@@ -1883,7 +1888,21 @@ function apply(s, actionId, picks) {
 
     var chosenCD = s.deck.splice(pdIdx, 1)[0];
     p.hand.push(chosenCD);
-    events.push(p.name + ' берёт ' + artifactById(chosenCD).name + ', остальные карты возвращаются в колоду.');
+    events.push(p.name + ' берёт ' + artifactById(chosenCD).name + '.');
+
+    /* нужно взять ещё? показываем оставшиеся верхние карты */
+    var takenCount = (pdDeck.chosen || 0) + 1;
+    if (takenCount < pdDeck.take) {
+      s.pendingDeck = {
+        actor: pdDeck.actor,
+        cards: s.deck.slice(0, pdDeck.cards.length - 1),
+        take: pdDeck.take,
+        chosen: takenCount,
+        name: pdDeck.name
+      };
+    } else {
+      events.push('Остальные карты вернулись в колоду.');
+    }
   } else if (actionId === 'castChoice') {
     if (!s.pendingDiscard) return { ok: false, text: 'Сейчас нечего выбирать.' };
 

@@ -1008,20 +1008,25 @@ function applyOps(s, actor, ops, ctx, events) {
         }
 
         if (s.humanIdx === actor.idx) {
-          s.pendingDeck = { actor: actor.idx, cards: topCards, take: takeCountCD, name: 'Орбитальный сканер' };
+          s.pendingDeck = { actor: actor.idx, cards: topCards, take: takeCountCD, chosen: 0, name: op.cardName || 'выбор из колоды' };
           events.push(actor.name + ' смотрит верх колоды: ' +
             topCards.map(function (id) { return artifactById(id).name; }).join(', ') + '.');
           break;
         }
 
-        /* бот берёт самую дорогую карту, остальные остаются в колоде */
-        var bestCD = 0;
-        for (var cdI = 1; cdI < topCards.length; cdI++) {
-          if (artifactById(topCards[cdI]).cost > artifactById(topCards[bestCD]).cost) bestCD = cdI;
+        /* бот берёт несколько самых дорогих карт, остальные остаются в колоде */
+        var takenNames = [];
+        for (var cdT = 0; cdT < takeCountCD; cdT++) {
+          if (s.deck.length < 2) break;
+          var bestCD = 0;
+          for (var cdI = 1; cdI < s.deck.length && cdI < topCards.length; cdI++) {
+            if (artifactById(s.deck[cdI]).cost > artifactById(s.deck[bestCD]).cost) bestCD = cdI;
+          }
+          var takenCD = s.deck.splice(bestCD, 1)[0];
+          actor.hand.push(takenCD);
+          takenNames.push(artifactById(takenCD).name);
         }
-        var takenCD = s.deck.splice(bestCD, 1)[0];
-        actor.hand.push(takenCD);
-        events.push(actor.name + ' смотрит верх колоды и берёт ' + artifactById(takenCD).name + ', остальные возвращаются в колоду.');
+        events.push(actor.name + ' смотрит верх колоды и берёт ' + takenNames.join(', ') + ', остальные возвращаются в колоду.');
         break;
       }
 
@@ -1549,7 +1554,21 @@ function apply(s, actionId, picks) {
 
     var chosenCD = s.deck.splice(pdIdx, 1)[0];
     p.hand.push(chosenCD);
-    events.push(p.name + ' берёт ' + artifactById(chosenCD).name + ', остальные карты возвращаются в колоду.');
+    events.push(p.name + ' берёт ' + artifactById(chosenCD).name + '.');
+
+    /* нужно взять ещё? показываем оставшиеся верхние карты */
+    var takenCount = (pdDeck.chosen || 0) + 1;
+    if (takenCount < pdDeck.take) {
+      s.pendingDeck = {
+        actor: pdDeck.actor,
+        cards: s.deck.slice(0, pdDeck.cards.length - 1),
+        take: pdDeck.take,
+        chosen: takenCount,
+        name: pdDeck.name
+      };
+    } else {
+      events.push('Остальные карты вернулись в колоду.');
+    }
   } else if (actionId === 'castChoice') {
     if (!s.pendingDiscard) return { ok: false, text: 'Сейчас нечего выбирать.' };
 

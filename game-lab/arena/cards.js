@@ -171,7 +171,7 @@ var CHARACTERS = [
       { id: 'pereliv', name: 'Энергетический перелив', cost: 0, desc: 'две менталки в три энергии или две энергии в три менталки, плюс дополнительное действие', modes: [{ label: 'менталка в энергию', cost: 0, ops: [{ t: 'mental', who: 'self', n: -2 }, { t: 'energy', who: 'self', n: 3 }, { t: 'extraAction', n: 1 }] }, { label: 'энергия в менталку', cost: 0, ops: [{ t: 'energy', who: 'self', n: -2 }, { t: 'mental', who: 'self', n: 3 }, { t: 'extraAction', n: 1 }] }] },
       { id: 'fazovyi', name: 'Фазовый сдвиг', cost: 2, reaction: true, desc: 'реакция: полностью игнорирует входящий урон без затрат менталки', ops: [{ t: 'negate' }] },
       { id: 'turel', name: 'Плазменная турель', cost: 3, desc: 'по три урона обоим соседям', ops: [{ t: 'dmg', who: 'neighbors', n: 3 }] },
-      { id: 'veroyatnosti', name: 'Вычисление вероятностей', cost: 1, desc: 'смотрит три верхних артефакта колоды, берёт два и один возвращает наверх', ops: [{ t: 'drawArtifact', n: 2 }, { t: 'lookDeck' }] }
+      { id: 'veroyatnosti', name: 'Вычисление вероятностей', cost: 1, desc: 'смотрит три верхние карты колоды артефактов и берёт две, третья остаётся в колоде', ops: [{ t: 'chooseFromDeck', n: 3, take: 2 }] }
     ]
   },
   {
@@ -238,7 +238,7 @@ var ARTIFACTS = [
   art('emp', 'Импульс ЭМИ', 'space', 2, 'все теряют по две энергии', [{ t: 'energy', who: 'others', n: -2 }]),
   art('gravitaciya', 'Гравитационная ловушка', 'space', 4, 'соседи получают по два урона и не могут бить вас', [{ t: 'dmg', who: 'neighbors', n: 2 }, { t: 'noAttackNeighbors' }]),
   art('foton', 'Фотонный барьер', 'space', 1, 'блокирует следующий удар целиком', [{ t: 'blockNext' }]),
-  art('skaner', 'Орбитальный сканер', 'space', 1, 'смотрит три верхние карты колоды и берёт одну, остальные остаются в колоде', [{ t: 'chooseFromDeck', n: 3, take: 1 }]),
+  art('skaner', 'Орбитальный сканер', 'space', 1, 'смотрит три верхние карты колоды артефактов и берёт одну, остальные остаются в колоде', [{ t: 'chooseFromDeck', n: 3, take: 1 }]),
 
   /* Земля 404 */
   art('uvolnenie', 'Увольнение', 'earth404', 3, 'три урона и минус три энергии', [{ t: 'dmg', who: 'target', n: 3 }, { t: 'energy', who: 'target', n: -3 }], { target: true }),

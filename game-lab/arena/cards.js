@@ -204,7 +204,7 @@ var CHARACTERS = [
       ], choosePuppet: true },
       { id: 'bronya', name: 'Психическая броня', cost: 1, desc: 'четыре единицы щита', ops: [{ t: 'shield', n: 4 }] },
       { id: 'pozhiranie', name: 'Пожирание мысли', cost: 3, target: true, desc: 'четыре урона, три здоровья себе и кража двух способностей', ops: [{ t: 'dmg', who: 'target', n: 4 }, { t: 'heal', who: 'self', n: 3 }, { t: 'stealAbility', who: 'target', n: 2 }] },
-      { id: 'psihkoz', name: 'Массовый психоз', cost: 4, desc: 'подчиняет всех: каждый игрок делает одно действие на выбор Эт’Коры, не тратя ресурсов', ops: [{ t: 'massControl' }] }
+      { id: 'psihkoz', name: 'Массовый психоз', cost: 4, desc: 'подчиняет всех: каждый по выбору Эт’Коры бьёт обычной атакой на 1 больше или способностью; в дуэли бьёт себя', ops: [{ t: 'massControl' }] }
     ]
   }
 ];

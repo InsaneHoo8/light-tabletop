@@ -226,4 +226,7 @@ export default {
   'Взять артефакт нельзя: санкции': 'Cannot take an artifact: sanctions',
   'Кого бьёт ': 'Who does ',
   '?': ' hit?',
+  'Обычная атака: ': 'Basic attack: ',
+  'Что делает ': 'What does ',
+  'Кого подчинить?': 'Whom to control?',
 };

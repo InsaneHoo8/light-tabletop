@@ -855,6 +855,30 @@
     doApply('ability', { ability: index });
   }
 
+  /* массовый психоз: чем именно бьёт подчинённый */
+  function pickPsyhozAction(idx) {
+    var v = state.players[idx];
+    var options = [{
+      label: 'Обычная атака: ' + (v.dmg + 1) + ' ' + damageWord(v.dmg + 1),
+      run: function () { doApply('psyhoz', { victim: idx }); }
+    }];
+
+    v.abilities.forEach(function (ab, i) {
+      if (ab.modes) return;
+      var dmg = 0;
+      (ab.ops || []).forEach(function (o) {
+        if (o.t === 'dmg' && o.who !== 'self') dmg += o.n || 0;
+      });
+      if (!dmg) return;
+      options.push({
+        label: ab.name + ': ' + dmg + ' ' + damageWord(dmg),
+        run: function () { doApply('psyhoz', { victim: idx, ability: i }); }
+      });
+    });
+
+    menu(options, 'Что делает ' + v.name + '?', true);
+  }
+
   /* контроль разума: выбираем, кого бьёт цель */
   function pickPuppetVictim(ab, index, mode, target) {
     var victims = state.players.filter(function (q) {
@@ -1022,6 +1046,19 @@
   function maybeStep() {
     render();
     if (!state || E.isOver(state)) { renderActions(); return; }
+
+    /* массовый психоз: по очереди разбираем подчинённых */
+    if (state.pendingPsyhoz && state.pendingPsyhoz.actor === human && !step) {
+      var psy = state.pendingPsyhoz;
+      menu(psy.remaining.map(function (idx) {
+        var v = state.players[idx];
+        return {
+          label: v.name + ', ' + v.hp + ' ' + healthWord(v.hp),
+          run: function () { pickPsyhozAction(idx); }
+        };
+      }), 'Кого подчинить?', true);
+      return;
+    }
 
     /* выбор из верхних карт колоды (Орбитальный сканер) */
     if (state.pendingDeck && !step && state.pendingDeck.actor === human) {

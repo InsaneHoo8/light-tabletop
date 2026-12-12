@@ -2566,7 +2566,8 @@ function newGame(opts) {
     pendingChoice: null,
     pendingDiscard: null,
     pendingDeck: null,
-    forbidOwner: null
+    forbidOwner: null,
+    pendingPsyhoz: null
   };
 
   var chars = opts.chars ? opts.chars.map(charById) : shuffle(s, D.CHARACTERS).slice(0, count);
@@ -3361,105 +3362,51 @@ function applyOps(s, actor, ops, ctx, events) {
         break;
 
       case 'massControl': {
-        var mcOrder = [];
+        var controlled = [];
         for (var mc = 0; mc < s.players.length; mc++) {
-          if (s.players[mc].alive && mc !== actor.idx) mcOrder.push(mc);
+          if (s.players[mc].alive && mc !== actor.idx) controlled.push(mc);
         }
-        mcOrder.sort(function (a, b) { return s.players[a].hp - s.players[b].hp; });
 
-        /* подчинённые бьют друг друга, а не Эт’Кору */
-        var pickVictimTarget = function (vicIdx) {
-          var bestIdx = -1;
-          var bestHp = 9999;
-          for (var pv = 0; pv < s.players.length; pv++) {
-            if (!s.players[pv].alive) continue;
-            if (pv === vicIdx) continue;
-            if (pv === actor.idx) continue;
-            if (s.players[pv].hp < bestHp) { bestHp = s.players[pv].hp; bestIdx = pv; }
-          }
-          if (bestIdx < 0) {
-            for (var pv2 = 0; pv2 < s.players.length; pv2++) {
-              if (s.players[pv2].alive && pv2 !== vicIdx) { bestIdx = pv2; break; }
-            }
-          }
-          return bestIdx < 0 ? vicIdx : bestIdx;
-        };
+        if (!controlled.length) {
+          events.push('Подчинять некого.');
+          break;
+        }
 
-        var damageValue = function (ops) {
-          var total = 0;
-          for (var dv = 0; dv < ops.length; dv++) {
-            var o = ops[dv];
-            if (o.t === 'dmg' && o.who !== 'self') total += o.n || 0;
-            if (o.t === 'dmgMissingMental' || o.t === 'dmgDiff') total += o.max || 5;
-            if (o.t === 'shieldBreaker') total += o.plain || 4;
-          }
-          return total;
-        };
+        events.push(actor.name + ' подчиняет: ' + controlled.map(function (i) { return s.players[i].name; }).join(', ') + '.');
 
-        for (var mc2 = 0; mc2 < mcOrder.length; mc2++) {
-          var vic = s.players[mcOrder[mc2]];
-          if (!vic.alive) continue;
-          var tgt2 = pickVictimTarget(vic.idx);
-          var acted2 = false;
+        if (s.humanIdx === actor.idx) {
+          s.pendingPsyhoz = { actor: actor.idx, remaining: controlled };
+          break;
+        }
 
-          var bestAb = null;
-          var bestVal2 = 0;
-          for (var bi2 = 0; bi2 < vic.abilities.length; bi2++) {
-            var ab2 = vic.abilities[bi2];
-            if (ab2.modes) continue;
-            var v2 = damageValue(ab2.ops || []);
-            if (v2 > bestVal2) { bestVal2 = v2; bestAb = ab2; }
-          }
-          if (bestAb) {
-            events.push('Психоз: ' + vic.name + ' бьёт способностью «' + bestAb.name + '».');
-            applyOps(s, vic, bestAb.ops, { target: tgt2 }, events);
-            acted2 = true;
+        /* бот разбирает очередь сам */
+        for (var cq = 0; cq < controlled.length; cq++) {
+          var botVictim = s.players[controlled[cq]];
+          if (!botVictim.alive) continue;
+          var botTarget = psyhozTarget(s, controlled[cq], actor.idx);
+          var botAb = null;
+          var botVal = 0;
+          for (var ba = 0; ba < botVictim.abilities.length; ba++) {
+            var cand = botVictim.abilities[ba];
+            if (cand.modes) continue;
+            var val = 0;
+            (cand.ops || []).forEach(function (o) {
+              if (o.t === 'dmg' && o.who !== 'self') val += o.n || 0;
+              if (o.t === 'dmgMissingMental' || o.t === 'dmgDiff') val += o.max || 5;
+              if (o.t === 'shieldBreaker') val += o.plain || 4;
+            });
+            if (val > botVal) { botVal = val; botAb = cand; }
           }
 
-          if (!acted2) {
-            for (var ai2 = 0; ai2 < vic.hand.length; ai2++) {
-              var art2 = artifactById(vic.hand[ai2]);
-              if (damageValue(art2.ops || []) > 0) {
-                events.push('Психоз: ' + vic.name + ' применяет ' + art2.name + '.');
-                vic.hand.splice(ai2, 1);
-                applyOps(s, vic, art2.ops, { target: tgt2 }, events);
-                acted2 = true;
-                break;
-              }
-            }
-          }
-
-          if (!acted2) {
-            for (var si2 = 0; si2 < vic.abilities.length; si2++) {
-              var sb2 = vic.abilities[si2];
-              if (sb2.modes) continue;
-              var hasShield2 = (sb2.ops || []).some(function (o) { return o.t === 'shield'; });
-              if (hasShield2) {
-                events.push('Психоз: ' + vic.name + ' ставит щит.');
-                applyOps(s, vic, sb2.ops, { target: tgt2 }, events);
-                acted2 = true;
-                break;
-              }
-            }
-          }
-
-          if (!acted2) {
-            for (var hi2 = 0; hi2 < vic.abilities.length; hi2++) {
-              var hb2 = vic.abilities[hi2];
-              if (hb2.modes) continue;
-              var hasHeal2 = (hb2.ops || []).some(function (o) { return o.t === 'heal'; });
-              if (hasHeal2) {
-                events.push('Психоз: ' + vic.name + ' лечится.');
-                applyOps(s, vic, hb2.ops, { target: tgt2 }, events);
-                acted2 = true;
-                break;
-              }
-            }
-          }
-
-          if (!acted2) {
-            events.push('Психоз: ' + vic.name + ' бьёт обычной атакой.');
-            damage(s, tgt2, vic.dmg, events, { attacker: vic.idx, directed: true });
+          if (botAb) {
+            var botIdx = botVictim.abilities.indexOf(botAb);
+            botVictim.abilities.splice(botIdx, 1);
+            pileAfterUse(s, botVictim, botAb);
+            events.push('Психоз: ' + botVictim.name + ' бьёт способностью «' + botAb.name + '».');
+            applyOps(s, botVictim, botAb.ops, { target: botTarget }, events);
+          } else {
+            events.push('Психоз: ' + botVictim.name + ' бьёт обычной атакой.');
+            damage(s, botTarget, botVictim.dmg + 1, events, { attacker: botVictim.idx, directed: true });
           }
         }
         break;
@@ -3624,6 +3571,18 @@ function resolveTargets(s, actor, op, ctx) {
 
   if (who === 'neighbors') return neighbors(s, actor.idx);
   return [];
+}
+
+/* кого бьёт подчинённый: слабейший, кроме него и Эт'Коры; если некого — себя */
+function psyhozTarget(s, victimIdx, actorIdx) {
+  var best = -1;
+  var bestHp = Infinity;
+  for (var i = 0; i < s.players.length; i++) {
+    if (!s.players[i].alive) continue;
+    if (i === victimIdx || i === actorIdx) continue;
+    if (s.players[i].hp < bestHp) { bestHp = s.players[i].hp; best = i; }
+  }
+  return best >= 0 ? best : victimIdx;
 }
 
 function pickWeakest(s, excludeIdx, excludeIdx2) {
@@ -3828,6 +3787,10 @@ function apply(s, actionId, picks) {
 
   if (s.pendingDiscard && actionId !== 'castChoice') {
     return { ok: false, text: 'Сначала выберите артефакт для сброса.' };
+  }
+
+  if (s.pendingPsyhoz && actionId !== 'psyhoz') {
+    return { ok: false, text: 'Сначала разберите подчинённых.' };
   }
 
   if (s.pendingChoice && actionId !== 'targetChoice') {
@@ -4083,6 +4046,33 @@ function apply(s, actionId, picks) {
     }
 
     applyOps(s, pdActor, pd.ops, { target: pd.target, discardIndex: pdIdx }, events);
+  } else if (actionId === 'psyhoz') {
+    if (!s.pendingPsyhoz) return { ok: false, text: 'Сейчас никто не подчинён.' };
+
+    var pp = s.pendingPsyhoz;
+    var vicIdx = Number(picks.victim);
+    if (pp.remaining.indexOf(vicIdx) < 0) return { ok: false, text: 'Этот игрок уже сходил или не подчинён.' };
+
+    var vic = s.players[vicIdx];
+    if (!vic || !vic.alive) return { ok: false, text: 'Этот игрок уже выбыл.' };
+
+    var psyTarget = psyhozTarget(s, vicIdx, pp.actor);
+
+    if (picks.ability === undefined || picks.ability === null) {
+      events.push('Психоз: ' + vic.name + ' бьёт обычной атакой на ' + (vic.dmg + 1) + '.');
+      damage(s, psyTarget, vic.dmg + 1, events, { attacker: vicIdx, directed: true });
+    } else {
+      var abIdx = Number(picks.ability);
+      var ab = vic.abilities[abIdx];
+      if (!ab) return { ok: false, text: 'Нет такой способности.' };
+      vic.abilities.splice(abIdx, 1);
+      pileAfterUse(s, vic, ab);
+      events.push('Психоз: ' + vic.name + ' бьёт способностью «' + ab.name + '».');
+      applyOps(s, vic, ab.ops || [], { target: psyTarget }, events);
+    }
+
+    pp.remaining.splice(pp.remaining.indexOf(vicIdx), 1);
+    if (!pp.remaining.length) s.pendingPsyhoz = null;
   } else if (actionId === 'targetChoice') {
     if (!s.pendingChoice) return { ok: false, text: 'Сейчас нечего решать.' };
 
@@ -4253,7 +4243,8 @@ function apply(s, actionId, picks) {
   /* если карта оставила выбор за игроком, ход не передаём */
   if ((s.pendingDeck && s.pendingDeck.actor === p.idx) ||
       (s.pendingChoice && s.pendingChoice.actor === p.idx) ||
-      (s.pendingDiscard && s.pendingDiscard.actor === p.idx)) {
+      (s.pendingDiscard && s.pendingDiscard.actor === p.idx) ||
+      (s.pendingPsyhoz && s.pendingPsyhoz.actor === p.idx)) {
     s.events = events;
     return { ok: true, text: events.join(' ') };
   }

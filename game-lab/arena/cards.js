@@ -96,7 +96,7 @@ var CHARACTERS = [
     world: 'earth404', hp: 27, dmg: 1, mental: 6, mana: 5, handLimit: 4, artifactLimit: 999, passive: 'С тремя артефактами в руке прибавляет единицу к урону обычной атаки, с четырьмя усиливает лечение на единицу.', shieldCap: 5,
     text: 'Григорий Великий — бессменный лидер вымышленного департамента всеобщего блага, решающий любые конфликты наложением пошлин, пакетами санкций и принудительным миром.',
     abilities: [
-      { id: 'pomoshch', name: 'Гуманитарная помощь', cost: 1, target: true, desc: 'четыре здоровья себе и по одному всем остальным', ops: [{ t: 'heal', who: 'self', n: 4 }, { t: 'heal', who: 'others', n: 1 }] },
+      { id: 'pomoshch', name: 'Гуманитарная помощь', cost: 1, desc: 'четыре здоровья себе и по одному всем остальным', ops: [{ t: 'heal', who: 'self', n: 4 }, { t: 'heal', who: 'others', n: 1 }] },
       { id: 'nalog', name: 'Налог на агрессию', cost: 2, desc: 'все до следующего хода бьют слабее на единицу и платят на единицу больше', ops: [{ t: 'taxAll' }] },
       { id: 'mirny', name: 'Мирный договор', cost: 1, target: true, desc: 'цель не может атаковать вас на своём ходу, а вы не можете бить её на следующем своём', ops: [{ t: 'noAttack', who: 'target' }, { t: 'mirrorRestrict', who: 'target' }] },
       { id: 'sankcii', name: 'Пакет санкций', cost: 2, target: true, desc: 'один урон, цель теряет две менталки, две энергии и не может применять артефакты', ops: [{ t: 'dmg', who: 'target', n: 1 }, { t: 'mental', who: 'target', n: -2 }, { t: 'energy', who: 'target', n: -2 }, { t: 'noArtifacts', who: 'target' }] },

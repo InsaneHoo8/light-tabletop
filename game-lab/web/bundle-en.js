@@ -846,7 +846,6 @@ var CHARACTERS = [
         "id": "pomoshch",
         "name": "Humanitarian Aid",
         "cost": 1,
-        "target": true,
         "desc": "Restores 4 health, restores 1 health to everyone else",
         "ops": [
           {

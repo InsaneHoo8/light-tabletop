@@ -460,6 +460,8 @@
 
   /* ---------- стол ---------- */
 
+  var DEAD_LABEL = 'выбыл';
+
   function render() {
     if (!state) return;
     var p = state.players[human];
@@ -467,16 +469,23 @@
     el.table.innerHTML = '';
     state.players.forEach(function (q) {
       var tr = document.createElement('tr');
-      tr.innerHTML =
-        '<td>' + q.name + (q.idx === human ? ' (вы)' : '') + '</td>' +
-        '<td>' + D.WORLDS[q.world] + '</td>' +
-        '<td>' + q.dmg + '</td>' +
-        '<td>' + (q.alive ? q.hp + ' из ' + q.maxHp : 'выбыл') + '</td>' +
-        '<td>' + q.mental + ' из ' + q.maxMental + '</td>' +
-        '<td>' + q.mana + ' из ' + q.maxMana + '</td>' +
-        '<td>' + (q.alive ? q.abilities.length + ' из ' + q.handLimit : '—') + '</td>' +
-        '<td>' + (q.shield > 0 ? q.shield : 0) + '</td>' +
-        '<td>' + q.hand.length + '</td>';
+      if (!q.alive) {
+        tr.innerHTML =
+          '<td>' + q.name + (q.idx === human ? ' (вы)' : '') + '</td>' +
+          '<td>' + D.WORLDS[q.world] + '</td>' +
+          '<td>—</td><td>' + DEAD_LABEL + '</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td>';
+      } else {
+        tr.innerHTML =
+          '<td>' + q.name + (q.idx === human ? ' (вы)' : '') + '</td>' +
+          '<td>' + D.WORLDS[q.world] + '</td>' +
+          '<td>' + q.dmg + '</td>' +
+          '<td>' + q.hp + ' из ' + q.maxHp + '</td>' +
+          '<td>' + q.mental + ' из ' + q.maxMental + '</td>' +
+          '<td>' + q.mana + ' из ' + q.maxMana + '</td>' +
+          '<td>' + q.abilities.length + ' из ' + q.handLimit + '</td>' +
+          '<td>' + (q.shield > 0 ? q.shield : 0) + '</td>' +
+          '<td>' + q.hand.length + '</td>';
+      }
       if (q.idx === human) tr.className = 'you';
       el.table.appendChild(tr);
     });

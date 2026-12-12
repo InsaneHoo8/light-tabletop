@@ -66,6 +66,9 @@
     prompt: document.getElementById('prompt'),
     table: document.getElementById('table-body'),
     buffs: document.getElementById('buffs-body'),
+    stolenBody: document.getElementById('stolen-body'),
+    stolenTable: document.getElementById('stolen-table'),
+    stolenTitle: document.getElementById('stolen-title'),
     log: document.getElementById('log'),
     status: document.getElementById('status-line')
   };
@@ -467,7 +470,14 @@
     var p = state.players[human];
 
     el.table.innerHTML = '';
-    state.players.forEach(function (q) {
+
+    /* порядок строк повторяет очередь: сверху тот, чей ход сейчас */
+    var order = [];
+    var aliveOrder = state.players.map(function (q) { return q.idx; });
+    for (var k = 0; k < aliveOrder.length; k++) order.push((state.turn + k) % aliveOrder.length);
+
+    order.forEach(function (idx) {
+      var q = state.players[idx];
       var tr = document.createElement('tr');
       if (!q.alive) {
         tr.innerHTML =
@@ -482,15 +492,18 @@
           '<td>' + q.hp + ' из ' + q.maxHp + '</td>' +
           '<td>' + q.mental + ' из ' + q.maxMental + '</td>' +
           '<td>' + q.mana + ' из ' + q.maxMana + '</td>' +
-          '<td>' + q.abilities.length + ' из ' + q.handLimit + '</td>' +
+          '<td>' + q.abilities.filter(function (x) { return !x.stolen; }).length + ' из ' + q.handLimit +
+            (q.abilities.some(function (x) { return x.stolen; }) ? ' + ' + q.abilities.filter(function (x) { return x.stolen; }).length + ' вор.' : '') + '</td>' +
           '<td>' + (q.shield > 0 ? q.shield : 0) + '</td>' +
           '<td>' + q.hand.length + '</td>';
       }
       if (q.idx === human) tr.className = 'you';
+      if (q.idx === state.turn) tr.classList.add('current');
       el.table.appendChild(tr);
     });
 
     renderBuffs();
+    renderStolen();
 
     el.turnInfo.textContent = 'Круг ' + state.round + '. Способностей в руке: ' +
       p.abilities.length + ', артефактов: ' + p.hand.length + '.';
@@ -540,6 +553,33 @@
       tr.innerHTML = '<td>' + q.name + (q.idx === human ? ' (вы)' : '') + '</td>' +
         '<td>' + buffLines(q).join('; ') + '</td>';
       el.buffs.appendChild(tr);
+    });
+  }
+
+  function renderStolen() {
+    if (!el.stolenBody) return;
+
+    var rows = [];
+    state.players.forEach(function (q) {
+      var stolenCards = q.abilities.filter(function (x) { return x.stolen; });
+      if (!stolenCards.length) return;
+      rows.push({ name: q.name + (q.idx === human ? ' (вы)' : ''), cards: stolenCards.map(function (x) { return x.name; }) });
+    });
+
+    el.stolenBody.innerHTML = '';
+    if (!rows.length) {
+      if (el.stolenTable) el.stolenTable.hidden = true;
+      if (el.stolenTitle) el.stolenTitle.hidden = true;
+      return;
+    }
+
+    if (el.stolenTable) el.stolenTable.hidden = false;
+    if (el.stolenTitle) el.stolenTitle.hidden = false;
+
+    rows.forEach(function (r) {
+      var tr = document.createElement('tr');
+      tr.innerHTML = '<td>' + r.name + '</td><td>' + r.cards.join(', ') + '</td>';
+      el.stolenBody.appendChild(tr);
     });
   }
 
@@ -756,8 +796,9 @@
     if (a.kind === 'ability') {
       var abilities = p.abilities.map(function (ab, i) {
         var cost = ab.modes ? Math.min.apply(null, ab.modes.map(function (m) { return m.cost; })) : ab.cost;
+        var stolenMark = ab.stolen ? 'украденная, ' : '';
         return {
-          label: ab.name + ', ' + cost + ' ' + energyWord(cost) + (ab.desc ? '. ' + digits(ab.desc) : ''),
+          label: stolenMark + ab.name + ', ' + cost + ' ' + energyWord(cost) + (ab.desc ? '. ' + digits(ab.desc) : ''),
           run: function () { pickAbilityTarget(ab, i); }
         };
       });

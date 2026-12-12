@@ -217,4 +217,9 @@ export default {
   '(закончит ход)': '(ends the turn)',
   '. Цифра выбирает действие, стрелки листают, Enter подтверждает.': '. A number picks an action, arrows scroll, Enter confirms.',
   ' (закончит ход)': ' (ends the turn)',
+  'украденная, ': 'stolen: ',
+  'Ворованные способности': 'Stolen abilities',
+  'Способности, украденные у других игроков': 'Abilities stolen from other players',
+  'Украдено': 'Stolen',
+  ' вор.': ' stolen',
 };

@@ -216,3 +216,9 @@ button.back {
   color: #c9d6e2;
   border-style: dashed;
 }
+
+
+/* строка того, чей ход сейчас */
+tr.current td {
+  background: rgba(143, 211, 255, 0.12);
+}

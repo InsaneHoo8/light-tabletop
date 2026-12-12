@@ -469,7 +469,7 @@
 
     renderBuffs();
 
-    el.turnInfo.textContent = 'Круг ' + state.round + '. Ходов в вашей руке: ' +
+    el.turnInfo.textContent = 'Круг ' + state.round + '. Способностей в руке: ' +
       p.abilities.length + ', артефактов: ' + p.hand.length + '.';
   }
 
@@ -547,7 +547,17 @@
   function actionsFor(p) {
     var list = [];
     var nb = E.neighbors(state, p.idx);
-    list.push({ id: 'attack', label: 'Атаковать соседа — ' + p.dmg + ' урона (закончит ход)', disabled: nb.length === 0, kind: 'attack', targets: nb });
+    if (p.noAttack > 0) {
+      list.push({
+        id: 'attack',
+        label: 'Атаковать нельзя: запрет обычной атаки',
+        disabled: true,
+        kind: 'attack',
+        targets: []
+      });
+    } else {
+      list.push({ id: 'attack', label: 'Атаковать соседа — ' + p.dmg + ' урона (закончит ход)', disabled: nb.length === 0, kind: 'attack', targets: nb });
+    }
     list.push({ id: 'ability', label: 'Способность из руки (закончит ход)', disabled: p.abilities.length === 0, kind: 'ability' });
     list.push({ id: 'artifact', label: 'Применить артефакт (закончит ход)', disabled: p.hand.length === 0, kind: 'artifact' });
     list.push({ id: 'exchange', label: 'Обменять артефакт (ход останется у вас)', disabled: p.hand.length === 0, kind: 'exchange' });
@@ -695,7 +705,7 @@
       menu(a.targets.map(function (t) {
         var side = t === nbOrder[0] ? 'слева' : 'справа';
         return {
-          label: state.players[t].name + ', ' + side + ', ' + state.players[t].hp + ' здоровья из ' + state.players[t].maxHp,
+          label: state.players[t].name + ', ' + side + ', ' + state.players[t].hp + ' ' + healthWord(state.players[t].hp) + ' из ' + state.players[t].maxHp,
           run: function () { doApply('attack', { target: t }); }
         };
       }), 'Кого атаковать?');
@@ -1012,6 +1022,10 @@
       return;
     }
 
+    step = null;
+    el.actions.innerHTML = '';
+    el.options.innerHTML = '';
+    el.prompt.textContent = '';
     el.turnInfo.textContent = 'Ходит ' + state.players[state.turn].name + '.';
     if (lastTurnSaid !== state.turn) {
       lastTurnSaid = state.turn;

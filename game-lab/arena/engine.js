@@ -674,7 +674,7 @@ function applyOps(s, actor, ops, ctx, events) {
         for (var dca = 0; dca < targets.length; dca++) {
           var tdc = s.players[targets[dca]];
           if (!tdc.hand.length) {
-            events.push('Артефактов нет.');
+            events.push(tdc.name + ': сбрасывать нечего.');
             continue;
           }
           for (var dcA = 0; dcA < dcountA; dcA++) {
@@ -754,7 +754,7 @@ function applyOps(s, actor, ops, ctx, events) {
           if (!actor.oldDiscard.length) break;
           var back = actor.oldDiscard.pop();
           actor.abilities.push(back);
-          events.push(actor.name + ' возвращает «' + back.name + '».');
+          events.push(actor.name + ' возвращает способность «' + back.name + '» в руку.');
         }
         break;
 
@@ -1030,7 +1030,7 @@ function applyOps(s, actor, ops, ctx, events) {
           var lt = s.players[targets[lo]];
           var artNames = lt.hand.map(function (id) { return artifactById(id).name; });
           var abNames = lt.abilities.map(function (a) { return a.name; });
-          events.push(actor.name + ' смотрит карты ' + lt.name + '. Артефакты: ' +
+          events.push(actor.name + ' смотрит карты ' + lt.gen + '. Артефакты: ' +
             (artNames.length ? artNames.join(', ') : 'нет') + '. Способности: ' +
             (abNames.length ? abNames.join(', ') : 'нет') + '.');
         }

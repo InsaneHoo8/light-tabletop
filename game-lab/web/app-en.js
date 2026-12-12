@@ -439,7 +439,7 @@
 
     renderBuffs();
 
-    el.turnInfo.textContent = 'Round ' + state.round + '. Cards in your hand: ' +
+    el.turnInfo.textContent = 'Round ' + state.round + '. Abilities in hand: ' +
       p.abilities.length + ', artifacts: ' + p.hand.length + '.';
   }
 
@@ -517,7 +517,17 @@
   function actionsFor(p) {
     var list = [];
     var nb = E.neighbors(state, p.idx);
-    list.push({ id: 'attack', label: 'Attack a neighbor — ' + p.dmg + ' damage (ends turn)', disabled: nb.length === 0, kind: 'attack', targets: nb });
+    if (p.noAttack > 0) {
+      list.push({
+        id: 'attack',
+        label: 'Cannot attack: basic attacks are banned',
+        disabled: true,
+        kind: 'attack',
+        targets: []
+      });
+    } else {
+      list.push({ id: 'attack', label: 'Attack a neighbor — ' + p.dmg + ' damage (ends turn)', disabled: nb.length === 0, kind: 'attack', targets: nb });
+    }
     list.push({ id: 'ability', label: 'Ability from hand (ends turn)', disabled: p.abilities.length === 0, kind: 'ability' });
     list.push({ id: 'artifact', label: 'Use an artifact (ends turn)', disabled: p.hand.length === 0, kind: 'artifact' });
     list.push({ id: 'exchange', label: 'Exchange an artifact (turn stays with you)', disabled: p.hand.length === 0, kind: 'exchange' });
@@ -665,7 +675,7 @@
       menu(a.targets.map(function (t) {
         var side = t === nbOrder[0] ? 'left' : 'right';
         return {
-          label: state.players[t].name + ', ' + side + ', ' + state.players[t].hp + ' health out of ' + state.players[t].maxHp,
+          label: state.players[t].name + ', ' + side + ', ' + state.players[t].hp + ' ' + healthWord(state.players[t].hp) + ' of ' + state.players[t].maxHp,
           run: function () { doApply('attack', { target: t }); }
         };
       }), 'Who to attack?');
@@ -982,6 +992,10 @@
       return;
     }
 
+    step = null;
+    el.actions.innerHTML = '';
+    el.options.innerHTML = '';
+    el.prompt.textContent = '';
     el.turnInfo.textContent = 'Turn: ' + state.players[state.turn].name + '.';
     if (lastTurnSaid !== state.turn) {
       lastTurnSaid = state.turn;

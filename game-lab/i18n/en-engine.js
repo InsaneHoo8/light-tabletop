@@ -6,6 +6,9 @@
 
 export default {
   rules: [
+    [/^(.+): сбрасывать нечего\.$/, '$1: nothing to discard.'],
+    [/^(.+) возвращает способность «(.+)» в руку\.$/, '$1 returns the ability "$2" to hand.'],
+
     [/^(.+) на своём ходу обязан атаковать соседа, но не (.+)\.$/, '$1 must attack a neighbour on their turn, but not $2.'],
     [/^(.+) обязан атаковать соседа, но не (.+)\.$/, '$1 must attack a neighbour, but not $2.'],
     [/^(.+) обязан атаковать соседа\.$/, '$1 must attack a neighbour.'],

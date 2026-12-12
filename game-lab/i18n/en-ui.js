@@ -211,4 +211,7 @@ export default {
   'Что сейчас действует на каждом бойце: усиления, запреты, метки и пропуски.': 'What is currently active on each fighter: buffs, bans, marks and skips.',
   'Бафы и дебафы участников': 'Buffs and debuffs of the participants',
   'Состояния участника': 'States',
+  'Способностей в руке: ': 'Abilities in hand: ',
+  'Атаковать нельзя: запрет обычной атаки': 'Cannot attack: basic attacks are banned',
+  '. Способностей в руке: ': '. Abilities in hand: ',
 };

@@ -82,7 +82,8 @@ function newGame(opts) {
     pendingSkip: null,
     pendingChoice: null,
     pendingDiscard: null,
-    pendingDeck: null
+    pendingDeck: null,
+    forbidOwner: null
   };
 
   var chars = opts.chars ? opts.chars.map(charById) : shuffle(s, D.CHARACTERS).slice(0, count);
@@ -171,6 +172,7 @@ function makePlayer(idx, ch, noArtifactLimit) {
     noAttack: 0,
     noAbilities: 0,
     noArtifacts: 0,
+    noTakeArtifacts: 0,
     tax: 0,
     dot: 0,
     weakened: 0,
@@ -637,6 +639,11 @@ function applyOps(s, actor, ops, ctx, events) {
         events.push('Запрет способностей.');
         break;
 
+      case 'noTakeArtifacts':
+        for (var nta = 0; nta < targets.length; nta++) s.players[targets[nta]].noTakeArtifacts = 1;
+        events.push('Запрет брать артефакты из колоды.');
+        break;
+
       case 'noArtifacts':
         for (var nar = 0; nar < targets.length; nar++) s.players[targets[nar]].noArtifacts = 1;
         events.push('Запрет артефактов.');
@@ -857,12 +864,14 @@ function applyOps(s, actor, ops, ctx, events) {
 
       case 'forbidExpensive':
         s.forbidExpensive = op.n;
+        s.forbidOwner = actor.idx;
         events.push('Дорогие карты запрещены до вашего следующего хода.');
         break;
 
       case 'forbidBig':
         s.forbidAbilityMin = op.abilityMin || 0;
         s.forbidArtifactMin = op.artifactMin || 0;
+        s.forbidOwner = actor.idx;
         events.push('Запрет: способности от ' + s.forbidAbilityMin + ', артефакты от ' + s.forbidArtifactMin + '.');
         break;
 
@@ -1620,6 +1629,7 @@ function apply(s, actionId, picks) {
     s.events = events;
     return { ok: true, text: events.join(' ') };
   } else if (actionId === 'take') {
+    if (p.noTakeArtifacts > 0) return { ok: false, text: 'Санкции: брать артефакты из колоды нельзя до вашего следующего хода.' };
     if (p.tookArtifact) return { ok: false, text: 'Артефакт уже взят в этом ходу: можно только один.' };
     if (p.hand.length >= p.artifactLimit) return { ok: false, text: 'Рука артефактов полна: ' + p.artifactLimit + '.' };
     if (!s.deck.length) reshuffleDeck(s, events);
@@ -1772,6 +1782,7 @@ function endTurn(s, events) {
   p.noAttack = 0;
   p.noAbilities = 0;
   p.noArtifacts = 0;
+  p.noTakeArtifacts = 0;
   p.tax = 0;
   p.comboAltarUsed = false;
   p.comboNeuroUsed = false;
@@ -1788,9 +1799,7 @@ function endTurn(s, events) {
   p.forceAttack = null;
   p.forceNot = null;
   p.marked = 0;
-  s.forbidExpensive = 0;
-  s.forbidAbilityMin = 0;
-  s.forbidArtifactMin = 0;
+  /* запреты снимаются в начале следующего хода того, кто их поставил */
 
   s.turn = nextAlive(s, s.turn);
 
@@ -1798,6 +1807,13 @@ function endTurn(s, events) {
   if (p.restrictArmed) {
     p.restrictArmed = false;
     p.restrictTarget = null;
+  }
+
+  if (s.forbidOwner !== null && s.forbidOwner !== undefined && s.turn === s.forbidOwner) {
+    s.forbidExpensive = 0;
+    s.forbidAbilityMin = 0;
+    s.forbidArtifactMin = 0;
+    s.forbidOwner = null;
   }
 
   var nextP = s.players[s.turn];
@@ -2051,6 +2067,7 @@ function candidates(s, p) {
       var cost = def.cost === undefined ? ab.cost : def.cost;
       if (p.mana < cost + p.tax) continue;
       if (s.forbidExpensive && cost >= s.forbidExpensive) continue;
+      if (s.forbidAbilityMin && cost >= s.forbidAbilityMin) continue;
       if (p.noAbilities > 0) continue;
       if (ab.needArtifacts && p.hand.length < ab.needArtifacts) continue;
       if (hasShieldOp(def) && shieldCardsFull(p)) continue;
@@ -2070,6 +2087,7 @@ function candidates(s, p) {
     var art = artifactById(p.hand[k]);
     var pay = art.world !== p.world ? art.cost : 0;
     if (p.mental < pay) continue;
+    if (s.forbidArtifactMin && art.cost >= s.forbidArtifactMin) continue;
     if (p.noArtifacts > 0) continue;
     if (hasShieldOp(art) && shieldCardsFull(p)) continue;
     var needA = needsTarget(art);
@@ -2113,7 +2131,7 @@ function candidates(s, p) {
   if (p.charId === 'glyuk' && !p.abilities.length && !p.passiveUsed.restore) {
     out.push({ action: 'restore', picks: {}, score: 3.5 });
   }
-  if (!p.tookArtifact && (s.deck.length || s.oldDiscard.length || s.newDiscard.length) && p.hand.length < p.artifactLimit) {
+  if (!p.tookArtifact && !p.noTakeArtifacts && (s.deck.length || s.oldDiscard.length || s.newDiscard.length) && p.hand.length < p.artifactLimit) {
     /* взятие артефакта не тратит действие, поэтому бот ценит его выше */
     out.push({ action: 'take', picks: {}, score: 3.4 });
   }

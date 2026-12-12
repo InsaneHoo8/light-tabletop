@@ -222,4 +222,6 @@ export default {
   'Способности, украденные у других игроков': 'Abilities stolen from other players',
   'Украдено': 'Stolen',
   ' вор.': ' stolen',
+  'нельзя брать артефакты из колоды': 'cannot take artifacts from the deck',
+  'Взять артефакт нельзя: санкции': 'Cannot take an artifact: sanctions',
 };

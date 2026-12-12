@@ -482,6 +482,7 @@
     if (q.noAttack > 0) list.push('basic attacks banned');
     if (q.noAbilities > 0) list.push('abilities banned');
     if (q.noArtifacts > 0) list.push('artifacts banned');
+    if (q.noTakeArtifacts > 0) list.push('cannot take artifacts from the deck');
     if (q.tax > 0) list.push('cards cost more by ' + q.tax);
     if (q.blockNext > 0) list.push('next hit is blocked');
     if (q.extraActions > 0) list.push('extra actions: ' + q.extraActions);
@@ -582,10 +583,12 @@
     list.push({ id: 'exchange', label: 'Exchange an artifact (turn stays with you)', disabled: p.hand.length === 0, kind: 'exchange' });
     list.push({
       id: 'take',
-      label: p.tookArtifact
-        ? 'An artifact was already taken this turn (one per turn)'
-        : 'Take an artifact from the deck (free action, one per turn)',
-      disabled: !!p.tookArtifact,
+      label: p.noTakeArtifacts > 0
+        ? 'Cannot take an artifact: sanctions'
+        : (p.tookArtifact
+          ? 'An artifact was already taken this turn (one per turn)'
+          : 'Take an artifact from the deck (free action, one per turn)'),
+      disabled: !!p.tookArtifact || p.noTakeArtifacts > 0,
       kind: 'take'
     });
     list.push({ id: 'pass', label: 'Skip turn (ends turn)', disabled: false, kind: 'pass' });

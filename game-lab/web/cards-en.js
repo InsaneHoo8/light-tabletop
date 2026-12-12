@@ -877,7 +877,7 @@ var CHARACTERS = [
         "name": "Sanctions Package",
         "cost": 2,
         "target": true,
-        "desc": "Deals 1 damage to the chosen target, removes 2 mental, removes 2 energy, the target cannot use artifacts",
+        "desc": "Deals 1 damage to the chosen target, removes 2 mental, removes 2 energy, the target cannot use artifacts, the target cannot take artifacts from the deck",
         "ops": [
           {
             "t": "dmg",
@@ -896,6 +896,10 @@ var CHARACTERS = [
           },
           {
             "t": "noArtifacts",
+            "who": "target"
+          },
+          {
+            "t": "noTakeArtifacts",
             "who": "target"
           }
         ]
@@ -964,12 +968,12 @@ var CHARACTERS = [
         "id": "ukaz",
         "name": "Restrictive Decree",
         "cost": 3,
-        "desc": "Forbids abilities from 2 energy and artifacts from 3 mental",
+        "desc": "Forbids abilities from 2 energy and artifacts from 2 mental",
         "ops": [
           {
             "t": "forbidBig",
             "abilityMin": 2,
-            "artifactMin": 3
+            "artifactMin": 2
           }
         ]
       }

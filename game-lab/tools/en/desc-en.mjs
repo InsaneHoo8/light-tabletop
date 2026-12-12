@@ -100,6 +100,9 @@ function opText(op) {
     case 'noAbilities':
       return 'the target cannot use abilities';
 
+    case 'noTakeArtifacts':
+      return 'the target cannot take artifacts from the deck';
+
     case 'noArtifacts':
       return 'the target cannot use artifacts';
 

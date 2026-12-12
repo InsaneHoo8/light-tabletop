@@ -526,6 +526,7 @@
     if (q.noAttack > 0) list.push('запрет обычной атаки');
     if (q.noAbilities > 0) list.push('запрет способностей');
     if (q.noArtifacts > 0) list.push('запрет артефактов');
+    if (q.noTakeArtifacts > 0) list.push('нельзя брать артефакты из колоды');
     if (q.tax > 0) list.push('карты дороже на ' + q.tax);
     if (q.blockNext > 0) list.push('следующий удар заблокирован');
     if (q.extraActions > 0) list.push('ещё действий: ' + q.extraActions);
@@ -626,10 +627,12 @@
     list.push({ id: 'exchange', label: 'Обменять артефакт (ход останется у вас)', disabled: p.hand.length === 0, kind: 'exchange' });
     list.push({
       id: 'take',
-      label: p.tookArtifact
-        ? 'Артефакт уже взят в этом ходу (один за ход)'
-        : 'Взять артефакт из колоды (ход не тратит, один за ход)',
-      disabled: !!p.tookArtifact,
+      label: p.noTakeArtifacts > 0
+        ? 'Взять артефакт нельзя: санкции'
+        : (p.tookArtifact
+          ? 'Артефакт уже взят в этом ходу (один за ход)'
+          : 'Взять артефакт из колоды (ход не тратит, один за ход)'),
+      disabled: !!p.tookArtifact || p.noTakeArtifacts > 0,
       kind: 'take'
     });
     list.push({ id: 'pass', label: 'Пропустить ход (закончит ход)', disabled: false, kind: 'pass' });

@@ -6,6 +6,9 @@
 
 export default {
   rules: [
+    [/^Запрет брать артефакты из колоды\.$/, 'Taking artifacts from the deck is banned.'],
+    [/^Запрет: способности от (\d+), артефакты от (\d+)\.$/, 'Ban: abilities from $1, artifacts from $2.'],
+
     [/^(.+): сбрасывать нечего\.$/, '$1: nothing to discard.'],
     [/^(.+) возвращает способность «(.+)» в руку\.$/, '$1 returns the ability "$2" to hand.'],
 

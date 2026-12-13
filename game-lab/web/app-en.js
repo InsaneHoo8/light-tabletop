@@ -318,7 +318,10 @@
   }
 
   function applyStartSeat() {
-    if (state && state.phase === 'main') state.turn = startSeat();
+    if (state && state.phase === 'main') {
+      state.turn = startSeat();
+      state.startSeat = startSeat();
+    }
   }
 
   function beginDraft() {
@@ -418,6 +421,16 @@
 
   var DEAD_LABEL = 'Out';
 
+  function orderText() {
+    var startSeat = state.startSeat === undefined ? 0 : state.startSeat;
+    var list = state.players.slice().sort(function (a, b) {
+      var da = (a.idx - startSeat + state.players.length) % state.players.length;
+      var db = (b.idx - startSeat + state.players.length) % state.players.length;
+      return da - db;
+    }).map(function (q) { return q.name; });
+    return 'Turn order: ' + list.join(', ') + '. ';
+  }
+
   function render() {
     if (!state) return;
     var p = state.players[human];
@@ -425,7 +438,14 @@
     el.table.innerHTML = '';
 
     
-    state.players.forEach(function (q) {
+    var startSeat = state.startSeat === undefined ? 0 : state.startSeat;
+    var ordered = state.players.slice().sort(function (a, b) {
+      var da = (a.idx - startSeat + state.players.length) % state.players.length;
+      var db = (b.idx - startSeat + state.players.length) % state.players.length;
+      return da - db;
+    });
+
+    ordered.forEach(function (q) {
       var tr = document.createElement('tr');
       if (!q.alive) {
         tr.innerHTML =
@@ -650,7 +670,7 @@
     var nbText = nbNow.length === 2
       ? 'Left ' + state.players[nbNow[0]].name + ', right ' + state.players[nbNow[1]].name + '. '
       : '';
-    el.turnInfo.textContent = nbText + 'Your turn. A normal attack deals ' + p.dmg + ' ' + damageWord(p.dmg) +
+    el.turnInfo.textContent = orderText() + nbText + 'Your turn. A normal attack deals ' + p.dmg + ' ' + damageWord(p.dmg) +
       '. A number picks an action, arrows scroll, Enter confirms.';
   }
 
@@ -1108,7 +1128,7 @@
     el.actions.innerHTML = '';
     el.options.innerHTML = '';
     el.prompt.textContent = '';
-    el.turnInfo.textContent = 'Turn: ' + state.players[state.turn].name + '.';
+    el.turnInfo.textContent = orderText() + 'Turn: ' + state.players[state.turn].name + '.';
     if (lastTurnSaid !== state.turn) {
       lastTurnSaid = state.turn;
       say('Turn: ' + state.players[state.turn].name + '.');

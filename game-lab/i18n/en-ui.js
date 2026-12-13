@@ -235,4 +235,5 @@ export default {
   'Ударить ': 'Strike ',
   ', затем получите ': ', then take ',
   'Рёв: только удар по обидчику.': 'Roar: only a strike on the bully.',
+  'Порядок хода: ': 'Turn order: ',
 };

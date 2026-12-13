@@ -594,7 +594,8 @@
         el.actions.innerHTML = '';
         var onlyBtn = document.createElement('button');
         onlyBtn.type = 'button';
-        onlyBtn.textContent = 'Strike ' + owner.acc + ' — ' + tauntP.dmg + ' ' + damageWord(tauntP.dmg) +
+        var realDmg = Math.max(1, tauntP.dmg - (tauntP.weakened || 0));
+        onlyBtn.textContent = 'Strike ' + owner.acc + ' — ' + realDmg + ' ' + damageWord(realDmg) +
           ', then take ' + tauntP.tauntDamage + ' ' + damageWord(tauntP.tauntDamage);
         onlyBtn.addEventListener('click', function () {
           doApply('attack', { target: tauntP.forceAttack });

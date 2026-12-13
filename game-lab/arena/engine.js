@@ -865,7 +865,9 @@ function applyOps(s, actor, ops, ctx, events) {
           taunted.forceAttack = actor.idx;
           taunted.tauntDamage = tauntDmg;
           taunted.tauntFrom = actor.idx;
-          events.push(taunted.name + ' обязан ударить ' + actor.name + ' и получит ' + tauntDmg + ' урона во время удара.');
+          taunted.weakened = Math.max(taunted.weakened || 0, 2);
+          taunted.weakenTurns = Math.max(taunted.weakenTurns || 0, 1);
+          events.push(taunted.name + ' обязан ударить ' + actor.acc + ' обычной атакой: урон снижен на 2 до конца хода, а во время удара он получит ' + tauntDmg + ' урона.');
         }
         break;
       }
@@ -1926,8 +1928,8 @@ function endTurn(s, events) {
 
   if (cur.forceAttack !== null && cur.forceAttack !== undefined) {
     events.push(cur.name + ' обязан атаковать ' +
-      (cur.forceAttack >= 0 ? s.players[cur.forceAttack].name : 'соседа') +
-      (cur.forceNot !== null && cur.forceNot !== undefined ? ', но не ' + s.players[cur.forceNot].name : '') + '.');
+      (cur.forceAttack >= 0 ? s.players[cur.forceAttack].acc : 'соседа') +
+      (cur.forceNot !== null && cur.forceNot !== undefined ? ', но не ' + s.players[cur.forceNot].acc : '') + '.');
   }
 
   if (cur.skipNext > 0) {

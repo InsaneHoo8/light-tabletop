@@ -638,7 +638,8 @@
         el.actions.innerHTML = '';
         var onlyBtn = document.createElement('button');
         onlyBtn.type = 'button';
-        onlyBtn.textContent = 'Ударить ' + owner.acc + ' — ' + tauntP.dmg + ' ' + damageWord(tauntP.dmg) +
+        var realDmg = Math.max(1, tauntP.dmg - (tauntP.weakened || 0));
+        onlyBtn.textContent = 'Ударить ' + owner.acc + ' — ' + realDmg + ' ' + damageWord(realDmg) +
           ', затем получите ' + tauntP.tauntDamage + ' ' + damageWord(tauntP.tauntDamage);
         onlyBtn.addEventListener('click', function () {
           doApply('attack', { target: tauntP.forceAttack });

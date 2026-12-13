@@ -732,7 +732,15 @@
 
     if (a.kind === 'attack') {
       var nbOrder = E.neighbors(state, human);
-      menu(a.targets.map(function (t) {
+      var meTrap = state.players[human];
+      var trapBanned = meTrap && meTrap.noTargetIdx !== null && meTrap.noTargetIdx !== undefined ? meTrap.noTargetIdx : -1;
+      var allowedTargets = a.targets.filter(function (t) { return t !== trapBanned; });
+      if (!allowedTargets.length) {
+        say('Gravity trap: no one left to hit, no other neighbors.');
+        renderActions();
+        return;
+      }
+      menu(allowedTargets.map(function (t) {
         var side = t === nbOrder[0] ? 'left' : 'right';
         return {
           label: state.players[t].name + ', ' + side + ', ' + state.players[t].hp + ' ' + healthWord(state.players[t].hp) + ' of ' + state.players[t].maxHp,
@@ -844,7 +852,9 @@
     }
 
     if (needsTargetCard(ab)) {
-      var targets = E.playerTargets(state, p).map(function (t) {
+      var targets = E.playerTargets(state, p).filter(function (t) {
+        return p.noTargetIdx === null || p.noTargetIdx === undefined || t.index !== p.noTargetIdx;
+      }).map(function (t) {
         return { label: t.label + ', ' + state.players[t.index].hp + ' health', run: function () { doApply('ability', { ability: index, target: t.index }); } };
       });
       if (!targets.length) { say('No target.'); renderActions(); return; }

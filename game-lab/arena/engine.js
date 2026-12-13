@@ -175,6 +175,7 @@ function makePlayer(idx, ch, noArtifactLimit) {
     noAbilities: 0,
     noArtifacts: 0,
     noTakeArtifacts: 0,
+    noTargetIdx: null,
     tauntDamage: 0,
     tauntFrom: null,
     tax: 0,
@@ -302,6 +303,13 @@ function damage(s, targetIdx, amount, events, opts) {
   /* реакция защищающегося */
   dmg = tryReaction(s, targetIdx, dmg, events, opts);
 
+  /* снижение урона срабатывает раньше щита: щит получает уже уменьшенный урон */
+  if (dmg > 0 && t.reduce > 0) {
+    var cutEarly = Math.min(t.reduce, dmg);
+    dmg = Math.max(1, dmg - cutEarly);
+    events.push('Защита ' + t.gen + ' гасит ' + cutEarly + '.');
+  }
+
   if (!opts.pierce && dmg > 0) {
     if (t.shield > 0) {
       var absorbed = Math.min(t.shield, dmg);
@@ -334,12 +342,6 @@ function damage(s, targetIdx, amount, events, opts) {
         t.shieldPunish = 0;
       }
     }
-  }
-
-  if (dmg > 0 && t.reduce > 0) {
-    var cut = Math.min(t.reduce, dmg);
-    dmg = Math.max(1, dmg - cut);
-    events.push('Защита ' + t.gen + ' гасит ' + cut + '.');
   }
 
   if (dmg <= 0) return 0;
@@ -663,10 +665,15 @@ function applyOps(s, actor, ops, ctx, events) {
         events.push('Запрет артефактов.');
         break;
 
-      case 'noAttackNeighbors':
+      case 'noAttackNeighbors': {
         var nb = neighbors(s, actor.idx);
-        for (var nn = 0; nn < nb.length; nn++) s.players[nb[nn]].noAttack = 1;
+        for (var nn = 0; nn < nb.length; nn++) {
+          var trapped = s.players[nb[nn]];
+          trapped.noTargetIdx = actor.idx;
+          events.push(trapped.name + ' не может наносить урон ' + actor.dat + '.');
+        }
         break;
+      }
 
       case 'stealArtifact':
         for (var sa = 0; sa < targets.length; sa++) {
@@ -944,7 +951,7 @@ function applyOps(s, actor, ops, ctx, events) {
             events.push('Психоз: ' + botVictim.name + ' бьёт способностью «' + botAb.name + '».');
             applyOps(s, botVictim, botAb.ops, { target: botTarget }, events);
           } else {
-            events.push('Психоз: ' + botVictim.name + ' бьёт обычной атакой.');
+            events.push('Психоз: ' + botVictim.name + ' бьёт обычной атакой на ' + (botVictim.dmg + 1) + '.');
             damage(s, botTarget, botVictim.dmg + 1, events, { attacker: botVictim.idx, directed: true });
           }
         }
@@ -1011,8 +1018,8 @@ function applyOps(s, actor, ops, ctx, events) {
           var artNames = lt.hand.map(function (id) { return artifactById(id).name; });
           var abNames = lt.abilities.map(function (a) { return a.name; });
           events.push(actor.name + ' смотрит карты ' + lt.gen + '. Артефакты: ' +
-            (artNames.length ? artNames.join(', ') : 'нет') + '. Способности: ' +
-            (abNames.length ? abNames.join(', ') : 'нет') + '.');
+            (artNames.length ? artNames.join(', ') : '—') + '. Способности: ' +
+            (abNames.length ? abNames.join(', ') : '—') + '.');
         }
         break;
       }
@@ -1039,7 +1046,7 @@ function applyOps(s, actor, ops, ctx, events) {
         /* бот берёт несколько самых дорогих карт, остальные остаются в колоде */
         var takenNames = [];
         for (var cdT = 0; cdT < takeCountCD; cdT++) {
-          if (s.deck.length < 2) break;
+          if (!s.deck.length) break;
           var bestCD = 0;
           for (var cdI = 1; cdI < s.deck.length && cdI < topCards.length; cdI++) {
             if (artifactById(s.deck[cdI]).cost > artifactById(s.deck[bestCD]).cost) bestCD = cdI;
@@ -1048,7 +1055,11 @@ function applyOps(s, actor, ops, ctx, events) {
           actor.hand.push(takenCD);
           takenNames.push(artifactById(takenCD).name);
         }
-        events.push(actor.name + ' смотрит верх колоды и берёт ' + takenNames.join(', ') + ', остальные возвращаются в колоду.');
+        if (takenNames.length) {
+          events.push(actor.name + ' смотрит верх колоды и берёт ' + takenNames.join(', ') + ', остальные возвращаются в колоду.');
+        } else {
+          events.push(actor.name + ' смотрит верх колоды, но брать нечего.');
+        }
         break;
       }
 
@@ -1118,6 +1129,46 @@ function resolveTargets(s, actor, op, ctx) {
 }
 
 /* кого бьёт подчинённый: слабейший, кроме него и Эт'Коры; если некого — себя */
+/* запрет ловушки: цель не может вредить её владельцу ни атакой, ни картой */
+function trapBlocksTarget(s, p, picks) {
+  if (p.noTargetIdx === null || p.noTargetIdx === undefined) return null;
+
+  var forbidden = p.noTargetIdx;
+
+  if (picks.target === forbidden) {
+    return { ok: false, text: 'Гравитационная ловушка: наносить урон ' + s.players[forbidden].dat + ' нельзя.' };
+  }
+
+  /* массовые карты тоже задевают владельца */
+  var isArtifact = picks.ability === undefined;
+  var def = null;
+
+  if (isArtifact) {
+    if (picks.artifact === undefined) return null;
+    def = artifactById(p.hand[Number(picks.artifact)]);
+  } else {
+    def = p.abilities[Number(picks.ability)];
+  }
+  if (!def) return null;
+
+  if (def.modes) {
+    if (picks.mode === undefined || picks.mode === null) return null;
+    def = def.modes[picks.mode];
+    if (!def) return null;
+  }
+
+  var ops = def.ops || [];
+  var hitsEveryone = ops.some(function (o) {
+    return o.t === 'dmg' && (o.who === 'others' || o.who === 'all' || o.who === 'neighbors');
+  });
+
+  if (hitsEveryone) {
+    return { ok: false, text: 'Гравитационная ловушка: это заденет ' + s.players[forbidden].acc + ', а наносить ему урон нельзя.' };
+  }
+
+  return null;
+}
+
 function psyhozTarget(s, victimIdx, actorIdx) {
   var best = -1;
   var bestHp = Infinity;
@@ -1378,6 +1429,10 @@ function apply(s, actionId, picks) {
       return { ok: false, text: 'Мирный договор: эту цель бить нельзя до конца хода.' };
     }
 
+    if (p.noTargetIdx !== null && p.noTargetIdx !== undefined && picks.target === p.noTargetIdx) {
+      return { ok: false, text: 'Гравитационная ловушка: наносить урон ' + s.players[p.noTargetIdx].dat + ' нельзя.' };
+    }
+
     if (p.forceAttack !== null && p.forceAttack !== undefined) {
       if (picks.target === undefined || picks.target === null) {
         return { ok: true, text: 'Сначала выберите цель, которую требует принуждение.' };
@@ -1420,6 +1475,9 @@ function apply(s, actionId, picks) {
       damage(s, p.idx, tauntValue, events, { attacker: tauntOwner === null ? undefined : tauntOwner });
     }
   } else if (actionId === 'ability') {
+    var trapHit = trapBlocksTarget(s, p, picks);
+    if (trapHit) return trapHit;
+
     var ab = p.abilities[picks.ability];
     if (!ab) return { ok: false, text: 'Нет такой способности.' };
     if (p.noAbilities > 0) return { ok: false, text: 'Способности запрещены.' };
@@ -1528,6 +1586,9 @@ function apply(s, actionId, picks) {
       pileAfterUse(s, p, ab);
     }
   } else if (actionId === 'useArtifact') {
+    var trapHitArt = trapBlocksTarget(s, p, picks);
+    if (trapHitArt) return trapHitArt;
+
     var cardId = p.hand[picks.artifact];
     if (!cardId) return { ok: false, text: 'Нет такого артефакта.' };
     if (p.noArtifacts > 0) return { ok: false, text: 'Артефакты запрещены.' };
@@ -2233,6 +2294,15 @@ function candidates(s, p) {
     out.push({ action: 'take', picks: {}, score: 3.4 });
   }
 
+  /* ловушка: бот не выбирает действия, которые вредят её владельцу */
+  if (p.noTargetIdx !== null && p.noTargetIdx !== undefined) {
+    out = out.filter(function (c) {
+      if (c.action === 'attack') return c.picks && c.picks.target !== p.noTargetIdx;
+      return !trapBlocksTarget(s, p, c.picks || {});
+    });
+    if (!out.length) out.push({ action: 'pass', picks: {}, score: 1 });
+  }
+
   /* под рёвом бот может только ударить обидчика */
   if (p.tauntDamage > 0 && p.forceAttack !== null && p.forceAttack !== undefined && p.forceAttack >= 0) {
     var onlyAttack = out.filter(function (c) { return c.action === 'attack' && c.picks && c.picks.target === p.forceAttack; });
@@ -2396,15 +2466,16 @@ function statusText(s) {
   parts.push('Ваш ход, круг ' + s.round + '. Вы ' + p.name + '.');
   parts.push('Здоровье ' + p.hp + ' из ' + p.maxHp + '.');
   parts.push('Менталка ' + p.mental + ' из ' + p.maxMental + '. Энергия ' + p.mana + ' из ' + p.maxMana + '.');
-  var others = [];
+  parts.push('Остальные участники.');
   for (var i = 0; i < s.players.length; i++) {
     var q = s.players[i];
     if (i === p.idx) continue;
-    others.push(q.alive ? q.name + ': ' + q.hp + ' из ' + q.maxHp : q.name + ': выбыл');
+    parts.push(q.alive ? q.name + ': ' + q.hp + ' из ' + q.maxHp + '.' : q.name + ': выбыл.');
   }
-  parts.push('Остальные — ' + others.join('; ') + '.');
   parts.push('Артефактов в руке: ' + p.hand.length + '.');
-  parts.push(p.abilities.length ? 'Способности: ' + p.abilities.map(function (a) { return a.name + ' за ' + a.cost; }).join('; ') + '.' : 'Способностей в руке нет.');
+  parts.push(p.abilities.length
+    ? 'Способности: ' + p.abilities.map(function (a) { return a.name + ' (' + a.cost + ')'; }).join('; ') + '.'
+    : 'Способностей в руке нет.');
   return parts.join(' ');
 }
 

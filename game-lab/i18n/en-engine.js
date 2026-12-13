@@ -6,6 +6,29 @@
 
 export default {
   rules: [
+    [/^Щит (.+): (\d+) из (\d+)\.$/, 'Shield of $1: $2 of $3.'],
+    [/^Ваш ход, круг (\d+)\.$/, 'Your turn, round $1.'],
+    [/^Вы (.+)\.$/, 'You are $1.'],
+    [/^Здоровье (\d+) из (\d+)\.$/, 'Health $1 of $2.'],
+    [/^Менталка (\d+) из (\d+)\.$/, 'Mental $1 of $2.'],
+    [/^Энергия (\d+) из (\d+)\.$/, 'Energy $1 of $2.'],
+    [/^Остальные участники\.$/, 'Other players.'],
+    [/^(.+): (\d+) из (\d+)\.$/, '$1: $2 of $3.'],
+    [/^(.+): выбыл\.$/, '$1: eliminated.'],
+    [/^Артефактов в руке: (\d+)\.$/, 'Artifacts in hand: $1.'],
+    [/^Способности: (.+)\.$/, 'Abilities: $1.'],
+    [/^Способностей в руке нет\.$/, 'No abilities in hand.'],
+
+    [/^(.+) подчиняет: (.+)\.$/, '$1 controls: $2.'],
+    [/^Психоз: (.+) бьёт способностью «(.+)»\.$/, 'Psychosis: $1 strikes with the ability "$2".'],
+    [/^Психоз: (.+) бьёт обычной атакой на (\d+)\.$/, 'Psychosis: $1 strikes with a basic attack for $2.'],
+    [/^(.+) смотрит верх колоды, но брать нечего\.$/, '$1 looks at the top of the deck, but there is nothing to take.'],
+
+    [/^(.+) не может наносить урон (.+)\.$/, '$1 cannot deal damage to $2.'],
+    [/^Гравитационная ловушка: наносить урон (.+) нельзя\.$/, 'Gravity trap: you cannot deal damage to $1.'],
+    [/^Гравитационная ловушка: это заденет (.+), а наносить ему урон нельзя\.$/, 'Gravity trap: that would hit $1, and dealing damage to them is banned.'],
+    [/^Гравитационная ловушка: бить некого, других соседей нет\.$/, 'Gravity trap: no one left to hit, no other neighbors.'],
+
     [/^Под рёвом можно только ударить (.+)\.$/, 'Under the roar you can only strike $1.'],
     [/^Рёв снят: дотянуться до обидчика нельзя\.$/, 'Roar lifted: the bully is out of reach.'],
 

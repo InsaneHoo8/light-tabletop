@@ -2114,8 +2114,8 @@ var ARTIFACTS = [
     "id": "energocell",
     "name": "Energy Cell",
     "world": "cyber",
-    "cost": 2,
-    "trade": 2,
+    "cost": 1,
+    "trade": 1,
     "desc": "Gives 4 energy",
     "ops": [
       {

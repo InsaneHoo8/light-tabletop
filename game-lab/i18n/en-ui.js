@@ -236,4 +236,5 @@ export default {
   ', затем получите ': ', then take ',
   'Рёв: только удар по обидчику.': 'Roar: only a strike on the bully.',
   'Порядок хода: ': 'Turn order: ',
+  'Гравитационная ловушка: бить некого, других соседей нет.': 'Gravity trap: no one left to hit, no other neighbors.',
 };

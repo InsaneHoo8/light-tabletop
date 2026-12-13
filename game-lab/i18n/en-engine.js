@@ -6,6 +6,10 @@
 
 export default {
   rules: [
+    [/^(.+) обязан ударить (.+) и получит (\d+) урона во время удара\.$/, '$1 must strike $2 and will take $3 damage during the strike.'],
+    [/^Рёв: (.+) получает (\d+) урона за удар\.$/, 'Roar: $1 takes $2 damage for the strike.'],
+    [/^Снижение урона от щита закончилось\.$/, 'Shield damage reduction has ended.'],
+
     [/^(.+) тратит действие на пропуск и восстанавливает менталку: (\d+) стало (\d+) из (\d+); осталось дополнительных действий: (\d+)\.$/,
       '$1 spends an action on the pass and recovers mental: $2 to $3 of $4. Extra actions left: $5.'],
 

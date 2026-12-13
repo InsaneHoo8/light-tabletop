@@ -168,12 +168,15 @@ function makePlayer(idx, ch, noArtifactLimit) {
     shieldAllPunish: 0,
     reduce: 0,
     reduceTurns: 0,
+    reduceFromShield: false,
     buff: 0,
     skipNext: 0,
     noAttack: 0,
     noAbilities: 0,
     noArtifacts: 0,
     noTakeArtifacts: 0,
+    tauntDamage: 0,
+    tauntFrom: null,
     tax: 0,
     dot: 0,
     weakened: 0,
@@ -308,6 +311,13 @@ function damage(s, targetIdx, amount, events, opts) {
       if (t.shield <= 0 && t.shieldCards.length) {
         t.shieldCards = [];
         events.push('Щит ' + t.gen + ' разрушен, карта уходит в сброс.');
+      }
+
+      if (t.shield <= 0 && t.reduceFromShield) {
+        t.reduce = 0;
+        t.reduceTurns = 0;
+        t.reduceFromShield = false;
+        events.push('Снижение урона от щита закончилось.');
       }
       if (t.shield <= 0 && t.shieldAllPunish) {
         for (var sp = 0; sp < s.players.length; sp++) {
@@ -580,7 +590,10 @@ function applyOps(s, actor, ops, ctx, events) {
         actor.shieldForever = true;
         if (op.punish) actor.shieldPunish = op.punish;
         if (op.punishAll) actor.shieldAllPunish = op.punishAll;
-        if (op.reduce) actor.reduce = Math.max(actor.reduce, op.reduce);
+        if (op.reduce) {
+    actor.reduce = Math.max(actor.reduce, op.reduce);
+    actor.reduceFromShield = true;
+  }
         events.push('Щит ' + actor.gen + ': ' + actor.shield + ' из ' + actor.shieldCap + '.');
         break;
 
@@ -844,11 +857,18 @@ function applyOps(s, actor, ops, ctx, events) {
         events.push('Цель платит больше до вашего следующего хода.');
         break;
 
-      case 'taunt':
-        for (var tt = 0; tt < targets.length; tt++) s.players[targets[tt]].forceAttack = actor.idx;
-        damage(s, targets[0], op.n || 3, events, { attacker: actor.idx });
-        events.push('Цель обязана ударить в ответ.');
+      case 'taunt': {
+        var tauntBonus = useBuff();
+        var tauntDmg = (op.n || 3) + tauntBonus;
+        for (var tt = 0; tt < targets.length; tt++) {
+          var taunted = s.players[targets[tt]];
+          taunted.forceAttack = actor.idx;
+          taunted.tauntDamage = tauntDmg;
+          taunted.tauntFrom = actor.idx;
+          events.push(taunted.name + ' обязан ударить ' + actor.name + ' и получит ' + tauntDmg + ' урона во время удара.');
+        }
         break;
+      }
 
       case 'puppet':
         var victim = (ctx.victim !== undefined && ctx.victim !== null)
@@ -1369,6 +1389,17 @@ function apply(s, actionId, picks) {
     events.push(p.name + ' атакует ' + s.players[target].acc + '.');
     p.buff = 0;
     damage(s, target, dmgVal, events, { attacker: p.idx, directed: true });
+
+    /* рёв: урон прилетает во время удара */
+    if (p.tauntDamage > 0) {
+      var tauntValue = p.tauntDamage;
+      var tauntOwner = p.tauntFrom;
+      p.tauntDamage = 0;
+      p.tauntFrom = null;
+      p.forceAttack = null;
+      events.push('Рёв: ' + p.name + ' получает ' + tauntValue + ' урона за удар.');
+      damage(s, p.idx, tauntValue, events, { attacker: tauntOwner === null ? undefined : tauntOwner });
+    }
   } else if (actionId === 'ability') {
     var ab = p.abilities[picks.ability];
     if (!ab) return { ok: false, text: 'Нет такой способности.' };
@@ -1843,6 +1874,8 @@ function endTurn(s, events) {
   }
   p.forceAttack = null;
   p.forceNot = null;
+  p.tauntDamage = 0;
+  p.tauntFrom = null;
   p.marked = 0;
   /* запреты снимаются в начале следующего хода того, кто их поставил */
 

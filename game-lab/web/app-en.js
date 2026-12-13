@@ -465,7 +465,7 @@
     if (q.shield > 0) list.push('shield ' + q.shield + ' of ' + q.shieldCap);
     if (q.buff > 0) list.push('damage +' + q.buff);
     if (q.buffAll > 0) list.push('damage +' + q.buffAll + ' to everyone');
-    if (q.reduce > 0) list.push('incoming damage minus ' + q.reduce);
+    if (q.reduce > 0) list.push('incoming damage reduced by ' + q.reduce);
     if (q.weakened > 0) list.push('hits weaker by ' + q.weakened);
     if (q.dot > 0) list.push('delayed damage ' + q.dot);
     if (q.marked > 0) list.push('contract mark: heals the attacker for ' + q.marked);
@@ -483,7 +483,8 @@
       var notPart = (q.forceNot !== null && q.forceNot !== undefined)
         ? ', but not ' + state.players[q.forceNot].name
         : '';
-      list.push('must attack ' + forced + notPart);
+      var tauntPart = q.tauntDamage > 0 ? ', will take ' + q.tauntDamage + ' ' + damageWord(q.tauntDamage) + ' for the strike' : '';
+      list.push('must attack ' + forced + notPart + tauntPart);
     }
 
     if (q.restrictArmed && q.restrictTarget !== null) {

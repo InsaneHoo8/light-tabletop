@@ -509,7 +509,7 @@
     if (q.shield > 0) list.push('щит ' + q.shield + ' из ' + q.shieldCap);
     if (q.buff > 0) list.push('урон +' + q.buff);
     if (q.buffAll > 0) list.push('урон +' + q.buffAll + ' всем');
-    if (q.reduce > 0) list.push('получаемый урон минус ' + q.reduce);
+    if (q.reduce > 0) list.push('получаемый урон уменьшен на ' + q.reduce);
     if (q.weakened > 0) list.push('бьёт слабее на ' + q.weakened);
     if (q.dot > 0) list.push('отложенный урон ' + q.dot);
     if (q.marked > 0) list.push('метка контракта: лечит бьющего на ' + q.marked);
@@ -527,7 +527,8 @@
       var notPart = (q.forceNot !== null && q.forceNot !== undefined)
         ? ', но не ' + state.players[q.forceNot].name
         : '';
-      list.push('обязан атаковать ' + forced + notPart);
+      var tauntPart = q.tauntDamage > 0 ? ', получит ' + q.tauntDamage + ' ' + damageWord(q.tauntDamage) + ' за удар' : '';
+      list.push('обязан атаковать ' + forced + notPart + tauntPart);
     }
 
     if (q.restrictArmed && q.restrictTarget !== null) {

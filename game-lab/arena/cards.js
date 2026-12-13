@@ -136,7 +136,7 @@ var CHARACTERS = [
       { id: 'krovavaya', name: 'Кровавая ярость', cost: 1, desc: 'теряете два здоровья; на следующем ходу любой ваш урон больше на три', ops: [{ t: 'dmg', who: 'self', n: 2, pierce: true }, { t: 'buff', n: 3, anyTarget: true }] },
       { id: 'okamenenie', name: 'Окаменение кожи', cost: 1, desc: 'пять щита; пока держится, весь урон снижается на один', ops: [{ t: 'shield', n: 5, reduce: 1 }] },
       { id: 'razmashistyi', name: 'Размашистый удар дубиной', cost: 2, desc: 'по четыре урона всем остальным игрокам', ops: [{ t: 'dmg', who: 'others', n: 4 }] },
-      { id: 'rev', name: 'Обидчивый рёв', cost: 2, target: true, desc: 'цель на своём ходу обязана ударить Грога на единицу меньше и получает четыре урона', ops: [{ t: 'taunt', who: 'target', n: 4 }] },
+      { id: 'rev', name: 'Обидчивый рёв', cost: 2, target: true, desc: 'цель обязана ударить Грога и во время своего удара получает четыре урона', ops: [{ t: 'taunt', who: 'target', n: 4 }] },
       { id: 'prevozmoganie', name: 'Превозмогание боли', cost: 1, desc: 'снимает контроль и запреты, весь урон до следующего хода снижен на три', ops: [{ t: 'purge' }, { t: 'dmgReduce', n: 3 }] },
       { id: 'kus', name: 'Голодный кусь', cost: 2, target: true, desc: 'три урона, три здоровья себе и кража артефакта', ops: [{ t: 'dmg', who: 'target', n: 3 }, { t: 'heal', who: 'self', n: 3 }, { t: 'stealArtifact', who: 'target', n: 1 }] },
       { id: 'razh', name: 'Смертельный раж', cost: 3, target: true, desc: 'три урона плюс один за каждые четыре недостающие единицы здоровья', ops: [{ t: 'dmgMissing', who: 'target', base: 3, per: 4 }] }

@@ -229,4 +229,7 @@ export default {
   'Обычная атака: ': 'Basic attack: ',
   'Что делает ': 'What does ',
   'Кого подчинить?': 'Whom to control?',
+  'получаемый урон уменьшен на ': 'incoming damage reduced by ',
+  ', получит ': ', will take ',
+  ' за удар': ' for the strike',
 };

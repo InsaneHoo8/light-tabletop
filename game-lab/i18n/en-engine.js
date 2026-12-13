@@ -6,6 +6,9 @@
 
 export default {
   rules: [
+    [/^Под рёвом можно только ударить (.+)\.$/, 'Under the roar you can only strike $1.'],
+    [/^Рёв снят: дотянуться до обидчика нельзя\.$/, 'Roar lifted: the bully is out of reach.'],
+
     [/^(.+) обязан ударить (.+) и получит (\d+) урона во время удара\.$/, '$1 must strike $2 and will take $3 damage during the strike.'],
     [/^Рёв: (.+) получает (\d+) урона за удар\.$/, 'Roar: $1 takes $2 damage for the strike.'],
     [/^Снижение урона от щита закончилось\.$/, 'Shield damage reduction has ended.'],

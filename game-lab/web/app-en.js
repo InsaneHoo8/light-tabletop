@@ -584,6 +584,28 @@
 
   function renderActions() {
     
+    var tauntP = state.players[human];
+    if (tauntP && tauntP.alive && tauntP.tauntDamage > 0 &&
+        tauntP.forceAttack !== null && tauntP.forceAttack !== undefined && tauntP.forceAttack >= 0) {
+      var owner = state.players[tauntP.forceAttack];
+      var canReach = E.neighbors(state, human).indexOf(tauntP.forceAttack) >= 0;
+      if (owner && owner.alive && canReach) {
+        step = null;
+        el.actions.innerHTML = '';
+        var onlyBtn = document.createElement('button');
+        onlyBtn.type = 'button';
+        onlyBtn.textContent = 'Strike ' + owner.acc + ' — ' + tauntP.dmg + ' ' + damageWord(tauntP.dmg) +
+          ', then take ' + tauntP.tauntDamage + ' ' + damageWord(tauntP.tauntDamage);
+        onlyBtn.addEventListener('click', function () {
+          doApply('attack', { target: tauntP.forceAttack });
+        });
+        el.actions.appendChild(onlyBtn);
+        el.prompt.textContent = 'Roar: only a strike on the bully.';
+        return;
+      }
+    }
+
+    
     if (step && state && !E.isOver(state) && state.turn === human) {
       renderStepPanel();
       return;

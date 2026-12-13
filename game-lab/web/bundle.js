@@ -1669,6 +1669,23 @@ function apply(s, actionId, picks) {
     return { ok: false, text: 'Сначала разберите подчинённых.' };
   }
 
+  /* рёв: единственное допустимое действие — удар по обидчику */
+  if (p.tauntDamage > 0 && p.forceAttack !== null && p.forceAttack !== undefined && p.forceAttack >= 0) {
+    var tauntOwnerP = s.players[p.forceAttack];
+    var canReach = neighbors(s, p.idx).indexOf(p.forceAttack) >= 0;
+
+    if (tauntOwnerP && tauntOwnerP.alive && canReach) {
+      if (actionId !== 'attack') {
+        return { ok: false, text: 'Под рёвом можно только ударить ' + tauntOwnerP.gen + '.' };
+      }
+    } else {
+      p.tauntDamage = 0;
+      p.tauntFrom = null;
+      p.forceAttack = null;
+      events.push('Рёв снят: дотянуться до обидчика нельзя.');
+    }
+  }
+
   if (s.pendingChoice && actionId !== 'targetChoice') {
     return { ok: false, text: 'Сначала цель выбирает, отдать ресурсы или получить урон.' };
   }
@@ -2547,6 +2564,14 @@ function candidates(s, p) {
     /* взятие артефакта не тратит действие, поэтому бот ценит его выше */
     out.push({ action: 'take', picks: {}, score: 3.4 });
   }
+
+  /* под рёвом бот может только ударить обидчика */
+  if (p.tauntDamage > 0 && p.forceAttack !== null && p.forceAttack !== undefined && p.forceAttack >= 0) {
+    var onlyAttack = out.filter(function (c) { return c.action === 'attack' && c.picks && c.picks.target === p.forceAttack; });
+    if (onlyAttack.length) return onlyAttack;
+    out = [{ action: 'attack', picks: { target: p.forceAttack }, score: 999 }];
+  }
+
   return out;
 }
 

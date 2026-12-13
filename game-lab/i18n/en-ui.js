@@ -232,4 +232,7 @@ export default {
   'получаемый урон уменьшен на ': 'incoming damage reduced by ',
   ', получит ': ', will take ',
   ' за удар': ' for the strike',
+  'Ударить ': 'Strike ',
+  ', затем получите ': ', then take ',
+  'Рёв: только удар по обидчику.': 'Roar: only a strike on the bully.',
 };

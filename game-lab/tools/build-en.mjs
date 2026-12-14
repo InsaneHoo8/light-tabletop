@@ -283,6 +283,13 @@ console.log('интерфейс: app-en.js — ' + Math.round(appEn.length / 102
 const htmlSource = fs.readFileSync(path.join(WEB, 'index.html'), 'utf8');
 let htmlEn = translateSource(htmlSource, enUi, false);
 
+/* ссылки на справочники: в английской версии — на английские страницы */
+htmlEn = htmlEn
+  .replace(/href="characters\.html"/g, 'href="characters-en.html"')
+  .replace(/href="artifacts\.html"/g, 'href="artifacts-en.html"')
+  .replace(/href="rules\.html"/g, 'href="rules-en.html"')
+  .replace(/href="lore\.html"/g, 'href="lore-en.html"');
+
 /* атрибуты: aria-label, title, placeholder, alt */
 const ATTRS = {
   'Язык интерфейса': 'Interface language',

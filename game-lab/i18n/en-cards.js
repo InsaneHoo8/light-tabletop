@@ -2,51 +2,63 @@ export default {
   characters: {
     mirai: {
       full: 'Corporate Manipulator Mirai',
-      passive: 'Once per turn, exchanges one artifact with any player without spending an action. Takes cyberpunk artifacts first.'
+      passive: 'Once per turn, exchanges one artifact with any player without spending an action. Takes cyberpunk artifacts first.',
+      text: 'Mirai is a top manager on the board of the NeonTek corporation, used to turning war into a profitable business. To her the battlefield is just an open market full of aggressive competitors, whom it is easier to bankrupt or set against each other than to kill personally.'
     },
     hrom: {
       full: 'Cyborg Mercenary Chrom',
-      passive: 'While he has at least one point of shield, abilities and artifacts cost one point less.'
+      passive: 'While he has at least one point of shield, abilities and artifacts cost one point less.',
+      text: 'Chrom is a mercenary cyborg who paid for his remaining flesh with chrome plating and a contract without an end date. He takes orders only as long as they pay, and he values his own shield above any employer.'
     },
     glyuk: {
       full: 'Netrunner Glitch',
-      passive: 'If his ability hand is empty, he returns two cards without spending an action.'
+      passive: 'If his ability hand is empty, he returns two cards without spending an action.',
+      text: 'Glitch is a netrunner who reads the city like an open port. He never enters a fight he has not already won remotely, and if the fight goes wrong, he simply disconnects, leaving the enemy with a broken connection and a bad mood.'
     },
     borya: {
       full: 'Drunkard Wizard "Borya Zalivnoy"',
-      passive: 'His normal attack is one point weaker. When he is two energy short, he adds one point to normal attack damage. When he is four short, he adds one more, but also takes one point more damage from any source.'
+      passive: 'His normal attack is one point weaker. When he is two energy short, he adds one point to normal attack damage. When he is four short, he adds one more, but also takes one point more damage from any source.',
+      text: 'Borya is a bogatyr whom the epic heroes forgot to hand over to the museum. He still measures everything by the old rules: strength is in the shoulders, honor is in the word, and any bureaucracy gets a fist on the table.'
     },
     lyusya: {
       full: 'Apocalypse Influencer Lyusya Boom',
-      passive: 'After dealing damage to two or more targets in one action, she takes one artifact.'
+      passive: 'After dealing damage to two or more targets in one action, she takes one artifact.',
+      text: 'Lyusya is a streamer who turned a battlefield into content. She cares less about victory than about the audience: every strike must be spectacular, every comeback must go on air, and viewers must remember the name of the channel.'
     },
     grigori: {
       full: 'President of Superhumanity Grigory the Great',
-      passive: 'With three artifacts in hand he adds one point to basic attack damage, with four he increases healing by one.'
+      passive: 'With three artifacts in hand he adds one point to basic attack damage, with four he increases healing by one.',
+      text: 'Grigori the Great is the president of superhumanity, who has outlived several governments and one religion of his own. He no longer believes in ideology, but he remembers perfectly well how people are swayed by decrees, sanctions and firm demand.'
     },
     mag: {
       full: 'Mad Mage',
-      passive: 'Exchanging an artifact gives both energy and an ability under the usual rules.'
+      passive: 'Exchanging an artifact gives both energy and an ability under the usual rules.',
+      text: 'The Mad Mage was the first at the academy to touch what should not be touched, and survived, which surprised him more than anyone. Since then, power has obeyed him poorly but regularly, and every experiment has become a public lesson in what not to repeat.'
     },
     grog: {
       full: 'Troll Berserker Grog',
-      passive: 'At eleven health or less, he receives one point more healing; at seven or less, he deals one point more damage.'
+      passive: 'At eleven health or less, he receives one point more healing; at seven or less, he deals one point more damage.',
+      text: 'Grog is a troll berserker from old fairy tales where trolls ate heroes. The heroes ended long ago, the fairy tales were rewritten, and Grog still walks forward, believing that a club is the most honest argument in any dispute.'
     },
     zhulien: {
       full: 'Thief-Aristocrat "Julien"',
-      passive: 'With a normal attack, he can steal one artifact instead of striking.'
+      passive: 'With a normal attack, he can steal one artifact instead of striking.',
+      text: 'Julien is a thief-aristocrat from a family that squandered fortunes faster than they accumulated them. He is refined in speech and shameless in his pockets: to him someone else’s artifact is not a crime, but a mistake of its owner.'
     },
     omnis: {
       full: 'Intellect Sphere Omnis',
-      passive: 'Artifacts from other worlds cost one mental less.'
+      passive: 'Artifacts from other worlds cost one mental less.',
+      text: 'Omnis is an intellect sphere assembled from fragments of several minds that argued with each other to the end. Now it calculates every move in advance and speaks in probabilities, and considers people not masters, but interesting variables.'
     },
     heil: {
       full: 'Dreadnought Commander "Vars Hale"',
-      passive: 'Stacks up to two shield cards, up to ten points in total.'
+      passive: 'Stacks up to two shield cards, up to ten points in total.',
+      text: 'Commander "Vars Hale" is the last commander of the dreadnought fleet, still fighting under a flag that no longer exists. He trusts only a shield and a clear order, and considers diplomacy a waste of time that could be spent on armour.'
     },
     etkora: {
       full: 'Xenomorph Psion Et’Kora',
-      passive: 'Stolen abilities cost one energy less.'
+      passive: 'Stolen abilities cost one energy less.',
+      text: 'Et’Kora the xenomorph psion came from beyond the known worlds, where a mind is just a tool. She does not conquer the battlefield, she collects it: other people’s thoughts, other people’s abilities and someone else’s picture of the world.'
     }
   },
   abilities: {

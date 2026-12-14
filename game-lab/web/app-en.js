@@ -1109,6 +1109,29 @@
     }
 
     
+    if (state.pendingAbility && !step && state.pendingAbility.actor === human) {
+      var cands = [];
+      var srcLists = [
+        { arr: state.players[human].pool, label: 'fresh pool' },
+        { arr: state.players[human].oldDiscard, label: 'available discard' },
+        { arr: state.players[human].newDiscard, label: 'locked discard' }
+      ];
+      srcLists.forEach(function (src) {
+        src.arr.forEach(function (card) {
+          cands.push({ id: card.id, card: card, label: src.label });
+        });
+      });
+
+      menu(cands.map(function (c, i) {
+        return {
+          label: c.card.name + ' (' + c.label + ')',
+          run: function () { doApply('abilityChoice', { card: i }); }
+        };
+      }), 'Which ability to take? Left: ' + (state.pendingAbility.take - state.pendingAbility.chosen), true);
+      return;
+    }
+
+    
     if (state.pendingDiscard && !step) {
       var meDiscard = state.players[human];
       menu(meDiscard.hand.map(function (id, i) {
@@ -1125,6 +1148,8 @@
     if (state.pendingChoice && !step && state.pendingChoice.target === human) {
       menu(state.pendingChoice.modes.map(function (m, i) {
         return { label: m.label, run: function () { doApply('targetChoice', { choice: i }); } };
+      }).filter(function (opt, i) {
+        return !state.pendingChoice.available || state.pendingChoice.available[i];
       }), 'You are being blackmailed: hand over resources or take six damage?', true);
       return;
     }

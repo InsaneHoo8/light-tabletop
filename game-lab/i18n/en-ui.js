@@ -239,4 +239,8 @@ export default {
   'Гравитационная ловушка: бить некого, других соседей нет.': 'Gravity trap: no one left to hit, no other neighbors.',
   'Персонажи': 'Characters',
   'Артефакты': 'Artifacts',
+  'Какую способность взять? Осталось: ': 'Which ability to take? Left: ',
+  'свежий пул': 'fresh pool',
+  'доступный сброс': 'available discard',
+  'недоступный сброс': 'locked discard',
 };

@@ -3,64 +3,52 @@ import fs from 'node:fs';
 const p = 'game-lab/web/app.js';
 let s = fs.readFileSync(p, 'utf8').replace(/\r\n/g, '\n');
 
-const old = `    if (a.kind === 'trade') {
-      var candidates = state.players.filter(function (q) {
-        return q.idx !== p.idx && q.alive && q.hand.length > 0;
+let n = 0;
+function rep(old, neu, label) {
+  if (!s.includes(old)) throw new Error('НЕ НАЙДЕНО: ' + label);
+  s = s.replace(old, neu);
+  n++;
+  console.log('ok: ' + label);
+}
+
+/* 1. Меню выбора способностей из пула и сбросов */
+rep(`    /* выбор артефакта для сброса (Распил бюджета) */`,
+  `    /* выбор способностей из пула и сбросов (Инсайдерская сделка) */
+    if (state.pendingAbility && !step && state.pendingAbility.actor === human) {
+      var cands = [];
+      var srcLists = [
+        { arr: state.players[human].pool, label: 'свежий пул' },
+        { arr: state.players[human].oldDiscard, label: 'доступный сброс' },
+        { arr: state.players[human].newDiscard, label: 'недоступный сброс' }
+      ];
+      srcLists.forEach(function (src) {
+        src.arr.forEach(function (card) {
+          cands.push({ id: card.id, card: card, label: src.label });
+        });
       });
-      menu(candidates.map(function (q) {
+
+      menu(cands.map(function (c, i) {
         return {
-          label: q.name + ', артефактов ' + q.hand.length,
-          run: function () { doApply('trade', { target: q.idx }); }
+          label: c.card.name + ' (' + c.label + ')',
+          run: function () { doApply('abilityChoice', { card: i }); }
         };
-      }), 'С кем поменяться?');
+      }), 'Какую способность взять? Осталось: ' + (state.pendingAbility.take - state.pendingAbility.chosen), true);
       return;
-    }`;
+    }
 
-const neu = `    if (a.kind === 'trade') {
-      var candidates = state.players.filter(function (q) {
-        return q.idx !== p.idx && q.alive && q.hand.length > 0;
-      });
-      menu(candidates.map(function (q) {
-        return {
-          label: q.name + ', артефактов ' + q.hand.length,
-          run: function () { pickTradeGive(q.idx); }
-        };
-      }), 'С кем поменяться?');
-      return;
-    }`;
+    /* выбор артефакта для сброса (Распил бюджета) */`,
+  'меню выбора способностей');
 
-if (!s.includes(old)) throw new Error('не найден выбор цели обмена');
-s = s.replace(old, neu);
-
-/* добавляем шаги выбора своих и чужих карт */
-const anchor = `  function pickExchangeMode(index) {`;
-const helpers = `  /* пассивка Мирай: сначала выбираем свой артефакт, потом чужой */
-  function pickTradeGive(target) {
-    var p = state.players[human];
-    menu(p.hand.map(function (id) {
-      var art = E.artifactById(id);
-      return {
-        label: 'Отдать: ' + art.name,
-        run: function () { pickTradeTake(target, p.hand.indexOf(id)); }
-      };
-    }), 'Какой артефакт отдать?');
-  }
-
-  function pickTradeTake(target, give) {
-    var tp = state.players[target];
-    menu(tp.hand.map(function (id) {
-      var art = E.artifactById(id);
-      return {
-        label: 'Взять: ' + art.name,
-        run: function () { doApply('trade', { target: target, give: give, take: tp.hand.indexOf(id) }); }
-      };
-    }), 'Что взять у ' + tp.name + '?');
-  }
-
-  function pickExchangeMode(index) {`;
-
-if (!s.includes(anchor)) throw new Error('не найдена функция обмена');
-s = s.replace(anchor, helpers);
+/* 2. Шантаж: только доступные варианты */
+rep(`      menu(state.pendingChoice.modes.map(function (m, i) {
+        return { label: m.label, run: function () { doApply('targetChoice', { choice: i }); } };
+      }), 'Вас шантажируют: отдать ресурсы или получить шесть урона?', true);`,
+  `      menu(state.pendingChoice.modes.map(function (m, i) {
+        return { label: m.label, run: function () { doApply('targetChoice', { choice: i }); } };
+      }).filter(function (opt, i) {
+        return !state.pendingChoice.available || state.pendingChoice.available[i];
+      }), 'Вас шантажируют: отдать ресурсы или получить шесть урона?', true);`,
+  'шантаж: только доступные варианты');
 
 fs.writeFileSync(p, s, 'utf8');
-console.log('интерфейс: выбор своих и чужих карт при обмене Мирай');
+console.log('правок: ' + n);

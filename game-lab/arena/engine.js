@@ -300,6 +300,13 @@ function damage(s, targetIdx, amount, events, opts) {
     if (atkP && atkP.buffAll) dmg = dmg + atkP.buffAll;
   }
 
+  /* Системный аудит: помеченная цель получает от Мирай на 2 больше */
+  if (opts && opts.attacker !== undefined && opts.attacker !== null &&
+      t.auditBonus > 0 && t.auditOwner === opts.attacker) {
+    dmg = dmg + t.auditBonus;
+    events.push('Аудит: урон по ' + t.dat + ' увеличен на ' + t.auditBonus + '.');
+  }
+
   /* реакция защищающегося */
   dmg = tryReaction(s, targetIdx, dmg, events, opts);
 
@@ -792,6 +799,32 @@ function applyOps(s, actor, ops, ctx, events) {
         }
         break;
 
+      case 'chooseAbility': {
+        var cands = abilityCandidates(actor);
+
+        if (!cands.length) {
+          events.push(actor.name + ': выбирать не из чего.');
+          break;
+        }
+
+        if (s.humanIdx === actor.idx) {
+          s.pendingAbility = { actor: actor.idx, take: op.n || 1, chosen: 0 };
+          events.push(actor.name + ' смотрит, какие способности можно взять.');
+          break;
+        }
+
+        /* бот берёт первые попавшиеся из пула, затем из сбросов */
+        for (var ca = 0; ca < (op.n || 1); ca++) {
+          var candList = abilityCandidates(actor);
+          if (!candList.length) break;
+          var pickC = candList[0];
+          pickC.source.splice(pickC.index, 1);
+          actor.abilities.push(pickC.card);
+          events.push(actor.name + ' берёт «' + pickC.card.name + '» из ' + pickC.sourceName + '.');
+        }
+        break;
+      }
+
       case 'drawAbility':
         for (var dra = 0; dra < op.n; dra++) {
           if (!actor.pool.length) break;
@@ -861,9 +894,36 @@ function applyOps(s, actor, ops, ctx, events) {
         break;
 
       case 'mark':
-        for (var mk = 0; mk < targets.length; mk++) s.players[targets[mk]].marked = op.heal;
-        events.push('Метка контракта на ' + s.players[targets[0]].dat + '.');
+        for (var mk = 0; mk < targets.length; mk++) {
+          var markedP = s.players[targets[mk]];
+          markedP.marked = op.heal;
+          markedP.markOwner = actor.idx;
+          markedP.markDelay = 1;
+          events.push('Метка контракта на ' + markedP.acc + ': урон по ней лечит на ' + op.heal + '.');
+        }
         break;
+
+      case 'auditMark':
+        for (var am = 0; am < targets.length; am++) {
+          var auditP = s.players[targets[am]];
+          auditP.auditBonus = op.n || 2;
+          auditP.auditOwner = actor.idx;
+          auditP.auditDelay = 1;
+          events.push('Аудит: ' + auditP.name + ' получает от ' + actor.gen + ' на ' + (op.n || 2) + ' больше урона.');
+        }
+        break;
+
+      case 'stealMental': {
+        for (var sm = 0; sm < targets.length; sm++) {
+          var smTarget = s.players[targets[sm]];
+          var smAmount = Math.min(smTarget.mental, op.n || 1);
+          if (smAmount <= 0) continue;
+          smTarget.mental -= smAmount;
+          actor.mental = Math.min(actor.maxMental, actor.mental + smAmount);
+          events.push(actor.name + ' забирает ' + smAmount + ' менталки у ' + smTarget.gen + '.');
+        }
+        break;
+      }
 
       case 'tax':
         for (var tx = 0; tx < targets.length; tx++) s.players[targets[tx]].tax = 1;
@@ -1390,6 +1450,10 @@ function apply(s, actionId, picks) {
     return { ok: false, text: 'Сначала выберите артефакт для сброса.' };
   }
 
+  if (s.pendingAbility && actionId !== 'abilityChoice') {
+    return { ok: false, text: 'Сначала выберите способности.' };
+  }
+
   if (s.pendingPsyhoz && actionId !== 'psyhoz') {
     return { ok: false, text: 'Сначала разберите подчинённых.' };
   }
@@ -1570,15 +1634,30 @@ function apply(s, actionId, picks) {
         pileAfterUse(s, p, ab);
       }
 
-      if (s.humanIdx === picks.target) {
-        s.pendingChoice = { actor: p.idx, target: picks.target, modes: ab.modes, name: ab.name };
-        s.events = events;
-        return { ok: true, text: events.join(' ') + ' Цель решает: отдать ресурсы или получить шесть урона.' };
+      var tgtCard = s.players[picks.target];
+      var choiceAvailable = ab.modes.map(function () { return true; });
+      var giveMode = ab.modes.findIndex(function (m) {
+        return (m.ops || []).some(function (o) { return o.t === 'stealMental' || (o.t === 'mental' && o.n < 0); });
+      });
+      if (giveMode >= 0) {
+        choiceAvailable[giveMode] = tgtCard.mental >= 1 && tgtCard.hand.length > 0;
       }
 
-      var botMode = pickTargetModeForBot(s, picks.target, ab.modes);
-      events.push(s.players[picks.target].name + ' выбирает: ' + ab.modes[botMode].label + '.');
-      applyOps(s, p, ab.modes[botMode].ops, { target: picks.target }, events);
+      if (giveMode >= 0 && !choiceAvailable[giveMode]) {
+        var forcedMode = ab.modes.findIndex(function (m, i) { return i !== giveMode && choiceAvailable[i]; });
+        if (forcedMode >= 0) {
+          events.push(tgtCard.name + ' не может отдать ресурсы: только шесть урона.');
+          applyOps(s, p, ab.modes[forcedMode].ops, { target: picks.target }, events);
+        }
+      } else if (s.humanIdx === picks.target) {
+        s.pendingChoice = { actor: p.idx, target: picks.target, modes: ab.modes, name: ab.name, available: choiceAvailable };
+        s.events = events;
+        return { ok: true, text: events.join(' ') + ' Цель решает: отдать ресурсы или получить шесть урона.' };
+      } else {
+        var botMode = pickTargetModeForBot(s, picks.target, ab.modes);
+        events.push(s.players[picks.target].name + ' выбирает: ' + ab.modes[botMode].label + '.');
+        applyOps(s, p, ab.modes[botMode].ops, { target: picks.target }, events);
+      }
     } else {
       applyOps(s, p, def.ops, {
         target: needT ? picks.target : null,
@@ -1591,6 +1670,8 @@ function apply(s, actionId, picks) {
       p.abilities.splice(usedAt, 1);
       pileAfterUse(s, p, ab);
     }
+
+    if (ab.freeAction) freeAction = true;
   } else if (actionId === 'useArtifact') {
     var trapHitArt = trapBlocksTarget(s, p, picks);
     if (trapHitArt) return trapHitArt;
@@ -1726,6 +1807,22 @@ function apply(s, actionId, picks) {
 
     pp.remaining.splice(pp.remaining.indexOf(vicIdx), 1);
     if (!pp.remaining.length) s.pendingPsyhoz = null;
+  } else if (actionId === 'abilityChoice') {
+    if (!s.pendingAbility) return { ok: false, text: 'Сейчас нечего выбирать.' };
+    if (s.pendingAbility.actor !== p.idx) return { ok: false, text: 'Сейчас не ваш выбор.' };
+
+    var pa = s.pendingAbility;
+    var paCands = abilityCandidates(p);
+    var chosenIdx = Number(picks.card);
+    if (!paCands[chosenIdx]) return { ok: false, text: 'Нет такой способности.' };
+
+    var paPick = paCands[chosenIdx];
+    paPick.source.splice(paPick.index, 1);
+    p.abilities.push(paPick.card);
+    events.push(p.name + ' берёт «' + paPick.card.name + '» из ' + paPick.sourceName + '.');
+
+    pa.chosen++;
+    if (pa.chosen >= pa.take || !abilityCandidates(p).length) s.pendingAbility = null;
   } else if (actionId === 'targetChoice') {
     if (!s.pendingChoice) return { ok: false, text: 'Сейчас нечего решать.' };
 
@@ -1906,7 +2003,8 @@ function apply(s, actionId, picks) {
   if ((s.pendingDeck && s.pendingDeck.actor === p.idx) ||
       (s.pendingChoice && s.pendingChoice.actor === p.idx) ||
       (s.pendingDiscard && s.pendingDiscard.actor === p.idx) ||
-      (s.pendingPsyhoz && s.pendingPsyhoz.actor === p.idx)) {
+      (s.pendingPsyhoz && s.pendingPsyhoz.actor === p.idx) ||
+      (s.pendingAbility && s.pendingAbility.actor === p.idx)) {
     s.events = events;
     return { ok: true, text: events.join(' ') };
   }
@@ -1974,7 +2072,6 @@ function endTurn(s, events) {
   p.forceNot = null;
   p.tauntDamage = 0;
   p.tauntFrom = null;
-  p.marked = 0;
   /* запреты снимаются в начале следующего хода того, кто их поставил */
 
   var prevSeat = s.turn;
@@ -1992,6 +2089,19 @@ function endTurn(s, events) {
     s.forbidAbilityMin = 0;
     s.forbidArtifactMin = 0;
     s.forbidOwner = null;
+  }
+
+  /* метки живут до конца следующего хода того, кто их поставил */
+  for (var mi2 = 0; mi2 < s.players.length; mi2++) {
+    var mq = s.players[mi2];
+    if (mq.markOwner === p.idx) {
+      if (mq.markDelay > 0) mq.markDelay--;
+      else { mq.marked = 0; mq.markOwner = null; }
+    }
+    if (mq.auditOwner === p.idx) {
+      if (mq.auditDelay > 0) mq.auditDelay--;
+      else { mq.auditBonus = 0; mq.auditOwner = null; }
+    }
   }
 
   resetTurnStart(s.players[s.turn]);
@@ -2048,6 +2158,28 @@ function pickTargetModeForBot(s, targetIdx, modes) {
     }
   }
   return 0;
+}
+
+/* способности, доступные для выбора: свежий пул, старый и новый сброс */
+function abilityCandidates(actor) {
+  var list = [];
+  var sources = [
+    { arr: actor.pool, name: 'пула' },
+    { arr: actor.oldDiscard, name: 'доступного сброса' },
+    { arr: actor.newDiscard, name: 'недоступного сброса' }
+  ];
+
+  for (var si = 0; si < sources.length; si++) {
+    for (var ci = 0; ci < sources[si].arr.length; ci++) {
+      list.push({
+        card: sources[si].arr[ci],
+        source: sources[si].arr,
+        index: ci,
+        sourceName: sources[si].name
+      });
+    }
+  }
+  return list;
 }
 
 function findSkipPurge(s, p) {

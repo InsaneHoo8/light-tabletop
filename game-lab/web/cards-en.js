@@ -31,6 +31,7 @@ var CHARACTERS = [
         "name": "Bribe",
         "cost": 2,
         "target": true,
+        "freeAction": true,
         "desc": "The target cannot attack, the target cannot use abilities",
         "ops": [
           {
@@ -62,16 +63,12 @@ var CHARACTERS = [
         "name": "System Audit",
         "cost": 1,
         "target": true,
-        "desc": "Removes 1 mental, reveals the target's hand",
+        "desc": "",
         "ops": [
           {
-            "t": "mental",
+            "t": "auditMark",
             "who": "target",
-            "n": -1
-          },
-          {
-            "t": "look",
-            "who": "target"
+            "n": 2
           }
         ]
       },
@@ -120,7 +117,7 @@ var CHARACTERS = [
         "name": "Hostile Takeover",
         "cost": 3,
         "target": true,
-        "desc": "Deals 4 damage to the chosen target, steals 1 artifact",
+        "desc": "Deals 4 damage to the chosen target, steals 2 artifacts",
         "ops": [
           {
             "t": "dmg",
@@ -130,7 +127,7 @@ var CHARACTERS = [
           {
             "t": "stealArtifact",
             "who": "target",
-            "n": 1
+            "n": 2
           }
         ]
       },
@@ -138,14 +135,15 @@ var CHARACTERS = [
         "id": "insayd",
         "name": "Insider Deal",
         "cost": 1,
-        "desc": "Discards 1 artifact, draws 2 abilities from its pool",
+        "freeAction": true,
+        "desc": "Discards 1 artifact",
         "ops": [
           {
             "t": "discardArtifact",
             "who": "self"
           },
           {
-            "t": "drawAbility",
+            "t": "chooseAbility",
             "n": 2
           }
         ]
@@ -156,7 +154,7 @@ var CHARACTERS = [
         "cost": 4,
         "target": true,
         "byTarget": true,
-        "desc": "Choose one: removes 3 mental, steals 1 artifact, deals 2 damage to the chosen target; or deals 6 damage to the chosen target",
+        "desc": "Choose one: steals 1 artifact, deals 2 damage to the chosen target; or deals 6 damage to the chosen target",
         "modes": [
           {
             "label": "the target gives up resources",
@@ -164,9 +162,9 @@ var CHARACTERS = [
             "target": true,
             "ops": [
               {
-                "t": "mental",
+                "t": "stealMental",
                 "who": "target",
-                "n": -3
+                "n": 4
               },
               {
                 "t": "stealArtifact",

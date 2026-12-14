@@ -16,16 +16,16 @@ var CHARACTERS = [
     world: 'cyber', hp: 25, dmg: 2, mental: 5, mana: 5, handLimit: 4, artifactLimit: 999, passive: 'Раз за ход меняется одним артефактом с любым игроком, не тратя действие. Сначала забирает артефакты киберпанка.', shieldCap: 5,
     text: 'Мирай — топ-менеджер совета директоров корпорации НеонТек, привыкшая превращать войну в прибыльный бизнес. Для неё поле боя — всего лишь открытый рынок с агрессивными конкурентами, которых проще обанкротить или натравить друг на друга, чем убивать лично.',
     abilities: [
-      { id: 'podkup', name: 'Подкуп', cost: 2, target: true, desc: 'выбранная цель не может атаковать Мирай ни обычной атакой, ни способностями до своего следующего хода', ops: [{ t: 'noAttack', who: 'target' }, { t: 'noAbilities', who: 'target' }] },
-      { id: 'kontrakt', name: 'Контракт на устранение', cost: 2, target: true, desc: 'метка на цели: любой, кто нанесёт ей урон до вашего следующего хода, восстановит три здоровья', ops: [{ t: 'mark', who: 'target', heal: 3 }] },
-      { id: 'audit', name: 'Системный аудит', cost: 1, target: true, desc: 'цель теряет одну менталку; вы видите её артефакты, а если их нет — способности', ops: [{ t: 'mental', who: 'target', n: -1 }, { t: 'look', who: 'target' }] },
+      { id: 'podkup', name: 'Подкуп', cost: 2, target: true, freeAction: true, desc: 'не расходует действие; выбранная цель не может атаковать Мирай ни обычной атакой, ни способностями до своего следующего хода', ops: [{ t: 'noAttack', who: 'target' }, { t: 'noAbilities', who: 'target' }] },
+      { id: 'kontrakt', name: 'Контракт на устранение', cost: 2, target: true, desc: 'метка на цели до конца вашего следующего хода: любой, кто нанесёт ей урон, восстановит три здоровья', ops: [{ t: 'mark', who: 'target', heal: 3 }] },
+      { id: 'audit', name: 'Системный аудит', cost: 1, target: true, desc: 'метка на цели до конца вашего следующего хода: получаемый от Мирай урон увеличен на 2, любым источником', ops: [{ t: 'auditMark', who: 'target', n: 2 }] },
       { id: 'pogloshchenie', name: 'Поглощение активов', cost: 2, target: true, desc: 'забирает случайный артефакт цели и лечит четыре здоровья', ops: [{ t: 'stealArtifact', who: 'target', n: 1 }, { t: 'heal', who: 'self', n: 4 }] },
       { id: 'parashyut', name: 'Золотой парашют', cost: 2, reaction: true, desc: 'реакция: при получении урона с здоровьем семь и меньше урон отменяется, лечит пять и даёт четыре щита', ops: [{ t: 'negate' }, { t: 'heal', who: 'self', n: 5 }, { t: 'shield', n: 4 }] },
-      { id: 'vrazhdebnoe', name: 'Враждебное поглощение', cost: 3, target: true, desc: 'четыре урона цели и кража одного её артефакта', ops: [{ t: 'dmg', who: 'target', n: 4 }, { t: 'stealArtifact', who: 'target', n: 1 }] },
-      { id: 'insayd', name: 'Инсайдерская сделка', cost: 1, desc: 'сбрасывает свой артефакт и берёт две карты способностей из колоды', ops: [{ t: 'discardArtifact', who: 'self' }, { t: 'drawAbility', n: 2 }] },
-      { id: 'shantazh', name: 'Корпоративный шантаж', cost: 4, target: true, byTarget: true, desc: 'цель выбирает: отдать три менталки, артефакт и получить два урона — или получить шесть урона', modes: [
-        { label: 'цель отдаёт ресурсы', cost: 4, target: true, ops: [{ t: 'mental', who: 'target', n: -3 }, { t: 'stealArtifact', who: 'target', n: 1 }, { t: 'dmg', who: 'target', n: 2 }] },
-        { label: 'цель получает шесть урона', cost: 4, target: true, ops: [{ t: 'dmg', who: 'target', n: 6 }] }
+      { id: 'vrazhdebnoe', name: 'Враждебное поглощение', cost: 3, target: true, desc: 'четыре урона цели и кража двух её артефактов', ops: [{ t: 'dmg', who: 'target', n: 4 }, { t: 'stealArtifact', who: 'target', n: 2 }] },
+      { id: 'insayd', name: 'Инсайдерская сделка', cost: 1, freeAction: true, desc: 'не расходует действие; сбрасывает свой артефакт и берёт две способности на выбор из свежего пула, нового и старого сброса', ops: [{ t: 'discardArtifact', who: 'self' }, { t: 'chooseAbility', n: 2 }] },
+      { id: 'shantazh', name: 'Корпоративный шантаж', cost: 4, target: true, byTarget: true, desc: 'цель выбирает: отдать Мирай 4 менталки и артефакт, получив 2 урона, — или получить 6 урона; отдать ресурсы можно, только если у цели есть хотя бы 1 менталка и артефакт', modes: [
+      { label: 'цель отдаёт ресурсы', cost: 4, target: true, ops: [{ t: 'stealMental', who: 'target', n: 4 }, { t: 'stealArtifact', who: 'target', n: 1 }, { t: 'dmg', who: 'target', n: 2 }] },
+      { label: 'цель получает шесть урона', cost: 4, target: true, ops: [{ t: 'dmg', who: 'target', n: 6 }] }
       ] }
     ]
   },

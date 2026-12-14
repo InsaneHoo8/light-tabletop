@@ -84,7 +84,9 @@ function newGame(opts) {
     pendingDiscard: null,
     pendingDeck: null,
     forbidOwner: null,
-    pendingPsyhoz: null
+    pendingPsyhoz: null,
+    pendingAbility: null,
+    freeActionPending: null
   };
 
   var chars = opts.chars ? opts.chars.map(charById) : shuffle(s, D.CHARACTERS).slice(0, count);
@@ -1614,6 +1616,8 @@ function apply(s, actionId, picks) {
         name: ab.name,
         excludeId: ab.id
       };
+      if (ab.freeAction) s.freeActionPending = p.idx;
+
       s.events = events;
       return { ok: true, text: events.join(' ') + ' Выберите артефакт для сброса.' };
     }
@@ -1676,7 +1680,10 @@ function apply(s, actionId, picks) {
       s.pendingAbility.excludeId = ab.id;
     }
 
-    if (ab.freeAction) freeAction = true;
+    if (ab.freeAction) {
+      freeAction = true;
+      if (s.pendingDiscard || s.pendingAbility || s.pendingDeck) s.freeActionPending = p.idx;
+    }
   } else if (actionId === 'useArtifact') {
     var trapHitArt = trapBlocksTarget(s, p, picks);
     if (trapHitArt) return trapHitArt;
@@ -2022,6 +2029,11 @@ function apply(s, actionId, picks) {
   checkWinner(s);
   if (s.phase === 'over') return { ok: true, text: events.join(' ') };
 
+  if (s.freeActionPending === p.idx) {
+    s.freeActionPending = null;
+    return { ok: true, text: events.join(' ') };
+  }
+
   if (freeAction) return { ok: true, text: events.join(' ') };
   endTurn(s, events);
   return { ok: true, text: events.join(' ') };
@@ -2041,6 +2053,7 @@ function resetTurnStart(p) {
 
 function endTurn(s, events) {
   var p = me(s);
+  s.freeActionPending = null;
 
   /* отложенный урон: если за ход не вылечились, дебаф бьёт в конце хода */
   if (p.dot > 0) {

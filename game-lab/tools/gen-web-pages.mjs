@@ -204,9 +204,9 @@ function charactersBody(lang) {
     out.push('<tbody>');
     const rows = lang === 'en'
       ? [['Health', c.hp], ['Basic attack damage', c.dmg], ['Mental', c.mental], ['Energy', c.mana],
-         ['Abilities in hand', c.handLimit], ['Shield cap', c.shieldCap], ['Artifact limit', c.artifactLimit === 999 ? '—' : c.artifactLimit]]
+         ['Abilities in hand', c.handLimit], ['Shield cap', c.shieldCap]]
       : [['Здоровье', c.hp], ['Урон обычной атаки', c.dmg], ['Менталка', c.mental], ['Энергия', c.mana],
-         ['Способностей в руке', c.handLimit], ['Предел щита', c.shieldCap], ['Лимит артефактов', c.artifactLimit === 999 ? '—' : c.artifactLimit]];
+         ['Способностей в руке', c.handLimit], ['Предел щита', c.shieldCap]];
 
     for (const [label, value] of rows) {
       out.push('<tr><th scope="row">' + esc(String(label)) + '</th><td>' + esc(String(value)) + '</td></tr>');

@@ -365,7 +365,7 @@
       var b = document.createElement('button');
       b.type = 'button';
       var cost = ab.modes ? Math.min.apply(null, ab.modes.map(function (m) { return m.cost; })) : ab.cost;
-      b.textContent = (i + 1) + '. ' + ab.name + ', ' + cost + ' ' + energyWord(cost) + (ab.desc ? '. ' + digits(ab.desc) : '');
+      b.textContent = (i + 1) + '. ' + ab.name + '. Costs ' + cost + ' ' + energyAcc(cost) + (ab.desc ? '. ' + digits(ab.desc) : '');
       b.dataset.draft = String(i);
       b.addEventListener('click', function () { pickCard(i); });
       el.actions.appendChild(b);
@@ -781,7 +781,7 @@
         var cost = ab.modes ? Math.min.apply(null, ab.modes.map(function (m) { return m.cost; })) : ab.cost;
         var stolenMark = ab.stolen ? 'stolen: ' : '';
         return {
-          label: stolenMark + ab.name + ', ' + cost + ' ' + energyWord(cost) + (ab.desc ? '. ' + digits(ab.desc) : ''),
+          label: stolenMark + ab.name + '. Costs ' + cost + ' ' + energyAcc(cost) + (ab.desc ? '. ' + digits(ab.desc) : ''),
           run: function () { pickAbilityTarget(ab, i); }
         };
       });
@@ -794,7 +794,7 @@
         var art = E.artifactById(id);
         var price = art.world === p.world ? 0 : art.cost;
         return {
-          label: art.name + ', ' + price + ' ' + mentalWord(price) + (art.desc ? '. ' + digits(art.desc) : ''),
+          label: art.name + '. Costs ' + price + ' ' + mentalAcc(price) + (art.desc ? '. ' + digits(art.desc) : ''),
           run: function () { pickArtifactTarget(art, i); }
         };
       });
@@ -1101,7 +1101,7 @@
         var art = E.artifactById(id);
         var price = art.world === state.players[human].world ? 0 : art.cost;
         return {
-          label: 'Take: ' + art.name + ', ' + price + ' mental' + (art.desc ? '. ' + digits(art.desc) : ''),
+          label: 'Take: ' + art.name + '. Costs ' + price + ' ' + mentalAcc(price) + (art.desc ? '. ' + digits(art.desc) : ''),
           run: function () { doApply('deckChoice', { card: i }); }
         };
       }), 'Top of the deck: which card to take?', true);
@@ -1118,6 +1118,7 @@
       ];
       srcLists.forEach(function (src) {
         src.arr.forEach(function (card) {
+          if (state.pendingAbility.excludeId && card.id === state.pendingAbility.excludeId) return;
           cands.push({ id: card.id, card: card, label: src.label });
         });
       });

@@ -808,14 +808,14 @@ function applyOps(s, actor, ops, ctx, events) {
         }
 
         if (s.humanIdx === actor.idx) {
-          s.pendingAbility = { actor: actor.idx, take: op.n || 1, chosen: 0 };
+          s.pendingAbility = { actor: actor.idx, take: op.n || 1, chosen: 0, excludeId: null };
           events.push(actor.name + ' смотрит, какие способности можно взять.');
           break;
         }
 
         /* бот берёт первые попавшиеся из пула, затем из сбросов */
         for (var ca = 0; ca < (op.n || 1); ca++) {
-          var candList = abilityCandidates(actor);
+          var candList = abilityCandidates(actor, null);
           if (!candList.length) break;
           var pickC = candList[0];
           pickC.source.splice(pickC.index, 1);
@@ -1611,7 +1611,8 @@ function apply(s, actionId, picks) {
         actor: p.idx,
         target: needT ? picks.target : null,
         ops: def.ops,
-        name: ab.name
+        name: ab.name,
+        excludeId: ab.id
       };
       s.events = events;
       return { ok: true, text: events.join(' ') + ' Выберите артефакт для сброса.' };
@@ -1669,6 +1670,10 @@ function apply(s, actionId, picks) {
     if (usedAt >= 0) {
       p.abilities.splice(usedAt, 1);
       pileAfterUse(s, p, ab);
+    }
+
+    if (s.pendingAbility && s.pendingAbility.actor === p.idx && !s.pendingAbility.excludeId) {
+      s.pendingAbility.excludeId = ab.id;
     }
 
     if (ab.freeAction) freeAction = true;
@@ -1780,6 +1785,10 @@ function apply(s, actionId, picks) {
     }
 
     applyOps(s, pdActor, pd.ops, { target: pd.target, discardIndex: pdIdx }, events);
+
+    if (s.pendingAbility && !s.pendingAbility.excludeId) {
+      s.pendingAbility.excludeId = pd.excludeId || null;
+    }
   } else if (actionId === 'psyhoz') {
     if (!s.pendingPsyhoz) return { ok: false, text: 'Сейчас никто не подчинён.' };
 
@@ -1812,7 +1821,7 @@ function apply(s, actionId, picks) {
     if (s.pendingAbility.actor !== p.idx) return { ok: false, text: 'Сейчас не ваш выбор.' };
 
     var pa = s.pendingAbility;
-    var paCands = abilityCandidates(p);
+    var paCands = abilityCandidates(p, pa.excludeId);
     var chosenIdx = Number(picks.card);
     if (!paCands[chosenIdx]) return { ok: false, text: 'Нет такой способности.' };
 
@@ -1822,7 +1831,7 @@ function apply(s, actionId, picks) {
     events.push(p.name + ' берёт «' + paPick.card.name + '» из ' + paPick.sourceName + '.');
 
     pa.chosen++;
-    if (pa.chosen >= pa.take || !abilityCandidates(p).length) s.pendingAbility = null;
+    if (pa.chosen >= pa.take || !abilityCandidates(p, pa.excludeId).length) s.pendingAbility = null;
   } else if (actionId === 'targetChoice') {
     if (!s.pendingChoice) return { ok: false, text: 'Сейчас нечего решать.' };
 
@@ -2161,7 +2170,7 @@ function pickTargetModeForBot(s, targetIdx, modes) {
 }
 
 /* способности, доступные для выбора: свежий пул, старый и новый сброс */
-function abilityCandidates(actor) {
+function abilityCandidates(actor, excludeId) {
   var list = [];
   var sources = [
     { arr: actor.pool, name: 'пула' },
@@ -2171,6 +2180,7 @@ function abilityCandidates(actor) {
 
   for (var si = 0; si < sources.length; si++) {
     for (var ci = 0; ci < sources[si].arr.length; ci++) {
+      if (excludeId && sources[si].arr[ci].id === excludeId) continue;
       list.push({
         card: sources[si].arr[ci],
         source: sources[si].arr,

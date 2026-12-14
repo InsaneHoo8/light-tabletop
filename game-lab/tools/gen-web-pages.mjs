@@ -221,7 +221,17 @@ function charactersBody(lang) {
     for (const a of c.abilities) {
       const an = lang === 'en' ? (enCards.abilities[a.id] || a.name) : a.name;
       const ad = lang === 'en' ? (describe(a, enCards) || a.desc) : a.desc;
-      const cost = lang === 'en' ? 'energy ' + a.cost : a.cost + ' энергии';
+      const costWord = function (n) {
+        const abs = Math.abs(n) % 100;
+        const last = abs % 10;
+        if (abs > 10 && abs < 20) return 'энергии';
+        if (last === 1) return 'энергию';
+        if (last >= 2 && last <= 4) return 'энергии';
+        return 'энергии';
+      };
+      const cost = lang === 'en'
+        ? 'spends ' + a.cost + ' energy'
+        : 'расходует ' + a.cost + ' ' + costWord(a.cost);
       out.push('<li><strong>' + esc(an) + '</strong> — ' + esc(cost) + '. ' + esc(ad) + '</li>');
     }
     out.push('</ul>');

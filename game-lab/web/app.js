@@ -100,6 +100,8 @@
   function damageWord(n) { return plural(n, 'урон', 'урона', 'урона'); }
   function healthWord(n) { return plural(n, 'здоровье', 'здоровья', 'здоровья'); }
   function mentalWord(n) { return plural(n, 'менталка', 'менталки', 'менталки'); }
+  function energyAcc(n) { return plural(n, 'энергию', 'энергии', 'энергии'); }
+  function mentalAcc(n) { return plural(n, 'менталку', 'менталки', 'менталок'); }
 
   function digits(text) {
     if (!text) return text;
@@ -409,7 +411,7 @@
       var b = document.createElement('button');
       b.type = 'button';
       var cost = ab.modes ? Math.min.apply(null, ab.modes.map(function (m) { return m.cost; })) : ab.cost;
-      b.textContent = (i + 1) + '. ' + ab.name + ', ' + cost + ' ' + energyWord(cost) + (ab.desc ? '. ' + digits(ab.desc) : '');
+      b.textContent = (i + 1) + '. ' + ab.name + '. Расходует ' + cost + ' ' + energyAcc(cost) + (ab.desc ? '. ' + digits(ab.desc) : '');
       b.dataset.draft = String(i);
       b.addEventListener('click', function () { pickCard(i); });
       el.actions.appendChild(b);
@@ -825,7 +827,7 @@
         var cost = ab.modes ? Math.min.apply(null, ab.modes.map(function (m) { return m.cost; })) : ab.cost;
         var stolenMark = ab.stolen ? 'украденная, ' : '';
         return {
-          label: stolenMark + ab.name + ', ' + cost + ' ' + energyWord(cost) + (ab.desc ? '. ' + digits(ab.desc) : ''),
+          label: stolenMark + ab.name + '. Расходует ' + cost + ' ' + energyAcc(cost) + (ab.desc ? '. ' + digits(ab.desc) : ''),
           run: function () { pickAbilityTarget(ab, i); }
         };
       });
@@ -838,7 +840,7 @@
         var art = E.artifactById(id);
         var price = art.world === p.world ? 0 : art.cost;
         return {
-          label: art.name + ', ' + price + ' ' + mentalWord(price) + (art.desc ? '. ' + digits(art.desc) : ''),
+          label: art.name + '. Расходует ' + price + ' ' + mentalAcc(price) + (art.desc ? '. ' + digits(art.desc) : ''),
           run: function () { pickArtifactTarget(art, i); }
         };
       });
@@ -1145,7 +1147,7 @@
         var art = E.artifactById(id);
         var price = art.world === state.players[human].world ? 0 : art.cost;
         return {
-          label: 'Взять: ' + art.name + ', ' + price + ' менталки' + (art.desc ? '. ' + digits(art.desc) : ''),
+          label: 'Взять: ' + art.name + '. Расходует ' + price + ' ' + mentalAcc(price) + (art.desc ? '. ' + digits(art.desc) : ''),
           run: function () { doApply('deckChoice', { card: i }); }
         };
       }), 'Верх колоды: какую карту взять?', true);
@@ -1162,6 +1164,7 @@
       ];
       srcLists.forEach(function (src) {
         src.arr.forEach(function (card) {
+          if (state.pendingAbility.excludeId && card.id === state.pendingAbility.excludeId) return;
           cands.push({ id: card.id, card: card, label: src.label });
         });
       });

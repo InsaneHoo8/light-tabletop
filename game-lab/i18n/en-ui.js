@@ -243,4 +243,5 @@ export default {
   'свежий пул': 'fresh pool',
   'доступный сброс': 'available discard',
   'недоступный сброс': 'locked discard',
+  '. Расходует ': '. Costs ',
 };

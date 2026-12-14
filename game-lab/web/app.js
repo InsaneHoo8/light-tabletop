@@ -103,7 +103,10 @@
   function healthWord(n) { return plural(n, 'здоровье', 'здоровья', 'здоровья'); }
   function mentalWord(n) { return plural(n, 'менталка', 'менталки', 'менталки'); }
   function energyAcc(n) { return plural(n, 'энергию', 'энергии', 'энергии'); }
-  function mentalAcc(n) { return plural(n, 'менталку', 'менталки', 'менталок'); }
+  function mentalAcc(n) {
+    if (n === 0) return 'менталки';
+    return plural(n, 'менталку', 'менталки', 'менталок');
+  }
 
   function digits(text) {
     if (!text) return text;

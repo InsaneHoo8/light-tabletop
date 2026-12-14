@@ -70,6 +70,12 @@
   };
 
   
+  function energyWord(text) { return text; }
+  function damageWord(text) { return text; }
+  function healthWord(text) { return text; }
+  function mentalWord(text) { return text; }
+  function energyAcc(text) { return text; }
+  function mentalAcc(text) { return text; }
   function digits(text) { return text; }
 
   

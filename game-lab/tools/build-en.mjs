@@ -254,7 +254,13 @@ appEn = appEn.replace(/function plural\([\s\S]*?function digits\(text\) \{/,
   'function energyWord(text) { return text; }\n  function damageWord(text) { return text; }\n  function healthWord(text) { return text; }\n  function mentalWord(text) { return text; }\n  function digits(text) {');
 
 appEn = appEn.replace(/\/\* DIGITS_START \*\/[\s\S]*?\/\* DIGITS_END \*\//,
-  'function digits(text) { return text; }');
+  'function energyWord(text) { return text; }\n' +
+  '  function damageWord(text) { return text; }\n' +
+  '  function healthWord(text) { return text; }\n' +
+  '  function mentalWord(text) { return text; }\n' +
+  '  function energyAcc(text) { return text; }\n' +
+  '  function mentalAcc(text) { return text; }\n' +
+  '  function digits(text) { return text; }');
 
 /* комментарии на русском в собранном файле не нужны */
 appEn = appEn.replace(/\/\*[\s\S]*?\*\//g, '');

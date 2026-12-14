@@ -2248,6 +2248,18 @@ function apply(s, actionId, picks) {
   return { ok: true, text: events.join(' ') };
 }
 
+/* сброс состояния, которое живёт один ход: вызывается на старте чьего-то хода */
+function resetTurnStart(p) {
+  p.passiveUsed = {};
+  p.grantedThisAction = false;
+  p.tookArtifact = false;
+  if (p.restrictTarget !== null) p.restrictArmed = true;
+  if (p.reduceTurns > 0) {
+    p.reduceTurns--;
+    if (p.reduceTurns === 0) p.reduce = 0;
+  }
+}
+
 function endTurn(s, events) {
   var p = me(s);
 
@@ -2308,15 +2320,7 @@ function endTurn(s, events) {
     s.forbidOwner = null;
   }
 
-  var nextP = s.players[s.turn];
-  nextP.passiveUsed = {};
-  nextP.grantedThisAction = false;
-  nextP.tookArtifact = false;
-  if (nextP.restrictTarget !== null) nextP.restrictArmed = true;
-  if (nextP.reduceTurns > 0) {
-    nextP.reduceTurns--;
-    if (nextP.reduceTurns === 0) nextP.reduce = 0;
-  }
+  resetTurnStart(s.players[s.turn]);
   s.round = Math.floor(s.turnsTaken ? 0 : 0) + s.round;
   var cur = s.players[s.turn];
   if (s.turn === 0) s.round++;
@@ -2336,8 +2340,10 @@ function endTurn(s, events) {
       events.push(cur.name + ': ход под пропуском, есть карта против пропуска.');
     } else {
       cur.skipNext = 0;
+      cur.noTakeArtifacts = 0;
       events.push(cur.name + ' пропускает ход.');
       s.turn = nextAlive(s, s.turn);
+      resetTurnStart(s.players[s.turn]);
     }
   }
   var startP = s.players[s.turn];

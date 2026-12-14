@@ -719,7 +719,27 @@
     if (first) first.focus({ preventScroll: true });
   }
 
+  function hasPendingChoice() {
+    if (!state) return false;
+    return Boolean(
+      (state.pendingAbility && state.pendingAbility.actor === human) ||
+      (state.pendingDeck && state.pendingDeck.actor === human) ||
+      (state.pendingDiscard && state.pendingDiscard.actor === human) ||
+      (state.pendingChoice && state.pendingChoice.target === human) ||
+      (state.pendingSkip && state.pendingSkip.idx === human) ||
+      (state.pendingPsyhoz && state.pendingPsyhoz.actor === human)
+    );
+  }
+
   function cancelStep() {
+    if (hasPendingChoice()) {
+      
+      step = null;
+      say('This choice is required and cannot be cancelled.');
+      maybeStep();
+      return;
+    }
+
     step = null;
     say('Selection cancelled.');
     renderActions();
@@ -1028,7 +1048,8 @@
     if (!res || !res.ok) {
       say('Not allowed: ' + (res && res.text ? res.text : 'action unavailable'));
       render();
-      renderActions();
+      if (hasPendingChoice()) maybeStep();
+      else renderActions();
       return;
     }
     say(res.text);

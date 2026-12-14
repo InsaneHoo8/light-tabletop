@@ -244,4 +244,5 @@ export default {
   'доступный сброс': 'available discard',
   'недоступный сброс': 'locked discard',
   '. Расходует ': '. Costs ',
+  'Этот выбор обязателен, отменить его нельзя.': 'This choice is required and cannot be cancelled.',
 };

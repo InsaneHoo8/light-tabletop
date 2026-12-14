@@ -765,7 +765,27 @@
     if (first) first.focus({ preventScroll: true });
   }
 
+  function hasPendingChoice() {
+    if (!state) return false;
+    return Boolean(
+      (state.pendingAbility && state.pendingAbility.actor === human) ||
+      (state.pendingDeck && state.pendingDeck.actor === human) ||
+      (state.pendingDiscard && state.pendingDiscard.actor === human) ||
+      (state.pendingChoice && state.pendingChoice.target === human) ||
+      (state.pendingSkip && state.pendingSkip.idx === human) ||
+      (state.pendingPsyhoz && state.pendingPsyhoz.actor === human)
+    );
+  }
+
   function cancelStep() {
+    if (hasPendingChoice()) {
+      /* обязательный выбор отменить нельзя: возвращаем его на экран */
+      step = null;
+      say('Этот выбор обязателен, отменить его нельзя.');
+      maybeStep();
+      return;
+    }
+
     step = null;
     say('Выбор отменён.');
     renderActions();
@@ -1074,7 +1094,8 @@
     if (!res || !res.ok) {
       say('Так нельзя: ' + (res && res.text ? res.text : 'действие недоступно'));
       render();
-      renderActions();
+      if (hasPendingChoice()) maybeStep();
+      else renderActions();
       return;
     }
     say(res.text);

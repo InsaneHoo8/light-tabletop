@@ -245,4 +245,6 @@ export default {
   'недоступный сброс': 'locked discard',
   '. Расходует ': '. Costs ',
   'Этот выбор обязателен, отменить его нельзя.': 'This choice is required and cannot be cancelled.',
+  'Действие отменено, ничего не потрачено.': 'Action cancelled, nothing was spent.',
+  'Этот выбор уже начат, закончите его.': 'This choice is already under way, finish it.',
 };

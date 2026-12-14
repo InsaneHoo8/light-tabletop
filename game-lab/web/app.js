@@ -18,6 +18,8 @@
   var saidOver = false;
   var soundOn = false;
   var history = [];        /* все применённые действия по порядку */
+  var chainSnapshot = null;  /* снимок партии до начала цепочки выбора */
+  var chainHistoryLen = 0;
   var picks = [];          /* ваши выборы карт при сборе руки */
   var seedUsed = null;
   var charsUsed = null;
@@ -777,11 +779,38 @@
     );
   }
 
+  /* пока выбор не начат, его можно отменить целиком */
+  function canCancelPending() {
+    if (!state || !chainSnapshot) return false;
+    if (state.pendingAbility && state.pendingAbility.actor === human && state.pendingAbility.chosen > 0) return false;
+    if (state.pendingDeck && state.pendingDeck.actor === human && state.pendingDeck.chosen > 0) return false;
+    if (state.pendingPsyhoz && state.pendingPsyhoz.actor === human &&
+        state.pendingPsyhoz.total !== undefined &&
+        state.pendingPsyhoz.remaining.length < state.pendingPsyhoz.total) return false;
+    return true;
+  }
+
+  function rollbackChain() {
+    if (!chainSnapshot) return false;
+    state = JSON.parse(chainSnapshot);
+    history.length = chainHistoryLen;
+    chainSnapshot = null;
+    step = null;
+    clearTimeout(botTimer);
+    saveGame();
+    say('Действие отменено, ничего не потрачено.');
+    render();
+    renderActions();
+    return true;
+  }
+
   function cancelStep() {
     if (hasPendingChoice()) {
-      /* обязательный выбор отменить нельзя: возвращаем его на экран */
+      if (canCancelPending() && rollbackChain()) return;
+
+      /* выбор уже начат или он не наш — вернуть его на экран */
       step = null;
-      say('Этот выбор обязателен, отменить его нельзя.');
+      say('Этот выбор уже начат, закончите его.');
       maybeStep();
       return;
     }
@@ -1089,8 +1118,20 @@
   }
 
   function doApply(action, picks) {
+    var snapshotBefore = state && !chainSnapshot ? JSON.stringify(state) : null;
+
     var res = E.apply(state, action, picks);
-    if (res && res.ok) { history.push({ a: action, p: picks }); saveGame(); }
+    if (res && res.ok) {
+      history.push({ a: action, p: picks });
+      saveGame();
+
+      if (!chainSnapshot && snapshotBefore && hasPendingChoice()) {
+        chainSnapshot = snapshotBefore;
+        chainHistoryLen = history.length - 1;
+      } else if (chainSnapshot && !hasPendingChoice()) {
+        chainSnapshot = null;
+      }
+    }
     if (!res || !res.ok) {
       say('Так нельзя: ' + (res && res.text ? res.text : 'действие недоступно'));
       render();

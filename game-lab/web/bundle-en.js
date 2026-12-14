@@ -3468,7 +3468,7 @@ function applyOps(s, actor, ops, ctx, events) {
         events.push(actor.name + ' подчиняет: ' + controlled.map(function (i) { return s.players[i].name; }).join(', ') + '.');
 
         if (s.humanIdx === actor.idx) {
-          s.pendingPsyhoz = { actor: actor.idx, remaining: controlled };
+          s.pendingPsyhoz = { actor: actor.idx, remaining: controlled, total: controlled.length };
           break;
         }
 

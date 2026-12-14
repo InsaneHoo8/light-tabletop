@@ -15,6 +15,8 @@
   var saidOver = false;
   var soundOn = false;
   var history = [];        
+  var chainSnapshot = null;  
+  var chainHistoryLen = 0;
   var picks = [];          
   var seedUsed = null;
   var charsUsed = null;
@@ -731,11 +733,38 @@
     );
   }
 
+  
+  function canCancelPending() {
+    if (!state || !chainSnapshot) return false;
+    if (state.pendingAbility && state.pendingAbility.actor === human && state.pendingAbility.chosen > 0) return false;
+    if (state.pendingDeck && state.pendingDeck.actor === human && state.pendingDeck.chosen > 0) return false;
+    if (state.pendingPsyhoz && state.pendingPsyhoz.actor === human &&
+        state.pendingPsyhoz.total !== undefined &&
+        state.pendingPsyhoz.remaining.length < state.pendingPsyhoz.total) return false;
+    return true;
+  }
+
+  function rollbackChain() {
+    if (!chainSnapshot) return false;
+    state = JSON.parse(chainSnapshot);
+    history.length = chainHistoryLen;
+    chainSnapshot = null;
+    step = null;
+    clearTimeout(botTimer);
+    saveGame();
+    say('Action cancelled, nothing was spent.');
+    render();
+    renderActions();
+    return true;
+  }
+
   function cancelStep() {
     if (hasPendingChoice()) {
+      if (canCancelPending() && rollbackChain()) return;
+
       
       step = null;
-      say('This choice is required and cannot be cancelled.');
+      say('This choice is already under way, finish it.');
       maybeStep();
       return;
     }
@@ -1043,8 +1072,20 @@
   }
 
   function doApply(action, picks) {
+    var snapshotBefore = state && !chainSnapshot ? JSON.stringify(state) : null;
+
     var res = E.apply(state, action, picks);
-    if (res && res.ok) { history.push({ a: action, p: picks }); saveGame(); }
+    if (res && res.ok) {
+      history.push({ a: action, p: picks });
+      saveGame();
+
+      if (!chainSnapshot && snapshotBefore && hasPendingChoice()) {
+        chainSnapshot = snapshotBefore;
+        chainHistoryLen = history.length - 1;
+      } else if (chainSnapshot && !hasPendingChoice()) {
+        chainSnapshot = null;
+      }
+    }
     if (!res || !res.ok) {
       say('Not allowed: ' + (res && res.text ? res.text : 'action unavailable'));
       render();

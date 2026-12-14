@@ -2189,8 +2189,8 @@ var ARTIFACTS = [
     "id": "railgun",
     "name": "Railgun",
     "world": "space",
-    "cost": 3,
-    "trade": 3,
+    "cost": 2,
+    "trade": 2,
     "desc": "Deals 4 damage to the chosen target",
     "ops": [
       {

@@ -7,6 +7,8 @@
 export default {
   rules: [
     [/^Щит (.+): (\d+) из (\d+)\.$/, 'Shield of $1: $2 of $3.'],
+    [/^Рёв снят: обидчика защищает ловушка\.$/, 'Roar lifted: the bully is protected by the trap.'],
+    [/^Рёв снят: (.+) под защитой ловушки\.$/, 'Roar lifted: $1 is protected by the trap.'],
     [/^Ваш ход, круг (\d+)\.$/, 'Your turn, round $1.'],
     [/^Вы (.+)\.$/, 'You are $1.'],
     [/^Здоровье (\d+) из (\d+)\.$/, 'Health $1 of $2.'],

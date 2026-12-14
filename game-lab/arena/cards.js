@@ -233,7 +233,7 @@ var ARTIFACTS = [
   art('bekdor', 'Бэкдор', 'cyber', 2, 'возвращает две способности из сброса в руку', [{ t: 'returnAbility', n: 2 }]),
 
   /* Космос */
-  art('railgun', 'Рельсотрон', 'space', 3, 'четыре урона сквозь щит', [{ t: 'dmg', who: 'target', n: 4, pierce: true }], { target: true }),
+  art('railgun', 'Рельсотрон', 'space', 2, 'четыре урона сквозь щит', [{ t: 'dmg', who: 'target', n: 4, pierce: true }], { target: true }),
   art('life', 'Система жизнеобеспечения', 'space', 2, 'три здоровья и две энергии', [{ t: 'heal', who: 'self', n: 3 }, { t: 'energy', who: 'self', n: 2 }]),
   art('emp', 'Импульс ЭМИ', 'space', 2, 'все теряют по две энергии', [{ t: 'energy', who: 'others', n: -2 }]),
   art('gravitaciya', 'Гравитационная ловушка', 'space', 4, 'соседи получают по два урона и до своего хода не могут наносить вам урон ни атакой, ни картами', [{ t: 'dmg', who: 'neighbors', n: 2 }, { t: 'noAttackNeighbors' }]),

@@ -250,7 +250,7 @@ var ARTIFACTS = [
   art('bekdor', 'Бэкдор', 'cyber', 2, 'возвращает две способности из сброса в руку', [{ t: 'returnAbility', n: 2 }]),
 
   /* Космос */
-  art('railgun', 'Рельсотрон', 'space', 3, 'четыре урона сквозь щит', [{ t: 'dmg', who: 'target', n: 4, pierce: true }], { target: true }),
+  art('railgun', 'Рельсотрон', 'space', 2, 'четыре урона сквозь щит', [{ t: 'dmg', who: 'target', n: 4, pierce: true }], { target: true }),
   art('life', 'Система жизнеобеспечения', 'space', 2, 'три здоровья и две энергии', [{ t: 'heal', who: 'self', n: 3 }, { t: 'energy', who: 'self', n: 2 }]),
   art('emp', 'Импульс ЭМИ', 'space', 2, 'все теряют по две энергии', [{ t: 'energy', who: 'others', n: -2 }]),
   art('gravitaciya', 'Гравитационная ловушка', 'space', 4, 'соседи получают по два урона и до своего хода не могут наносить вам урон ни атакой, ни картами', [{ t: 'dmg', who: 'neighbors', n: 2 }, { t: 'noAttackNeighbors' }]),
@@ -1004,6 +1004,12 @@ function applyOps(s, actor, ops, ctx, events) {
         for (var nn = 0; nn < nb.length; nn++) {
           var trapped = s.players[nb[nn]];
           trapped.noTargetIdx = actor.idx;
+          if (trapped.tauntDamage > 0 && trapped.forceAttack === actor.idx) {
+            trapped.tauntDamage = 0;
+            trapped.tauntFrom = null;
+            trapped.forceAttack = null;
+            events.push('Рёв снят: ' + actor.name + ' под защитой ловушки.');
+          }
           events.push(trapped.name + ' не может наносить урон ' + actor.dat + '.');
         }
         break;
@@ -2321,6 +2327,15 @@ function endTurn(s, events) {
   }
 
   resetTurnStart(s.players[s.turn]);
+
+  var startP2 = s.players[s.turn];
+  if (startP2.tauntDamage > 0 && startP2.noTargetIdx !== null && startP2.noTargetIdx !== undefined &&
+      startP2.forceAttack === startP2.noTargetIdx) {
+    startP2.tauntDamage = 0;
+    startP2.tauntFrom = null;
+    startP2.forceAttack = null;
+    events.push('Рёв снят: обидчика защищает ловушка.');
+  }
   s.round = Math.floor(s.turnsTaken ? 0 : 0) + s.round;
   var cur = s.players[s.turn];
   if (s.turn === 0) s.round++;

@@ -670,6 +670,12 @@ function applyOps(s, actor, ops, ctx, events) {
         for (var nn = 0; nn < nb.length; nn++) {
           var trapped = s.players[nb[nn]];
           trapped.noTargetIdx = actor.idx;
+          if (trapped.tauntDamage > 0 && trapped.forceAttack === actor.idx) {
+            trapped.tauntDamage = 0;
+            trapped.tauntFrom = null;
+            trapped.forceAttack = null;
+            events.push('Рёв снят: ' + actor.name + ' под защитой ловушки.');
+          }
           events.push(trapped.name + ' не может наносить урон ' + actor.dat + '.');
         }
         break;
@@ -1987,6 +1993,15 @@ function endTurn(s, events) {
   }
 
   resetTurnStart(s.players[s.turn]);
+
+  var startP2 = s.players[s.turn];
+  if (startP2.tauntDamage > 0 && startP2.noTargetIdx !== null && startP2.noTargetIdx !== undefined &&
+      startP2.forceAttack === startP2.noTargetIdx) {
+    startP2.tauntDamage = 0;
+    startP2.tauntFrom = null;
+    startP2.forceAttack = null;
+    events.push('Рёв снят: обидчика защищает ловушка.');
+  }
   s.round = Math.floor(s.turnsTaken ? 0 : 0) + s.round;
   var cur = s.players[s.turn];
   if (s.turn === 0) s.round++;

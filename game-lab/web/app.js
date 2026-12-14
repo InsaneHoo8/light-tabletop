@@ -1109,6 +1109,23 @@
     render();
     if (!state || E.isOver(state)) { renderActions(); return; }
 
+    /* ход под пропуском важнее любых незакрытых выборов */
+    if (state.pendingSkip && state.pendingSkip.idx === human) {
+      step = null;
+      var skipNow = state.pendingSkip.choice;
+      menu([
+        {
+          label: 'Сыграть ' + skipNow.name + ' и не пропускать ход',
+          run: function () { doApply('releaseSkip', { use: true }); }
+        },
+        {
+          label: 'Пропустить ход',
+          run: function () { doApply('releaseSkip', { use: false }); }
+        }
+      ], 'Ваш ход под пропуском. Сыграть карту, снимающую пропуск?', true);
+      return;
+    }
+
     /* массовый психоз: по очереди разбираем подчинённых */
     if (state.pendingPsyhoz && state.pendingPsyhoz.actor === human && !step) {
       var psy = state.pendingPsyhoz;

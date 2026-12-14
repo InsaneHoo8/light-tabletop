@@ -4458,7 +4458,9 @@ function endTurn(s, events) {
   p.marked = 0;
   /* запреты снимаются в начале следующего хода того, кто их поставил */
 
+  var prevSeat = s.turn;
   s.turn = nextAlive(s, s.turn);
+  if (s.turn <= prevSeat) s.round++;
 
   /* щит держится до разрушения, снижение урона живёт ограниченное число ходов */
   if (p.restrictArmed) {
@@ -4483,9 +4485,7 @@ function endTurn(s, events) {
     startP2.forceAttack = null;
     events.push('Рёв снят: обидчика защищает ловушка.');
   }
-  s.round = Math.floor(s.turnsTaken ? 0 : 0) + s.round;
   var cur = s.players[s.turn];
-  if (s.turn === 0) s.round++;
 
   if (cur.forceAttack !== null && cur.forceAttack !== undefined) {
     events.push(cur.name + ' обязан атаковать ' +
@@ -4504,7 +4504,9 @@ function endTurn(s, events) {
       cur.skipNext = 0;
       cur.noTakeArtifacts = 0;
       events.push(cur.name + ' пропускает ход.');
+      var prevSkipSeat = s.turn;
       s.turn = nextAlive(s, s.turn);
+      if (s.turn <= prevSkipSeat) s.round++;
       resetTurnStart(s.players[s.turn]);
     }
   }
@@ -4715,7 +4717,7 @@ function candidates(s, p) {
       if (p.forceNot !== null && nb[i] === p.forceNot) continue;
       if (p.forceAttack === nb[i]) forcedBonus = 100;
       else if (p.forceAttack !== null && p.forceAttack !== undefined && p.forceAttack !== -1 && p.forceAttack !== nb[i]) continue;
-      out.push({ action: 'attack', picks: { target: nb[i] }, score: forcedBonus + eff * 1.1 + (t.hp <= 4 ? 2 : 0) });
+      out.push({ action: 'attack', picks: { target: nb[i] }, score: forcedBonus + 1.5 + eff * 2.0 + (t.hp <= 4 ? 2 : 0) });
     }
   }
 
@@ -4731,6 +4733,13 @@ function candidates(s, p) {
       if (p.noAbilities > 0) continue;
       if (ab.needArtifacts && p.hand.length < ab.needArtifacts) continue;
       if (hasShieldOp(def) && shieldCardsFull(p)) continue;
+
+      var opsAb = def.ops || [];
+      var onlyHealAb = opsAb.length && opsAb.every(function (o) { return o.t === 'heal' || o.t === 'shield' || o.t === 'blockNext'; });
+      var anyDamageAb = opsAb.some(function (o) { return o.t === 'dmg' || o.t === 'shieldBreaker' || o.t === 'dmgDiff'; });
+      if (opsAb.some(function (o) { return o.t === 'blockNext'; }) && p.blockNext > 0) continue;
+      if (onlyHealAb && !anyDamageAb && p.hp >= p.maxHp) continue;
+
       var needT = needsTarget(def);
       if (needT && weak === null) continue;
       var sc = scoreOps(def.ops || [], s, p, needT ? weak : null);
@@ -4750,13 +4759,23 @@ function candidates(s, p) {
     if (s.forbidArtifactMin && art.cost >= s.forbidArtifactMin) continue;
     if (p.noArtifacts > 0) continue;
     if (hasShieldOp(art) && shieldCardsFull(p)) continue;
+
+    var opsArt = art.ops || [];
+    var onlyHealArt = opsArt.length && opsArt.every(function (o) { return o.t === 'heal' || o.t === 'shield' || o.t === 'blockNext'; });
+    var anyDamageArt = opsArt.some(function (o) { return o.t === 'dmg' || o.t === 'shieldBreaker' || o.t === 'dmgDiff'; });
+    if (opsArt.some(function (o) { return o.t === 'blockNext'; }) && p.blockNext > 0) continue;
+    if (onlyHealArt && !anyDamageArt && p.hp >= p.maxHp) continue;
     var needA = needsTarget(art);
     if (needA && weak === null) continue;
     var scA = scoreOps(art.ops, s, p, needA ? weak : null);
+
+    /* при большой руке бот перестаёт тратить ходы на мелкие артефакты и чаще бьёт */
+    var clutter = 1 / (1 + Math.max(0, p.hand.length - 3) * 0.25);
+
     out.push({
       action: 'useArtifact',
       picks: { artifact: k, target: needA ? weak : null },
-      score: scA / Math.max(1, pay + 1)
+      score: (scA / Math.max(1, pay + 1)) * clutter
     });
 
     var manaGap = p.maxMana - p.mana;
@@ -4788,7 +4807,7 @@ function candidates(s, p) {
       out.push({ action: 'trade', picks: { target: mi }, score: 2.2 });
     }
   }
-  if (p.charId === 'glyuk' && !p.abilities.length && !p.passiveUsed.restore) {
+  if (p.charId === 'glyuk' && !p.abilities.length && !p.passiveUsed.restore && (p.pool.length || p.oldDiscard.length)) {
     out.push({ action: 'restore', picks: {}, score: 3.5 });
   }
   if (!p.tookArtifact && !p.noTakeArtifacts && (s.deck.length || s.oldDiscard.length || s.newDiscard.length) && p.hand.length < p.artifactLimit) {
@@ -4803,6 +4822,13 @@ function candidates(s, p) {
       return !trapBlocksTarget(s, p, c.picks || {});
     });
     if (!out.length) out.push({ action: 'pass', picks: {}, score: 1 });
+  }
+
+  /* затянувшаяся партия: боты перестают копить мелочь и добивают */
+  if (s.round > 30) {
+    var finishers = out.filter(function (c) { return c.action === 'attack'; });
+    if (finishers.length) return finishers;
+    return { action: 'pass', picks: {}, score: 1 };
   }
 
   /* под рёвом бот может только ударить обидчика */
@@ -4889,6 +4915,14 @@ function comboMove(s, p) {
 function botMove(s, noise) {
   if (s.phase !== 'main') return null;
   var p = me(s);
+
+  /* бот всегда берёт бесплатный артефакт перед своим действием */
+  var tauntBlocks = p.tauntDamage > 0 && p.forceAttack !== null && p.forceAttack !== undefined &&
+    p.forceAttack >= 0 && neighbors(s, p.idx).indexOf(p.forceAttack) >= 0;
+  if (!p.tookArtifact && !p.noTakeArtifacts && !tauntBlocks &&
+      (s.deck.length || s.oldDiscard.length || s.newDiscard.length) && p.hand.length < p.artifactLimit) {
+    return { action: 'take', picks: {}, score: 99 };
+  }
 
   if (p.comboMode) {
     var comboPick = comboMove(s, p);

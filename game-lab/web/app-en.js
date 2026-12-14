@@ -1066,6 +1066,23 @@
     if (!state || E.isOver(state)) { renderActions(); return; }
 
     
+    if (state.pendingSkip && state.pendingSkip.idx === human) {
+      step = null;
+      var skipNow = state.pendingSkip.choice;
+      menu([
+        {
+          label: 'Play ' + skipNow.name + ' and skip nothing',
+          run: function () { doApply('releaseSkip', { use: true }); }
+        },
+        {
+          label: 'Skip the turn',
+          run: function () { doApply('releaseSkip', { use: false }); }
+        }
+      ], 'Your turn is under a skip. Play the card that removes it?', true);
+      return;
+    }
+
+    
     if (state.pendingPsyhoz && state.pendingPsyhoz.actor === human && !step) {
       var psy = state.pendingPsyhoz;
       menu(psy.remaining.map(function (idx) {

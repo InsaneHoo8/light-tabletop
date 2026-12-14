@@ -152,6 +152,7 @@ var CHARACTERS = [
         "name": "Insider Deal",
         "cost": 1,
         "freeAction": true,
+        "chooseDiscard": true,
         "desc": "Discards 1 artifact",
         "ops": [
           {

@@ -2199,7 +2199,8 @@ var ARTIFACTS = [
         "t": "returnAbility",
         "n": 2
       }
-    ]
+    ],
+    "freeAction": true
   },
   {
     "id": "railgun",

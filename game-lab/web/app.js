@@ -525,7 +525,7 @@
           '<td>' + q.hand.length + '</td>';
       }
       if (q.idx === human) tr.className = 'you';
-      tr.setAttribute('tabindex', '0');
+      makeRowReadable(tr);
       if (q.idx === state.turn) tr.classList.add('current');
       el.table.appendChild(tr);
     });
@@ -581,7 +581,7 @@
       var tr = document.createElement('tr');
       tr.innerHTML = '<td>' + q.name + (q.idx === human ? ' (вы)' : '') + '</td>' +
         '<td>' + buffLines(q).join('; ') + '</td>';
-      tr.setAttribute('tabindex', '0');
+      makeRowReadable(tr);
       el.buffs.appendChild(tr);
     });
   }
@@ -1148,6 +1148,16 @@
     addLog(res.text);
     render();
     maybeStep();
+  }
+
+  function makeRowReadable(tr) {
+    if (!tr.children.length) return;
+    var parts = [];
+    for (var i = 0; i < tr.children.length; i++) {
+      parts.push((tr.children[i].textContent || '').replace(/\s+/g, ' ').trim());
+    }
+    tr.children[0].setAttribute('tabindex', '0');
+    tr.children[0].setAttribute('aria-label', parts.join(', '));
   }
 
   function addLog(text) {

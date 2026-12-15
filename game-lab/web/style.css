@@ -332,7 +332,18 @@ tr.current td {
 .pages li:focus-visible,
 .pages caption:focus-visible,
 .pages tbody tr:focus-visible,
+.pages tbody td:focus-visible,
+.pages tbody th:focus-visible,
+.pages tr td[tabindex="0"]:focus-visible,
 .pages summary:focus-visible {
+  outline: 2px solid rgba(143, 211, 255, 0.75);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* рамка фокуса для читаемых блоков главного меню */
+#start [tabindex="0"]:focus-visible,
+#help [tabindex="0"]:focus-visible {
   outline: 2px solid rgba(143, 211, 255, 0.75);
   outline-offset: 3px;
   border-radius: 4px;

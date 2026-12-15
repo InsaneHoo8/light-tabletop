@@ -247,4 +247,6 @@ export default {
   'Этот выбор обязателен, отменить его нельзя.': 'This choice is required and cannot be cancelled.',
   'Действие отменено, ничего не потрачено.': 'Action cancelled, nothing was spent.',
   'Этот выбор уже начат, закончите его.': 'This choice is already under way, finish it.',
+  'Какой артефакт сбросить? Осталось выбрать: ': 'Which artifact to discard? Left to choose: ',
+  'Какой артефакт сбросить у ': 'Which artifact to discard from ',
 };

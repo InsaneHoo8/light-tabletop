@@ -6,6 +6,14 @@
 
 export default {
   rules: [
+    [/^Нельзя направить удар в того, кто нанёс последний урон\.$/, 'You cannot direct the hit at whoever dealt the last damage.'],
+    [/^У Бори пока нет последнего полученного урона\.$/, 'Borya has not taken any damage yet.'],
+    [/^(.+) выбрал (.+) для сброса\.$/, '$1 marked $2 for discard.'],
+    [/^(.+) возвращает (\d+) здоровья за последний урон\.$/, '$1 recovers $2 health for the last damage.'],
+    [/^Пьяная траектория: урон (\d+) направлен в (.+)\.$/, 'Drunk trajectory: $1 damage is redirected at $2.'],
+    [/^(.+) сбрасывает все дебаффы\.$/, '$1 clears all debuffs.'],
+    [/^Нужно минимум (\d+) артефакта в руке\.$/, 'You need at least $1 artifacts in hand.'],
+    [/^(.+) ещё не получал урон\.$/, '$1 has not taken damage yet.'],
     [/^Хайп: Люся берёт артефакт\.$/, 'Hype: Lyusya takes an artifact.'],
     [/^Хайп: рука артефактов полна\.$/, 'Hype: artifact hand is full.'],
     [/^Фотонный барьер: весь следующий получаемый урон будет заблокирован до вашего следующего хода\.$/, 'Photon barrier: all of the next incoming damage will be blocked until your next turn.'],

@@ -351,6 +351,7 @@ var CHARACTERS = [
         "name": "Protocol Hack",
         "cost": 2,
         "target": true,
+        "freeAction": true,
         "desc": "The target discards 1 ability, removes 1 energy",
         "ops": [
           {
@@ -369,11 +370,11 @@ var CHARACTERS = [
         "id": "faervol",
         "name": "Firewall",
         "cost": 2,
-        "desc": "Gives 5 shield until broken",
+        "desc": "Gives 3 shield until broken",
         "ops": [
           {
             "t": "shield",
-            "n": 5,
+            "n": 3,
             "punishAll": 1
           }
         ]
@@ -402,6 +403,7 @@ var CHARACTERS = [
         "name": "Virus Injection",
         "cost": 2,
         "target": true,
+        "freeAction": true,
         "desc": "The target cannot use artifacts, the target cannot use abilities",
         "ops": [
           {
@@ -437,6 +439,8 @@ var CHARACTERS = [
         "name": "Swap",
         "cost": 1,
         "target": true,
+        "freeAction": true,
+        "chooseTargetDiscard": true,
         "desc": "The target discards 1 artifact, reveals the target's hand",
         "ops": [
           {
@@ -452,16 +456,17 @@ var CHARACTERS = [
       {
         "id": "perezagruzka",
         "name": "Emergency Reboot",
-        "cost": 1,
-        "desc": "Clears negative effects and skips, gives 3 energy",
+        "cost": 2,
+        "desc": "Clears negative effects and skips, gives 4 energy",
         "ops": [
           {
-            "t": "purge"
+            "t": "purge",
+            "all": true
           },
           {
             "t": "energy",
             "who": "self",
-            "n": 3
+            "n": 4
           }
         ]
       },
@@ -539,7 +544,9 @@ var CHARACTERS = [
         "name": "Snack",
         "cost": 1,
         "needArtifacts": 2,
-        "desc": "Discards 2 artifacts, restores 4 health, gives 1 mental",
+        "chooseDiscard": true,
+        "chooseDiscardCount": 2,
+        "desc": "Discards 2 artifacts, restores 5 health, gives 2 mental",
         "ops": [
           {
             "t": "discardArtifact",
@@ -549,12 +556,12 @@ var CHARACTERS = [
           {
             "t": "heal",
             "who": "self",
-            "n": 4
+            "n": 5
           },
           {
             "t": "mental",
             "who": "self",
-            "n": 1
+            "n": 2
           }
         ]
       },
@@ -562,11 +569,12 @@ var CHARACTERS = [
         "id": "pyanaya",
         "name": "Drunken Trajectory",
         "cost": 2,
-        "reaction": true,
-        "desc": "Reaction: redirects incoming directed damage to the attacker’s neighbor.",
+        "target": true,
+        "reflectLast": true,
+        "desc": "",
         "ops": [
           {
-            "t": "redirect"
+            "t": "reflectLast"
           }
         ]
       },
@@ -593,12 +601,12 @@ var CHARACTERS = [
         "id": "draka",
         "name": "Brawl with a Pole",
         "cost": 2,
-        "desc": "Deals 4 damage to both neighbours, takes 2 damage itself",
+        "desc": "Deals 5 damage to both neighbours, takes 2 damage itself",
         "ops": [
           {
             "t": "dmg",
             "who": "neighbors",
-            "n": 4
+            "n": 5
           },
           {
             "t": "dmg",
@@ -613,7 +621,7 @@ var CHARACTERS = [
         "name": "Hangover Syndrome",
         "cost": 3,
         "target": true,
-        "desc": "Deals 4 damage to the chosen target, removes 2 mental",
+        "desc": "Deals 4 damage to the chosen target, removes 3 mental",
         "ops": [
           {
             "t": "dmg",
@@ -623,7 +631,7 @@ var CHARACTERS = [
           {
             "t": "mental",
             "who": "target",
-            "n": -2
+            "n": -3
           }
         ]
       },
@@ -669,17 +677,18 @@ var CHARACTERS = [
         "id": "strim",
         "name": "Million-Viewer Stream",
         "cost": 2,
-        "desc": "Removes 1 energy, removes 1 mental",
+        "freeAction": true,
+        "desc": "Removes 3 energy, removes 2 mental",
         "ops": [
           {
             "t": "energy",
             "who": "others",
-            "n": -1
+            "n": -3
           },
           {
             "t": "mental",
             "who": "others",
-            "n": -1
+            "n": -2
           }
         ]
       },
@@ -705,13 +714,13 @@ var CHARACTERS = [
         "id": "donat",
         "name": "Donation Shield",
         "cost": 2,
-        "desc": "Gives 6 shield if holding 2 artifacts or more, otherwise 3",
+        "desc": "Gives 6 shield if holding 4 artifacts or more, otherwise 3",
         "ops": [
           {
             "t": "shield",
             "n": 6,
             "lessIfFewArtifacts": 3,
-            "richAt": 2
+            "richAt": 4
           }
         ]
       },
@@ -859,6 +868,7 @@ var CHARACTERS = [
         "name": "Peace Treaty",
         "cost": 1,
         "target": true,
+        "freeAction": true,
         "desc": "The target cannot attack",
         "ops": [
           {
@@ -968,6 +978,7 @@ var CHARACTERS = [
         "id": "ukaz",
         "name": "Restrictive Decree",
         "cost": 3,
+        "freeAction": true,
         "desc": "Forbids abilities from 2 energy and artifacts from 2 mental",
         "ops": [
           {

@@ -51,7 +51,7 @@ var CHARACTERS = [
     world: 'cyber', hp: 26, dmg: 2, mental: 4, mana: 4, handLimit: 3, artifactLimit: 999, passive: 'Пока у него есть хотя бы одна единица щита, способности и артефакты стоят на одну единицу меньше.', shieldCap: 5,
     text: 'Он заменил плоть на металл, сердце на насос, а боль — на протокол. Когда корпорации перестали платить, Хром стал наёмником без хозяина, живой машиной войны.',
     abilities: [
-      { id: 'overdrive', name: 'Овердрайв', cost: 1, desc: 'на следующем ходу добавляет две единицы к урону атаки или боевой способности', ops: [{ t: 'buff', n: 2 }] },
+      { id: 'overdrive', name: 'Овердрайв', cost: 1, desc: 'на следующем ходу добавляет 2 единицы к урону обычной атаки и своих способностей; на артефакты, кроме киберпанка, не действует', ops: [{ t: 'buff', n: 2 }] },
       { id: 'samovosstanovlenie', name: 'Система самовосстановления', cost: 1, desc: 'восстанавливает четыре здоровья', ops: [{ t: 'heal', who: 'self', n: 4 }] },
       { id: 'titan', name: 'Титановое покрытие', cost: 2, desc: 'пять единиц щита, держится до разрушения', ops: [{ t: 'shield', n: 5, forever: true }] },
       { id: 'zalp', name: 'Залп микрометчиков', cost: 2, desc: 'по два урона всем остальным', ops: [{ t: 'dmg', who: 'others', n: 2 }] },
@@ -66,13 +66,13 @@ var CHARACTERS = [
     world: 'cyber', hp: 26, dmg: 2, mental: 5, mana: 6, handLimit: 4, artifactLimit: 999, passive: 'Если рука способностей пуста, возвращает две карты без действия.', shieldCap: 5,
     text: 'Глюк — затворник глубокой сети, давно потерявший связь с физической реальностью и видящий мир через бегущие строки программного кода. Он презирает грубую силу, побеждая оппонентов сбоями систем, перехватом управления и утечками данных.',
     abilities: [
-      { id: 'vzlom', name: 'Взлом протокола', cost: 2, target: true, desc: 'цель сбрасывает одну способность, у неё минус одна энергия', ops: [{ t: 'discardAbility', who: 'target', n: 1 }, { t: 'energy', who: 'target', n: -1 }] },
-      { id: 'faervol', name: 'Фаервол', cost: 2, desc: 'пять щита; когда щит разрушают, все игроки теряют по одной энергии', ops: [{ t: 'shield', n: 5, punishAll: 1 }] },
+      { id: 'vzlom', name: 'Взлом протокола', cost: 2, target: true, freeAction: true, desc: 'не расходует действие; цель сбрасывает одну способность, у неё минус одна энергия', ops: [{ t: 'discardAbility', who: 'target', n: 1 }, { t: 'energy', who: 'target', n: -1 }] },
+      { id: 'faervol', name: 'Фаервол', cost: 2, desc: 'три щита; когда щит разрушают, все игроки теряют по одной энергии', ops: [{ t: 'shield', n: 3, punishAll: 1 }] },
       { id: 'peregruzka', name: 'Перегрузка нейросети', cost: 3, target: true, desc: 'пять урона цели и минус две менталки', ops: [{ t: 'dmg', who: 'target', n: 5 }, { t: 'mental', who: 'target', n: -2 }] },
-      { id: 'virus', name: 'Вирусная инъекция', cost: 2, target: true, desc: 'цель не может применять артефакты и способности до вашего следующего хода', ops: [{ t: 'noArtifacts', who: 'target' }, { t: 'noAbilities', who: 'target' }] },
+      { id: 'virus', name: 'Вирусная инъекция', cost: 2, target: true, freeAction: true, desc: 'не расходует действие; цель не может применять артефакты и способности до вашего следующего хода', ops: [{ t: 'noArtifacts', who: 'target' }, { t: 'noAbilities', who: 'target' }] },
       { id: 'ddos', name: 'DDOS атака', cost: 3, desc: 'все остальные получают по четыре урона и теряют по две энергии', ops: [{ t: 'dmg', who: 'others', n: 4 }, { t: 'energy', who: 'others', n: -2 }] },
-      { id: 'podmena', name: 'Подмена трафика', cost: 1, target: true, desc: 'цель сбрасывает выбранный артефакт', ops: [{ t: 'discardArtifact', who: 'target' }, { t: 'look', who: 'target' }] },
-      { id: 'perezagruzka', name: 'Аварийная перезагрузка', cost: 1, desc: 'снимает контроль и запреты, даёт три энергии', ops: [{ t: 'purge' }, { t: 'energy', who: 'self', n: 3 }] },
+      { id: 'podmena', name: 'Подмена трафика', cost: 1, target: true, freeAction: true, chooseTargetDiscard: true, desc: 'не расходует действие; цель сбрасывает выбранный артефакт', ops: [{ t: 'discardArtifact', who: 'target' }, { t: 'look', who: 'target' }] },
+      { id: 'perezagruzka', name: 'Аварийная перезагрузка', cost: 2, desc: 'снимает пропуск хода и все дебаффы, даёт 4 энергии', ops: [{ t: 'purge', all: true }, { t: 'energy', who: 'self', n: 4 }] },
       { id: 'sboi', name: 'Системный сбой', cost: 4, desc: 'по три урона всем остальным и дополнительное действие', ops: [{ t: 'dmg', who: 'others', n: 3 }, { t: 'extraAction', n: 1 }] }
     ]
   },
@@ -85,11 +85,11 @@ var CHARACTERS = [
     abilities: [
       { id: 'peregar', name: 'Огненный перегар', cost: 2, target: true, desc: 'три урона цели и ещё два в начале её следующего хода', ops: [{ t: 'dmg', who: 'target', n: 3 }, { t: 'dot', who: 'target', n: 2 }] },
       { id: 'barrier', name: 'Хмельной барьер', cost: 2, desc: 'пять щита; пока он держится, при получении урона любая цель получает один урон', ops: [{ t: 'shield', n: 5, retal: 1 }] },
-      { id: 'zakuska', name: 'Закуска', cost: 1, needArtifacts: 2, desc: 'сбрасывает два артефакта, лечит четыре здоровья и одну менталку', ops: [{ t: 'discardArtifact', who: 'self', n: 2 }, { t: 'heal', who: 'self', n: 4 }, { t: 'mental', who: 'self', n: 1 }] },
-      { id: 'pyanaya', name: 'Пьяная траектория', cost: 2, reaction: true, desc: 'реакция: входящий направленный урон перенаправляется в соседа атакующего', ops: [{ t: 'redirect' }] },
+      { id: 'zakuska', name: 'Закуска', cost: 1, needArtifacts: 2, chooseDiscard: true, chooseDiscardCount: 2, desc: 'выберите и сбросьте 2 артефакта: лечит 5 здоровья и 2 менталки', ops: [{ t: 'discardArtifact', who: 'self', n: 2 }, { t: 'heal', who: 'self', n: 5 }, { t: 'mental', who: 'self', n: 2 }] },
+      { id: 'pyanaya', name: 'Пьяная траектория', cost: 2, target: true, reflectLast: true, desc: 'возвращает здоровье на величину последнего полученного урона и направляет этот урон в выбранную цель, кроме автора урона', ops: [{ t: 'reflectLast' }] },
       { id: 'tost', name: 'Тост за здравие', cost: 2, target: true, desc: 'четыре здоровья себе и два выбранному игроку', ops: [{ t: 'heal', who: 'self', n: 4 }, { t: 'heal', who: 'target', n: 2 }] },
-      { id: 'draka', name: 'Драка со столбом', cost: 2, desc: 'по четыре урона обоим соседям и два себе', ops: [{ t: 'dmg', who: 'neighbors', n: 4 }, { t: 'dmg', who: 'self', n: 2, pierce: true }] },
-      { id: 'sindrom', name: 'Похмельный синдром', cost: 3, target: true, desc: 'четыре урона цели и минус две менталки', ops: [{ t: 'dmg', who: 'target', n: 4 }, { t: 'mental', who: 'target', n: -2 }] },
+      { id: 'draka', name: 'Драка со столбом', cost: 2, desc: 'по 5 урона обоим соседям и 2 себе', ops: [{ t: 'dmg', who: 'neighbors', n: 5 }, { t: 'dmg', who: 'self', n: 2, pierce: true }] },
+      { id: 'sindrom', name: 'Похмельный синдром', cost: 3, target: true, desc: 'четыре урона цели и минус 3 менталки', ops: [{ t: 'dmg', who: 'target', n: 4 }, { t: 'mental', who: 'target', n: -3 }] },
       { id: 'vihr', name: 'Запойный вихрь', cost: 4, desc: 'по четыре урона всем остальным и три энергии себе', ops: [{ t: 'dmg', who: 'others', n: 4 }, { t: 'energy', who: 'self', n: 3 }] }
     ]
   },
@@ -98,9 +98,9 @@ var CHARACTERS = [
     world: 'earth404', hp: 26, dmg: 2, mental: 5, mana: 5, handLimit: 4, artifactLimit: 999, passive: 'Нанеся за одно действие урон по двум и более целям, берёт один артефакт.', shieldCap: 6,
     text: 'Люся Бум — звезда стримов судного дня, бегающая по руинам цивилизации с селфи-палкой и связкой взрывчатки. Ее не пугают монстры и лазерные залпы, ведь главное — удержать онлайн и выпросить донаты у зрителей.',
     abilities: [
-      { id: 'strim', name: 'Стрим на миллион', cost: 2, desc: 'все остальные теряют по две энергии и по две менталки', ops: [{ t: 'energy', who: 'others', n: -1 }, { t: 'mental', who: 'others', n: -1 }] },
+      { id: 'strim', name: 'Стрим на миллион', cost: 2, freeAction: true, desc: 'не расходует действие; все остальные теряют по 3 энергии и по 2 менталки', ops: [{ t: 'energy', who: 'others', n: -3 }, { t: 'mental', who: 'others', n: -2 }] },
       { id: 'hayp', name: 'Хайповый взрыв', cost: 3, target: true, desc: 'три урона цели и запрет обычной атаки на её ходу', ops: [{ t: 'dmg', who: 'target', n: 3 }, { t: 'noAttack', who: 'target' }] },
-      { id: 'donat', name: 'Донатный щит', cost: 2, desc: 'шесть щита при двух артефактах в руке, иначе три', ops: [{ t: 'shield', n: 6, lessIfFewArtifacts: 3, richAt: 2 }] },
+      { id: 'donat', name: 'Донатный щит', cost: 2, desc: 'шесть щита при 4 артефактах в руке, иначе три', ops: [{ t: 'shield', n: 6, lessIfFewArtifacts: 3, richAt: 4 }] },
       { id: 'klikbeyt', name: 'Кликбейт', cost: 1, target: true, desc: 'выбранный сосед обязан на своём ходу атаковать любого соседа, но не вас', ops: [{ t: 'attackNeighbor', who: 'target' }] },
       { id: 'toksich', name: 'Токсичный коммент', cost: 2, target: true, desc: 'два урона, минус две менталки и одна энергия у цели', ops: [{ t: 'dmg', who: 'target', n: 1 }, { t: 'mental', who: 'target', n: -1 }, { t: 'energy', who: 'target', n: -1 }] },
       { id: 'raspakovka', name: 'Распаковка на стриме', cost: 1, desc: 'сбрасывает артефакт и берёт два новых из колоды', ops: [{ t: 'discardArtifact', who: 'self' }, { t: 'drawArtifact', n: 2 }] },
@@ -115,12 +115,12 @@ var CHARACTERS = [
     abilities: [
       { id: 'pomoshch', name: 'Гуманитарная помощь', cost: 1, desc: 'четыре здоровья себе и по одному всем остальным', ops: [{ t: 'heal', who: 'self', n: 4 }, { t: 'heal', who: 'others', n: 1 }] },
       { id: 'nalog', name: 'Налог на агрессию', cost: 2, desc: 'все до следующего хода бьют слабее на единицу и платят на единицу больше', ops: [{ t: 'taxAll' }] },
-      { id: 'mirny', name: 'Мирный договор', cost: 1, target: true, desc: 'цель не может атаковать вас на своём ходу, а вы не можете бить её на следующем своём', ops: [{ t: 'noAttack', who: 'target' }, { t: 'mirrorRestrict', who: 'target' }] },
+      { id: 'mirny', name: 'Мирный договор', cost: 1, target: true, freeAction: true, desc: 'не расходует действие; цель не может атаковать вас на своём ходу, а вы не можете бить её на следующем своём', ops: [{ t: 'noAttack', who: 'target' }, { t: 'mirrorRestrict', who: 'target' }] },
       { id: 'sankcii', name: 'Пакет санкций', cost: 2, target: true, desc: 'один урон, цель теряет две менталки, две энергии, не может применять артефакты и брать их из колоды', ops: [{ t: 'dmg', who: 'target', n: 1 }, { t: 'mental', who: 'target', n: -2 }, { t: 'energy', who: 'target', n: -2 }, { t: 'noArtifacts', who: 'target' }, { t: 'noTakeArtifacts', who: 'target' }] },
       { id: 'byurokrat', name: 'Бюрократический ад', cost: 2, target: true, desc: 'цель сбрасывает способность и артефакт, а если у неё их нет — получает пять урона', ops: [{ t: 'discardOrDamage', who: 'target', n: 5 }] },
       { id: 'prinuzhdenie', name: 'Принуждение к миру', cost: 4, target: true, desc: 'пропуск хода; если у цели больше здоровья, она получает разницу до восьми', ops: [{ t: 'skip', who: 'target', forceByDamage: true }, { t: 'dmgDiff', who: 'target', max: 8 }] },
       { id: 'raspil', name: 'Распил бюджета', cost: 1, desc: 'сбрасывает артефакт, даёт четыре энергии, две менталки и два здоровья', ops: [{ t: 'discardArtifact', who: 'self' }, { t: 'energy', who: 'self', n: 4 }, { t: 'mental', who: 'self', n: 2 }, { t: 'heal', who: 'self', n: 2 }], chooseDiscard: true },
-      { id: 'ukaz', name: 'Запретительный указ', cost: 3, desc: 'до вашего следующего хода нельзя играть способности и артефакты стоимостью 2 и выше', ops: [{ t: 'forbidBig', abilityMin: 2, artifactMin: 2 }] }
+      { id: 'ukaz', name: 'Запретительный указ', cost: 3, freeAction: true, desc: 'не расходует действие; до вашего следующего хода нельзя играть способности и артефакты стоимостью 2 и выше', ops: [{ t: 'forbidBig', abilityMin: 2, artifactMin: 2 }] }
     ]
   },
 
@@ -700,6 +700,11 @@ function damage(s, targetIdx, amount, events, opts) {
   t.hp -= dmg;
   events.push(t.name + ' получает ' + dmg + '. Осталось ' + Math.max(0, t.hp) + ' из ' + t.maxHp + '.');
 
+  if (t.charId === 'borya') {
+    t.lastDamage = dmg;
+    t.lastAttacker = opts && opts.attacker !== undefined ? opts.attacker : null;
+  }
+
   /* контракт: бьющий лечится */
   if (opts.attacker !== undefined && t.marked) {
     var healer = s.players[opts.attacker];
@@ -778,7 +783,8 @@ function tryReaction(s, victimIdx, amount, events, opts) {
 
 function applyOps(s, actor, ops, ctx, events) {
   /* прибавка к урону одна на всё действие: срабатывает на каждый урон, кроме своего */
-  var actionBuff = actor.buff > 0 ? actor.buff : 0;
+  var buffAllowed = !(actor.charId === 'hrom' && ctx && ctx.sourceKind === 'artifact' && ctx.sourceWorld !== 'cyber');
+  var actionBuff = actor.buff > 0 && buffAllowed ? actor.buff : 0;
   var buffUsed = false;
 
   function useBuff() {
@@ -1061,12 +1067,25 @@ function applyOps(s, actor, ops, ctx, events) {
         break;
 
       case 'discardArtifact':
+        if (ctx && ctx.skipDiscardArtifact) break;
         var dcountA = op.n || 1;
         var forcedDiscard = ctx && ctx.discardIndex !== undefined ? ctx.discardIndex : null;
+        var forcedList = ctx && ctx.discardIndices !== undefined ? ctx.discardIndices : null;
         for (var dca = 0; dca < targets.length; dca++) {
           var tdc = s.players[targets[dca]];
           if (!tdc.hand.length) {
             events.push(tdc.name + ': сбрасывать нечего.');
+            continue;
+          }
+          if (forcedList && forcedList.length) {
+            var idxCopy = forcedList.slice().sort(function (a, b) { return b - a; });
+            for (var fi = 0; fi < idxCopy.length && fi < dcountA; fi++) {
+              var fIdx = idxCopy[fi];
+              if (fIdx < 0 || fIdx >= tdc.hand.length) continue;
+              var fDropped = tdc.hand.splice(fIdx, 1)[0];
+              pileArtifact(s, fDropped);
+              events.push(tdc.name + ' сбрасывает ' + artifactById(fDropped).name + '.');
+            }
             continue;
           }
           for (var dcA = 0; dcA < dcountA; dcA++) {
@@ -1219,7 +1238,25 @@ function applyOps(s, actor, ops, ctx, events) {
         actor.noAbilities = 0;
         actor.noArtifacts = 0;
         actor.weakened = 0;
-        events.push(actor.name + ' сбрасывает контроль и запреты.');
+        if (op.all) {
+          actor.noTakeArtifacts = 0;
+          actor.weakenTurns = 0;
+          actor.dot = 0;
+          actor.dotStart = false;
+          actor.tax = 0;
+          actor.forceAttack = null;
+          actor.forceNot = null;
+          actor.restrictTarget = null;
+          actor.restrictArmed = false;
+          actor.noTargetIdx = null;
+          actor.marked = 0;
+          actor.markOwner = null;
+          actor.auditBonus = 0;
+          actor.auditOwner = null;
+          actor.tauntDamage = 0;
+          actor.tauntFrom = null;
+        }
+        events.push(actor.name + ' сбрасывает ' + (op.all ? 'все дебаффы' : 'контроль и запреты') + '.');
         break;
 
       case 'buff':
@@ -1254,6 +1291,25 @@ function applyOps(s, actor, ops, ctx, events) {
         actor.grantedThisAction = true;
         events.push(actor.name + ' получает дополнительное действие.');
         break;
+
+      case 'reflectLast': {
+        var reflectDmg = actor.lastDamage || 0;
+        if (reflectDmg <= 0) {
+          events.push(actor.name + ' ещё не получал урон.');
+          break;
+        }
+        var reflectTgt = ctx && ctx.target !== undefined && ctx.target !== null ? ctx.target : null;
+        var beforeHeal = actor.hp;
+        actor.hp = Math.min(actor.maxHp, actor.hp + reflectDmg);
+        events.push(actor.name + ' возвращает ' + (actor.hp - beforeHeal) + ' здоровья за последний урон.');
+        actor.lastDamage = 0;
+        actor.lastAttacker = null;
+        if (reflectTgt !== null) {
+          events.push('Пьяная траектория: урон ' + reflectDmg + ' направлен в ' + s.players[reflectTgt].name + '.');
+          damage(s, reflectTgt, reflectDmg, events, { attacker: actor.idx, directed: true });
+        }
+        break;
+      }
 
       case 'mark':
         for (var mk = 0; mk < targets.length; mk++) {
@@ -1931,7 +1987,9 @@ function apply(s, actionId, picks) {
 
     var ab = p.abilities[picks.ability];
     if (!ab) return { ok: false, text: 'Нет такой способности.' };
-    if (p.noAbilities > 0) return { ok: false, text: 'Способности запрещены.' };
+    if (p.noAbilities > 0 && !((ab.ops || []).some(function (o) { return o.t === 'purge'; }))) {
+      return { ok: false, text: 'Способности запрещены.' };
+    }
     var def = ab;
     var cost = ab.cost;
     var byTarget = !!ab.byTarget && !!ab.modes;
@@ -1941,6 +1999,15 @@ function apply(s, actionId, picks) {
       def = ab.modes[picks.mode];
       if (!def) return { ok: false, text: 'Нет такого варианта.' };
       cost = def.cost;
+    }
+    if (ab.requireArtifacts && p.hand.length < ab.requireArtifacts) {
+      return { ok: false, text: 'Нужно минимум ' + ab.requireArtifacts + ' артефакта в руке.' };
+    }
+    if (ab.reflectLast) {
+      if (!(p.lastDamage > 0)) return { ok: false, text: 'У Бори пока нет последнего полученного урона.' };
+      if (p.lastAttacker !== null && p.lastAttacker !== undefined && picks.target === p.lastAttacker) {
+        return { ok: false, text: 'Нельзя направить удар в того, кто нанёс последний урон.' };
+      }
     }
     if ((def.ops || []).some(function (o) { return o.t === 'skip'; }) && p.skipGivenThisTurn) {
       return { ok: false, text: 'Пропуск хода уже наложен в этом ходу.' };
@@ -1996,7 +2063,9 @@ function apply(s, actionId, picks) {
         target: needT ? picks.target : null,
         ops: def.ops,
         name: ab.name,
-        excludeId: ab.id
+        excludeId: ab.id,
+        take: ab.chooseDiscardCount || 1,
+        chosenIndices: []
       };
       if (ab.freeAction) s.freeActionPending = p.idx;
 
@@ -2004,12 +2073,42 @@ function apply(s, actionId, picks) {
       return { ok: true, text: events.join(' ') + ' Выберите артефакт для сброса.' };
     }
 
+    if (ab.chooseTargetDiscard && s.humanIdx === p.idx && picks.target !== undefined && picks.target !== null) {
+      var tgtPD = s.players[picks.target];
+      if (tgtPD && tgtPD.hand.length > 1) {
+        var pdAt = p.abilities.indexOf(ab);
+        if (pdAt >= 0) {
+          p.abilities.splice(pdAt, 1);
+          pileAfterUse(s, p, ab);
+        }
+        s.pendingDiscard = {
+          actor: p.idx,
+          target: picks.target,
+          ops: def.ops,
+          name: ab.name,
+          pickFrom: picks.target,
+          excludeId: ab.id
+        };
+        if (ab.freeAction) s.freeActionPending = p.idx;
+        s.events = events;
+        return { ok: true, text: events.join(' ') + ' Выберите, какой артефакт сбросить у цели.' };
+      }
+    }
+
     var discardForChoice = null;
+    var discardListBot = null;
     if (ab.chooseDiscard && p.hand.length > 1) {
-      /* бот сбрасывает самую дешёвую карту */
-      discardForChoice = 0;
-      for (var cdI = 1; cdI < p.hand.length; cdI++) {
-        if (artifactById(p.hand[cdI]).cost < artifactById(p.hand[discardForChoice]).cost) discardForChoice = cdI;
+      /* бот сбрасывает самые дешёвые карты */
+      var botNeed = Math.min(ab.chooseDiscardCount || 1, p.hand.length);
+      var dropPairs = [];
+      for (var cdI = 0; cdI < p.hand.length; cdI++) {
+        dropPairs.push({ i: cdI, cost: artifactById(p.hand[cdI]).cost });
+      }
+      dropPairs.sort(function (a, b) { return a.cost - b.cost; });
+      if (botNeed > 1) {
+        discardListBot = dropPairs.slice(0, botNeed).map(function (x) { return x.i; });
+      } else {
+        discardForChoice = dropPairs[0].i;
       }
     }
 
@@ -2049,7 +2148,8 @@ function apply(s, actionId, picks) {
       applyOps(s, p, def.ops, {
         target: needT ? picks.target : null,
         victim: picks.victim === undefined ? null : picks.victim,
-        discardIndex: discardForChoice === null ? undefined : discardForChoice
+        discardIndex: discardForChoice === null ? undefined : discardForChoice,
+        discardIndices: discardListBot || undefined
       }, events);
     }
     var usedAt = p.abilities.indexOf(ab);
@@ -2090,7 +2190,7 @@ function apply(s, actionId, picks) {
     p.hand.splice(picks.artifact, 1);
     pileArtifact(s, cardId);
     events.push(p.name + ' применяет ' + art.name + '.');
-    applyOps(s, p, art.ops, { target: needTA ? picks.target : null }, events);
+    applyOps(s, p, art.ops, { target: needTA ? picks.target : null, sourceKind: 'artifact', sourceWorld: art.world }, events);
     if (p.comboMode) {
       if (cardId === 'altar') p.comboAltarUsed = true;
       if (cardId === 'neyrostim') p.comboNeuroUsed = true;
@@ -2168,15 +2268,39 @@ function apply(s, actionId, picks) {
     if (!s.pendingDiscard) return { ok: false, text: 'Сейчас нечего выбирать.' };
 
     var pd = s.pendingDiscard;
-    s.pendingDiscard = null;
-
     var pdActor = s.players[pd.actor];
     var pdIdx = Number(picks.artifact);
-    if (isNaN(pdIdx) || pdIdx < 0 || pdIdx >= pdActor.hand.length) {
+    var pdSource = pd.pickFrom !== undefined && pd.pickFrom !== null ? s.players[pd.pickFrom] : pdActor;
+
+    if (isNaN(pdIdx) || pdIdx < 0 || pdIdx >= pdSource.hand.length) {
       return { ok: false, text: 'Нет такого артефакта.' };
     }
 
-    applyOps(s, pdActor, pd.ops, { target: pd.target, discardIndex: pdIdx }, events);
+    var pdTake = pd.take || 1;
+
+    if (pdTake > 1) {
+      if (!pd.chosenIndices) pd.chosenIndices = [];
+      if (pd.chosenIndices.indexOf(pdIdx) >= 0) return { ok: false, text: 'Этот артефакт уже выбран.' };
+      pd.chosenIndices.push(pdIdx);
+      events.push(pdActor.name + ' выбрал ' + artifactById(pdSource.hand[pdIdx]).name + ' для сброса.');
+
+      if (pd.chosenIndices.length < pdTake) {
+        s.events = events;
+        return { ok: true, text: events.join(' ') };
+      }
+
+      s.pendingDiscard = null;
+      applyOps(s, pdActor, pd.ops, { target: pd.target, discardIndices: pd.chosenIndices }, events);
+    } else if (pd.pickFrom !== undefined && pd.pickFrom !== null) {
+      var chosenT = pdSource.hand.splice(pdIdx, 1)[0];
+      pileArtifact(s, chosenT);
+      events.push(pdSource.name + ' сбрасывает ' + artifactById(chosenT).name + '.');
+      s.pendingDiscard = null;
+      applyOps(s, pdActor, pd.ops, { target: pd.target, skipDiscardArtifact: true }, events);
+    } else {
+      s.pendingDiscard = null;
+      applyOps(s, pdActor, pd.ops, { target: pd.target, discardIndex: pdIdx }, events);
+    }
 
     if (s.pendingAbility && !s.pendingAbility.excludeId) {
       s.pendingAbility.excludeId = pd.excludeId || null;
@@ -2595,7 +2719,7 @@ function abilityCandidates(actor, excludeId) {
 }
 
 function findSkipPurge(s, p) {
-  if (p.noAbilities === 0) {
+  if (true) {
     for (var i = 0; i < p.abilities.length; i++) {
       var ab = p.abilities[i];
       var lists = ab.modes ? ab.modes.map(function (m) { return m.ops || []; }) : [ab.ops || []];
@@ -2625,16 +2749,20 @@ function findSkipPurge(s, p) {
 
 /* применяем карту против пропуска */
 function useSkipPurge(s, p, choice, events) {
+  var purgeOps = [];
+
   if (choice.kind === 'ability') {
     var ab = p.abilities[choice.index];
     p.mana -= choice.mana;
     p.abilities.splice(choice.index, 1);
     pileAfterUse(s, p, ab);
+    purgeOps = (ab.modes ? ab.modes[0].ops : ab.ops) || [];
   } else {
     var cardId = p.hand[choice.index];
     p.mental -= choice.mental;
     p.hand.splice(choice.index, 1);
     pileArtifact(s, cardId);
+    purgeOps = (artifactById(cardId).ops) || [];
   }
 
   p.skipNext = 0;
@@ -2642,6 +2770,8 @@ function useSkipPurge(s, p, choice, events) {
   p.noAbilities = 0;
   p.noArtifacts = 0;
   events.push(p.name + ' играет ' + choice.name + ' и не пропускает ход.');
+
+  applyOps(s, p, purgeOps, {}, events);
 }
 
 function nextAlive(s, from) {
@@ -2889,6 +3019,18 @@ function candidates(s, p) {
       return !(cardDef.ops || []).some(function (o) { return o.t === 'skip'; });
     });
   }
+
+  /* Пьяная траектория: только при наличии урона и не в автора урона */
+  out = out.filter(function (c) {
+    if (c.action === 'ability' && c.picks && c.picks.ability !== undefined) {
+      var refAb = p.abilities[c.picks.ability];
+      if (refAb && refAb.reflectLast) {
+        if (!(p.lastDamage > 0)) return false;
+        if (c.picks.target === p.lastAttacker) return false;
+      }
+    }
+    return true;
+  });
 
   /* ловушка: бот не выбирает действия, которые вредят её владельцу */
   if (p.noTargetIdx !== null && p.noTargetIdx !== undefined) {

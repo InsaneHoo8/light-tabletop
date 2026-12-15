@@ -6,6 +6,8 @@
 
 export default {
   rules: [
+    [/^Пропуск хода уже наложен в этом ходу\.$/, 'A turn skip has already been placed this turn.'],
+    [/^(.+) уже наложил пропуск хода в этом ходу\.$/, '$1 already placed a turn skip this turn.'],
     [/^Рука заполнена: способности сверх лимита не возвращаются\.$/, 'Hand is full: abilities beyond the limit are not returned.'],
     [/^Рука заполнена: способности не берутся\.$/, 'Hand is full: no abilities are taken.'],
     [/^Аудит: (.+) получает от (.+) на (\d+) больше урона\.$/, 'Audit: $1 takes $3 more damage from $2.'],

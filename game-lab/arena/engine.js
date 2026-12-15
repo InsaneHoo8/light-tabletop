@@ -194,6 +194,7 @@ function makePlayer(idx, ch, noArtifactLimit) {
     extraActions: 0,
     grantedThisAction: false,
     tookArtifact: false,
+    skipGivenThisTurn: false,
     comboMode: false,
     comboAltarUsed: false,
     comboNeuroUsed: false,
@@ -638,11 +639,17 @@ function applyOps(s, actor, ops, ctx, events) {
         break;
 
       case 'skip': {
+        if (actor.skipGivenThisTurn) {
+          events.push(actor.name + ' уже наложил пропуск хода в этом ходу.');
+          break;
+        }
+
         var skipNames = [];
         for (var sk = 0; sk < targets.length; sk++) {
           s.players[targets[sk]].skipNext = 1;
           skipNames.push(s.players[targets[sk]].name);
         }
+        actor.skipGivenThisTurn = true;
         events.push('Пропуск хода: ' + (skipNames.length ? skipNames.join(', ') + ' пропустит следующий ход.' : 'цели нет.'));
         break;
       }
@@ -1574,6 +1581,9 @@ function apply(s, actionId, picks) {
       if (!def) return { ok: false, text: 'Нет такого варианта.' };
       cost = def.cost;
     }
+    if ((def.ops || []).some(function (o) { return o.t === 'skip'; }) && p.skipGivenThisTurn) {
+      return { ok: false, text: 'Пропуск хода уже наложен в этом ходу.' };
+    }
     if (s.forbidExpensive && cost >= s.forbidExpensive) return { ok: false, text: 'Запретительный указ: карта слишком дорогая.' };
     if (s.forbidAbilityMin && cost >= s.forbidAbilityMin) return { ok: false, text: 'Способности такой стоимости запрещены.' };
     var totalCost = cost + (p.tax || 0);
@@ -1708,6 +1718,9 @@ function apply(s, actionId, picks) {
     if (p.charId === 'omnis' && payMental > 0) payMental = Math.max(0, payMental - 1);
     if (p.charId === 'hrom' && p.shield > 0 && payMental > 0) payMental = Math.max(0, payMental - 1);
       if (s.forbidArtifactMin && art.cost >= s.forbidArtifactMin) return { ok: false, text: 'Артефакты такой цены запрещены.' };
+    if ((art.ops || []).some(function (o) { return o.t === 'skip'; }) && p.skipGivenThisTurn) {
+      return { ok: false, text: 'Пропуск хода уже наложен в этом ходу.' };
+    }
     if (p.mental < payMental) return { ok: false, text: 'Не хватает менталки: нужно ' + payMental + '.' };
     if (hasShieldOp(art) && shieldCardsFull(p)) return { ok: false, text: 'Щит уже активен, новую карту щита ставить нельзя.' };
     var needTA = needsTarget(art);
@@ -2057,6 +2070,7 @@ function resetTurnStart(p) {
   p.passiveUsed = {};
   p.grantedThisAction = false;
   p.tookArtifact = false;
+  p.skipGivenThisTurn = false;
   if (p.restrictTarget !== null) p.restrictArmed = true;
   if (p.reduceTurns > 0) {
     p.reduceTurns--;
@@ -2500,6 +2514,18 @@ function candidates(s, p) {
   if (!p.tookArtifact && !p.noTakeArtifacts && (s.deck.length || s.oldDiscard.length || s.newDiscard.length) && p.hand.length < p.artifactLimit) {
     /* взятие артефакта не тратит действие, поэтому бот ценит его выше */
     out.push({ action: 'take', picks: {}, score: 3.4 });
+  }
+
+  /* один пропуск за ход: бот не выбирает вторую карту с пропуском */
+  if (p.skipGivenThisTurn) {
+    out = out.filter(function (c) {
+      var cardDef = null;
+      if (c.action === 'ability' && c.picks && c.picks.ability !== undefined) cardDef = p.abilities[c.picks.ability];
+      if (c.action === 'useArtifact' && c.picks && c.picks.artifact !== undefined) cardDef = artifactById(p.hand[c.picks.artifact]);
+      if (!cardDef) return true;
+      if (cardDef.modes) return true;
+      return !(cardDef.ops || []).some(function (o) { return o.t === 'skip'; });
+    });
   }
 
   /* ловушка: бот не выбирает действия, которые вредят её владельцу */

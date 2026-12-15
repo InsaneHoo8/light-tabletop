@@ -922,6 +922,7 @@ var CHARACTERS = [
         "name": "Peace Enforcement",
         "cost": 4,
         "target": true,
+        "freeAction": true,
         "desc": "The target skips its next turn, deals damage equal to the health difference, up to 8",
         "ops": [
           {
@@ -1569,6 +1570,7 @@ var CHARACTERS = [
         "name": "Overload",
         "cost": 2,
         "target": true,
+        "freeAction": true,
         "desc": "The target skips its next turn",
         "ops": [
           {
@@ -1849,6 +1851,7 @@ var CHARACTERS = [
         "name": "Illusion of Pain",
         "cost": 3,
         "target": true,
+        "freeAction": true,
         "desc": "The target skips its next turn, deals 3 damage to the chosen target",
         "ops": [
           {
@@ -2100,12 +2103,12 @@ var ARTIFACTS = [
     "world": "cyber",
     "cost": 3,
     "trade": 3,
-    "desc": "Deals 2 damage to everyone else",
+    "desc": "Deals 3 damage to everyone else",
     "ops": [
       {
         "t": "dmg",
         "who": "others",
-        "n": 2
+        "n": 3
       }
     ]
   },
@@ -2138,7 +2141,8 @@ var ARTIFACTS = [
         "who": "target"
       }
     ],
-    "target": true
+    "target": true,
+    "freeAction": true
   },
   {
     "id": "glushilka",
@@ -2153,7 +2157,8 @@ var ARTIFACTS = [
         "who": "target"
       }
     ],
-    "target": true
+    "target": true,
+    "freeAction": true
   },
   {
     "id": "neyrostim",
@@ -2337,7 +2342,8 @@ var ARTIFACTS = [
         "n": -2
       }
     ],
-    "target": true
+    "target": true,
+    "freeAction": true
   },
   {
     "id": "dedlayn",

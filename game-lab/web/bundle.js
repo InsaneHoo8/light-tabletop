@@ -118,7 +118,7 @@ var CHARACTERS = [
       { id: 'mirny', name: 'Мирный договор', cost: 1, target: true, desc: 'цель не может атаковать вас на своём ходу, а вы не можете бить её на следующем своём', ops: [{ t: 'noAttack', who: 'target' }, { t: 'mirrorRestrict', who: 'target' }] },
       { id: 'sankcii', name: 'Пакет санкций', cost: 2, target: true, desc: 'один урон, цель теряет две менталки, две энергии, не может применять артефакты и брать их из колоды', ops: [{ t: 'dmg', who: 'target', n: 1 }, { t: 'mental', who: 'target', n: -2 }, { t: 'energy', who: 'target', n: -2 }, { t: 'noArtifacts', who: 'target' }, { t: 'noTakeArtifacts', who: 'target' }] },
       { id: 'byurokrat', name: 'Бюрократический ад', cost: 2, target: true, desc: 'цель сбрасывает способность и артефакт, а если у неё их нет — получает пять урона', ops: [{ t: 'discardOrDamage', who: 'target', n: 5 }] },
-      { id: 'prinuzhdenie', name: 'Принуждение к миру', cost: 4, target: true, desc: 'пропуск хода; если у цели больше здоровья, она получает разницу до восьми', ops: [{ t: 'skip', who: 'target' }, { t: 'dmgDiff', who: 'target', max: 8 }] },
+      { id: 'prinuzhdenie', name: 'Принуждение к миру', cost: 4, target: true, freeAction: true, desc: 'не расходует действие; пропуск хода; если у цели больше здоровья, она получает разницу до восьми', ops: [{ t: 'skip', who: 'target' }, { t: 'dmgDiff', who: 'target', max: 8 }] },
       { id: 'raspil', name: 'Распил бюджета', cost: 1, desc: 'сбрасывает артефакт, даёт четыре энергии, две менталки и два здоровья', ops: [{ t: 'discardArtifact', who: 'self' }, { t: 'energy', who: 'self', n: 4 }, { t: 'mental', who: 'self', n: 2 }, { t: 'heal', who: 'self', n: 2 }], chooseDiscard: true },
       { id: 'ukaz', name: 'Запретительный указ', cost: 3, desc: 'до вашего следующего хода нельзя играть способности и артефакты стоимостью 2 и выше', ops: [{ t: 'forbidBig', abilityMin: 2, artifactMin: 2 }] }
     ]
@@ -184,7 +184,7 @@ var CHARACTERS = [
       { id: 'scan', name: 'Аналитический скан', cost: 1, target: true, desc: 'цель теряет две менталки; вы видите и артефакты, и способности цели', ops: [{ t: 'mental', who: 'target', n: -2 }, { t: 'look', who: 'target' }] },
       { id: 'pole', name: 'Силовое поле', cost: 2, desc: 'шесть единиц щита', ops: [{ t: 'shield', n: 6 }] },
       { id: 'deinteg', name: 'Дезинтеграция', cost: 4, target: true, desc: 'шесть урона сквозь щит', ops: [{ t: 'dmg', who: 'target', n: 6, pierce: true }] },
-      { id: 'peregruzka', name: 'Перегрузка систем', cost: 2, target: true, desc: 'цель пропускает свой следующий ход', ops: [{ t: 'skip', who: 'target' }] },
+      { id: 'peregruzka', name: 'Перегрузка систем', cost: 2, target: true, freeAction: true, desc: 'не расходует действие; цель пропускает свой следующий ход', ops: [{ t: 'skip', who: 'target' }] },
       { id: 'pereliv', name: 'Энергетический перелив', cost: 0, desc: 'две менталки в три энергии или две энергии в три менталки, плюс дополнительное действие', modes: [{ label: 'менталка в энергию', cost: 0, ops: [{ t: 'mental', who: 'self', n: -2 }, { t: 'energy', who: 'self', n: 3 }, { t: 'extraAction', n: 1 }] }, { label: 'энергия в менталку', cost: 0, ops: [{ t: 'energy', who: 'self', n: -2 }, { t: 'mental', who: 'self', n: 3 }, { t: 'extraAction', n: 1 }] }] },
       { id: 'fazovyi', name: 'Фазовый сдвиг', cost: 2, reaction: true, desc: 'реакция: полностью игнорирует входящий урон без затрат менталки', ops: [{ t: 'negate' }] },
       { id: 'turel', name: 'Плазменная турель', cost: 3, desc: 'по три урона обоим соседям', ops: [{ t: 'dmg', who: 'neighbors', n: 3 }] },
@@ -212,7 +212,7 @@ var CHARACTERS = [
     text: 'Рожденная в туманностях Арк Риона, она не имеет тела в привычном смысле — ее оболочка постоянно меняет форму, подстраиваясь под окружающую энергию. Эт Кора общается мыслями, проникая в чужой разум.',
     abilities: [
       { id: 'psi', name: 'Психический всплеск', cost: 2, target: true, desc: 'три урона менталке цели, два здоровью и кража одной способности', ops: [{ t: 'mental', who: 'target', n: -3 }, { t: 'dmg', who: 'target', n: 2 }, { t: 'stealAbility', who: 'target', n: 1 }] },
-      { id: 'boli', name: 'Иллюзия боли', cost: 3, target: true, desc: 'пропуск хода и три урона', ops: [{ t: 'skip', who: 'target' }, { t: 'dmg', who: 'target', n: 3 }] },
+      { id: 'boli', name: 'Иллюзия боли', cost: 3, target: true, freeAction: true, desc: 'не расходует действие; пропуск хода и три урона', ops: [{ t: 'skip', who: 'target' }, { t: 'dmg', who: 'target', n: 3 }] },
       { id: 'klinok', name: 'Ментальный клинок', cost: 2, target: true, desc: 'пять урона сквозь щит', ops: [{ t: 'dmg', who: 'target', n: 5, pierce: true }] },
       { id: 'volna', name: 'Волна ужаса', cost: 4, desc: 'по три урона всем, минус энергия и кража способности у каждого', ops: [{ t: 'dmg', who: 'others', n: 3 }, { t: 'energy', who: 'others', n: -1 }, { t: 'stealAbility', who: 'others', n: 1 }] },
       { id: 'kontrol', name: 'Контроль разума', cost: 3, target: true, desc: 'либо выбранный игрок бьёт того, кого вы укажете, на 2 больше; либо 3 урона и кража способности с артефактом', modes: [
@@ -242,11 +242,11 @@ var ARTIFACTS = [
   art('altar', 'Жертвенный алтарь', 'fantasy', 3, 'теряете пять здоровья, получаете пять энергии и три действия', [{ t: 'dmg', who: 'self', n: 5, pierce: true }, { t: 'energy', who: 'self', n: 5 }, { t: 'extraAction', n: 3 }]),
 
   /* Киберпанк */
-  art('roy', 'Рой дронов', 'cyber', 3, 'два урона всем остальным', [{ t: 'dmg', who: 'others', n: 2 }]),
+  art('roy', 'Рой дронов', 'cyber', 3, 'три урона всем остальным', [{ t: 'dmg', who: 'others', n: 3 }]),
   art('energocell', 'Энергоячейка', 'cyber', 1, 'четыре энергии себе, не тратит ход', [{ t: 'energy', who: 'self', n: 4 }], { freeAction: true }),
-  art('zamorozka', 'Протокол «Заморозка»', 'cyber', 2, 'цель пропускает ход', [{ t: 'skip', who: 'target' }], { target: true }),
-  art('glushilka', 'Глушилка связи', 'cyber', 2, 'цель не может применять способности', [{ t: 'noAbilities', who: 'target' }], { target: true }),
-  art('neyrostim', 'Нейростимулятор', 'cyber', 2, 'два действия после этого', [{ t: 'extraAction', n: 2 }], { mentalCost: 2 }),
+  art('zamorozka', 'Протокол «Заморозка»', 'cyber', 2, 'не тратит ход; цель пропускает ход', [{ t: 'skip', who: 'target' }], { target: true, freeAction: true }),
+  art('glushilka', 'Глушилка связи', 'cyber', 2, 'не тратит ход; цель не может применять способности', [{ t: 'noAbilities', who: 'target' }], { target: true, freeAction: true }),
+  art('neyrostim', 'Нейростимулятор', 'cyber', 2, 'даёт +2 действия на ход', [{ t: 'extraAction', n: 2 }], { mentalCost: 2 }),
   art('bekdor', 'Бэкдор', 'cyber', 2, 'возвращает до двух способностей из сброса в руку, но не выше лимита руки; не тратит ход', [{ t: 'returnAbility', n: 2 }], { freeAction: true }),
 
   /* Космос */
@@ -260,7 +260,7 @@ var ARTIFACTS = [
   /* Земля 404 */
   art('uvolnenie', 'Увольнение', 'earth404', 3, 'три урона и минус три энергии', [{ t: 'dmg', who: 'target', n: 3 }, { t: 'energy', who: 'target', n: -3 }], { target: true }),
   art('autsors', 'Аутсорсинг здоровья', 'earth404', 2, 'восстанавливает пять здоровья', [{ t: 'heal', who: 'self', n: 5 }]),
-  art('sozvon', 'Бесконечный созвон', 'earth404', 2, 'пропуск хода и минус две энергии', [{ t: 'skip', who: 'target' }, { t: 'energy', who: 'target', n: -2 }], { target: true }),
+  art('sozvon', 'Бесконечный созвон', 'earth404', 2, 'не тратит ход; пропуск хода и минус две энергии', [{ t: 'skip', who: 'target' }, { t: 'energy', who: 'target', n: -2 }], { target: true, freeAction: true }),
   art('dedlayn', 'Горящий дедлайн', 'earth404', 2, 'три урона, а если у цели два артефакта и больше — пять', [{ t: 'dmgBonusArtifacts', who: 'target', base: 3, bonus: 2, need: 2 }], { target: true }),
   art('espresso', 'Двойной эспрессо', 'earth404', 1, 'две энергии и снимает пропуск, не тратит ход', [{ t: 'energy', who: 'self', n: 2 }, { t: 'purge' }], { freeAction: true }),
   art('otzyv', 'Токсичный отзыв', 'earth404', 1, 'минус две менталки и одна энергия у цели', [{ t: 'mental', who: 'target', n: -2 }, { t: 'energy', who: 'target', n: -1 }], { target: true })
@@ -528,6 +528,7 @@ function makePlayer(idx, ch, noArtifactLimit) {
     extraActions: 0,
     grantedThisAction: false,
     tookArtifact: false,
+    skipGivenThisTurn: false,
     comboMode: false,
     comboAltarUsed: false,
     comboNeuroUsed: false,
@@ -972,11 +973,17 @@ function applyOps(s, actor, ops, ctx, events) {
         break;
 
       case 'skip': {
+        if (actor.skipGivenThisTurn) {
+          events.push(actor.name + ' уже наложил пропуск хода в этом ходу.');
+          break;
+        }
+
         var skipNames = [];
         for (var sk = 0; sk < targets.length; sk++) {
           s.players[targets[sk]].skipNext = 1;
           skipNames.push(s.players[targets[sk]].name);
         }
+        actor.skipGivenThisTurn = true;
         events.push('Пропуск хода: ' + (skipNames.length ? skipNames.join(', ') + ' пропустит следующий ход.' : 'цели нет.'));
         break;
       }
@@ -1908,6 +1915,9 @@ function apply(s, actionId, picks) {
       if (!def) return { ok: false, text: 'Нет такого варианта.' };
       cost = def.cost;
     }
+    if ((def.ops || []).some(function (o) { return o.t === 'skip'; }) && p.skipGivenThisTurn) {
+      return { ok: false, text: 'Пропуск хода уже наложен в этом ходу.' };
+    }
     if (s.forbidExpensive && cost >= s.forbidExpensive) return { ok: false, text: 'Запретительный указ: карта слишком дорогая.' };
     if (s.forbidAbilityMin && cost >= s.forbidAbilityMin) return { ok: false, text: 'Способности такой стоимости запрещены.' };
     var totalCost = cost + (p.tax || 0);
@@ -2042,6 +2052,9 @@ function apply(s, actionId, picks) {
     if (p.charId === 'omnis' && payMental > 0) payMental = Math.max(0, payMental - 1);
     if (p.charId === 'hrom' && p.shield > 0 && payMental > 0) payMental = Math.max(0, payMental - 1);
       if (s.forbidArtifactMin && art.cost >= s.forbidArtifactMin) return { ok: false, text: 'Артефакты такой цены запрещены.' };
+    if ((art.ops || []).some(function (o) { return o.t === 'skip'; }) && p.skipGivenThisTurn) {
+      return { ok: false, text: 'Пропуск хода уже наложен в этом ходу.' };
+    }
     if (p.mental < payMental) return { ok: false, text: 'Не хватает менталки: нужно ' + payMental + '.' };
     if (hasShieldOp(art) && shieldCardsFull(p)) return { ok: false, text: 'Щит уже активен, новую карту щита ставить нельзя.' };
     var needTA = needsTarget(art);
@@ -2391,6 +2404,7 @@ function resetTurnStart(p) {
   p.passiveUsed = {};
   p.grantedThisAction = false;
   p.tookArtifact = false;
+  p.skipGivenThisTurn = false;
   if (p.restrictTarget !== null) p.restrictArmed = true;
   if (p.reduceTurns > 0) {
     p.reduceTurns--;
@@ -2834,6 +2848,18 @@ function candidates(s, p) {
   if (!p.tookArtifact && !p.noTakeArtifacts && (s.deck.length || s.oldDiscard.length || s.newDiscard.length) && p.hand.length < p.artifactLimit) {
     /* взятие артефакта не тратит действие, поэтому бот ценит его выше */
     out.push({ action: 'take', picks: {}, score: 3.4 });
+  }
+
+  /* один пропуск за ход: бот не выбирает вторую карту с пропуском */
+  if (p.skipGivenThisTurn) {
+    out = out.filter(function (c) {
+      var cardDef = null;
+      if (c.action === 'ability' && c.picks && c.picks.ability !== undefined) cardDef = p.abilities[c.picks.ability];
+      if (c.action === 'useArtifact' && c.picks && c.picks.artifact !== undefined) cardDef = artifactById(p.hand[c.picks.artifact]);
+      if (!cardDef) return true;
+      if (cardDef.modes) return true;
+      return !(cardDef.ops || []).some(function (o) { return o.t === 'skip'; });
+    });
   }
 
   /* ловушка: бот не выбирает действия, которые вредят её владельцу */

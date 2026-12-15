@@ -1,50 +1,99 @@
-/* Текст справочных страниц и главного меню доступен с клавиатуры:
-   Tab и Shift+Tab проходят по заголовкам, абзацам, пунктам и строкам таблиц.
-   Строка таблицы читается как единый текст: «Здоровье 25», а не просто «строка». */
+/* Клавиатурное чтение текста: Tab и Shift+Tab переходят по элементам
+   и зачитывают их содержимое через живую область объявлений. */
 
 (function () {
-  function rowText(tr) {
-    var parts = [];
-    for (var i = 0; i < tr.children.length; i++) {
-      var text = (tr.children[i].textContent || '').replace(/\s+/g, ' ').trim();
-      if (text) parts.push(text);
-    }
-    return parts.join(', ');
+  var announceTimer = null;
+
+  function clean(text) {
+    return String(text || '').replace(/\s+/g, ' ').trim();
   }
 
-  function makeCellReadable(tr) {
-    if (!tr.children.length) return;
-    for (var i = 0; i < tr.children.length; i++) {
-      if (tr.children[i].hasAttribute('tabindex')) tr.children[i].removeAttribute('tabindex');
-    }
-    var cell = tr.children[0];
-    cell.setAttribute('tabindex', '0');
-    cell.setAttribute('aria-label', rowText(tr));
+  function isVisible(el) {
+    if (!el || el.disabled) return false;
+    if (el.closest && el.closest('[hidden]')) return false;
+    var rects = el.getClientRects();
+    return rects.length > 0;
   }
 
+  function speak(el) {
+    var ann = document.getElementById('announce');
+    if (!ann) return;
+    var text = el.getAttribute('aria-label') || clean(el.textContent);
+    if (!text) return;
+
+    ann.textContent = '';
+    clearTimeout(announceTimer);
+    announceTimer = setTimeout(function () {
+      ann.textContent = text;
+    }, 40);
+  }
+
+  function collect() {
+    var selector = 'a[href], button, summary, input, select, textarea, [tabindex="0"]';
+    var all = document.querySelectorAll(selector);
+    var list = [];
+    for (var i = 0; i < all.length; i++) {
+      if (list.indexOf(all[i]) >= 0) continue;
+      if (isVisible(all[i])) list.push(all[i]);
+    }
+    return list;
+  }
+
+  function isNativeControl(el) {
+    var tag = el.tagName;
+    return tag === 'BUTTON' || tag === 'A' || tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA' || tag === 'SUMMARY';
+  }
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Tab' || e.ctrlKey || e.altKey || e.metaKey) return;
+
+    var list = collect();
+    if (!list.length) return;
+
+    e.preventDefault();
+
+    var current = list.indexOf(document.activeElement);
+    var dir = e.shiftKey ? -1 : 1;
+    var next;
+    if (current < 0) next = dir > 0 ? 0 : list.length - 1;
+    else next = (current + dir + list.length) % list.length;
+
+    var el = list[next];
+
+    /* у переносимого фокуса убираем лишние tabindex, чтобы браузер не спорил */
+    el.focus({ preventScroll: false });
+
+    /* для обычного текста озвучиваем через живую область, для кнопок и ссылок
+       хватает самого фокуса, но подстрахуемся только текстом */
+    /* озвучиваем сами: так текст читается надёжнее, чем одним фокусом */
+    if (el.tagName !== 'INPUT' && el.tagName !== 'SELECT' && el.tagName !== 'TEXTAREA') speak(el);
+  });
+
+  /* ---------- подготовка страниц ---------- */
   function enhance(root) {
     if (!root) return;
 
     var selector = 'h1, h2, h3, h4, p, li, caption, summary';
     var nodes = root.querySelectorAll(selector);
-
     for (var i = 0; i < nodes.length; i++) {
       var node = nodes[i];
       if (node.hasAttribute('tabindex')) continue;
       node.setAttribute('tabindex', '0');
     }
 
-    /* строки таблиц: фокус на первую ячейку, диктор читает всю строку */
     var rows = root.querySelectorAll('tbody tr');
     for (var r = 0; r < rows.length; r++) {
-      if (rows[r].hasAttribute('tabindex')) rows[r].removeAttribute('tabindex');
-      makeCellReadable(rows[r]);
-    }
-
-    /* ссылки тоже читаются при фокусе */
-    var links = root.querySelectorAll('a');
-    for (var l = 0; l < links.length; l++) {
-      if (!links[l].hasAttribute('tabindex')) links[l].setAttribute('tabindex', '0');
+      var tr = rows[r];
+      if (tr.hasAttribute('tabindex')) tr.removeAttribute('tabindex');
+      if (!tr.children.length) continue;
+      var parts = [];
+      for (var c = 0; c < tr.children.length; c++) {
+        var text = clean(tr.children[c].textContent);
+        if (text) parts.push(text);
+      }
+      var cell = tr.children[0];
+      cell.setAttribute('tabindex', '0');
+      cell.setAttribute('aria-label', parts.join(', '));
     }
   }
 

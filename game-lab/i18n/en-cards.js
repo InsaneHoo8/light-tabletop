@@ -2,7 +2,7 @@ export default {
   characters: {
     mirai: {
       full: 'Corporate Manipulator Mirai',
-      passive: 'Once per turn, exchanges one artifact with any player without spending an action. Takes cyberpunk artifacts first.',
+      passive: 'Once per turn, exchanges one artifact with any player without spending an action.',
       text: 'Mirai is a top manager on the board of the NeonTek corporation, used to turning war into a profitable business. To her the battlefield is just an open market full of aggressive competitors, whom it is easier to bankrupt or set against each other than to kill personally.'
     },
     hrom: {

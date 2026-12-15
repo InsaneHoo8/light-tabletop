@@ -11,6 +11,17 @@
   function isVisible(el) {
     if (!el || el.disabled) return false;
     if (el.closest && el.closest('[hidden]')) return false;
+
+    /* содержимое закрытого details недоступно, кроме его summary */
+    var det = el.closest ? el.closest('details') : null;
+    while (det) {
+      if (!det.open) {
+        var sum = det.querySelector(':scope > summary');
+        if (el !== sum) return false;
+      }
+      det = det.parentElement ? det.parentElement.closest('details') : null;
+    }
+
     var rects = el.getClientRects();
     return rects.length > 0;
   }
@@ -60,8 +71,13 @@
 
     var el = list[next];
 
-    /* у переносимого фокуса убираем лишние tabindex, чтобы браузер не спорил */
-    el.focus({ preventScroll: false });
+    /* если элемент не принимает фокус, идём дальше по кругу */
+    for (var tries = 0; tries < list.length; tries++) {
+      el.focus({ preventScroll: false });
+      if (document.activeElement === el) break;
+      next = (next + dir + list.length) % list.length;
+      el = list[next];
+    }
 
     /* для обычного текста озвучиваем через живую область, для кнопок и ссылок
        хватает самого фокуса, но подстрахуемся только текстом */

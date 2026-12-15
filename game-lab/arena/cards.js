@@ -230,7 +230,7 @@ var ARTIFACTS = [
   art('zamorozka', 'Протокол «Заморозка»', 'cyber', 2, 'цель пропускает ход', [{ t: 'skip', who: 'target' }], { target: true }),
   art('glushilka', 'Глушилка связи', 'cyber', 2, 'цель не может применять способности', [{ t: 'noAbilities', who: 'target' }], { target: true }),
   art('neyrostim', 'Нейростимулятор', 'cyber', 2, 'два действия после этого', [{ t: 'extraAction', n: 2 }], { mentalCost: 2 }),
-  art('bekdor', 'Бэкдор', 'cyber', 2, 'возвращает две способности из сброса в руку, не тратит ход', [{ t: 'returnAbility', n: 2 }], { freeAction: true }),
+  art('bekdor', 'Бэкдор', 'cyber', 2, 'возвращает до двух способностей из сброса в руку, но не выше лимита руки; не тратит ход', [{ t: 'returnAbility', n: 2 }], { freeAction: true }),
 
   /* Космос */
   art('railgun', 'Рельсотрон', 'space', 2, 'четыре урона сквозь щит', [{ t: 'dmg', who: 'target', n: 4, pierce: true }], { target: true }),

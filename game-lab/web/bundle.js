@@ -247,7 +247,7 @@ var ARTIFACTS = [
   art('zamorozka', 'Протокол «Заморозка»', 'cyber', 2, 'цель пропускает ход', [{ t: 'skip', who: 'target' }], { target: true }),
   art('glushilka', 'Глушилка связи', 'cyber', 2, 'цель не может применять способности', [{ t: 'noAbilities', who: 'target' }], { target: true }),
   art('neyrostim', 'Нейростимулятор', 'cyber', 2, 'два действия после этого', [{ t: 'extraAction', n: 2 }], { mentalCost: 2 }),
-  art('bekdor', 'Бэкдор', 'cyber', 2, 'возвращает две способности из сброса в руку, не тратит ход', [{ t: 'returnAbility', n: 2 }], { freeAction: true }),
+  art('bekdor', 'Бэкдор', 'cyber', 2, 'возвращает до двух способностей из сброса в руку, но не выше лимита руки; не тратит ход', [{ t: 'returnAbility', n: 2 }], { freeAction: true }),
 
   /* Космос */
   art('railgun', 'Рельсотрон', 'space', 2, 'четыре урона сквозь щит', [{ t: 'dmg', who: 'target', n: 4, pierce: true }], { target: true }),
@@ -1129,6 +1129,10 @@ function applyOps(s, actor, ops, ctx, events) {
       case 'returnAbility':
         for (var ra = 0; ra < op.n; ra++) {
           if (!actor.oldDiscard.length) break;
+          if (actor.abilities.length >= actor.handLimit) {
+            events.push('Рука заполнена: способности сверх лимита не возвращаются.');
+            break;
+          }
           var back = actor.oldDiscard.pop();
           actor.abilities.push(back);
           events.push(actor.name + ' возвращает способность «' + back.name + '» в руку.');
@@ -1137,20 +1141,27 @@ function applyOps(s, actor, ops, ctx, events) {
 
       case 'chooseAbility': {
         var cands = abilityCandidates(actor);
+        var freeSlots = actor.handLimit - actor.abilities.length;
+        var wantCount = Math.min(op.n || 1, Math.max(0, freeSlots));
 
         if (!cands.length) {
           events.push(actor.name + ': выбирать не из чего.');
           break;
         }
 
+        if (wantCount <= 0) {
+          events.push('Рука заполнена: способности не берутся.');
+          break;
+        }
+
         if (s.humanIdx === actor.idx) {
-          s.pendingAbility = { actor: actor.idx, take: op.n || 1, chosen: 0, excludeId: null };
+          s.pendingAbility = { actor: actor.idx, take: wantCount, chosen: 0, excludeId: null };
           events.push(actor.name + ' смотрит, какие способности можно взять.');
           break;
         }
 
         /* бот берёт первые попавшиеся из пула, затем из сбросов */
-        for (var ca = 0; ca < (op.n || 1); ca++) {
+        for (var ca = 0; ca < wantCount; ca++) {
           var candList = abilityCandidates(actor, null);
           if (!candList.length) break;
           var pickC = candList[0];
@@ -2172,7 +2183,9 @@ function apply(s, actionId, picks) {
     events.push(p.name + ' берёт «' + paPick.card.name + '» из ' + paPick.sourceName + '.');
 
     pa.chosen++;
-    if (pa.chosen >= pa.take || !abilityCandidates(p, pa.excludeId).length) s.pendingAbility = null;
+    if (pa.chosen >= pa.take || p.abilities.length >= p.handLimit || !abilityCandidates(p, pa.excludeId).length) {
+      s.pendingAbility = null;
+    }
   } else if (actionId === 'targetChoice') {
     if (!s.pendingChoice) return { ok: false, text: 'Сейчас нечего решать.' };
 

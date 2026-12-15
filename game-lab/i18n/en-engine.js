@@ -6,6 +6,8 @@
 
 export default {
   rules: [
+    [/^Рука заполнена: способности сверх лимита не возвращаются\.$/, 'Hand is full: abilities beyond the limit are not returned.'],
+    [/^Рука заполнена: способности не берутся\.$/, 'Hand is full: no abilities are taken.'],
     [/^Аудит: (.+) получает от (.+) на (\d+) больше урона\.$/, 'Audit: $1 takes $3 more damage from $2.'],
     [/^Аудит: урон по (.+) увеличен на (\d+)\.$/, 'Audit: damage to $1 is increased by $2.'],
     [/^(.+) забирает (\d+) менталки у (.+)\.$/, '$1 steals $2 mental from $3.'],

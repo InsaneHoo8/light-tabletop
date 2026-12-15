@@ -513,6 +513,8 @@
     if (q.noTakeArtifacts > 0) list.push('cannot take artifacts from the deck');
     if (q.tax > 0) list.push('cards cost more by ' + q.tax);
     if (q.blockNext > 0) list.push('all of the next incoming damage is blocked until your next turn');
+    if (q.mutated) list.push('mutation: deals and takes 2 less');
+    if (q.smoke) list.push('smoke bomb: cannot be hit by basic attacks or abilities');
     if (q.extraActions > 0) list.push('extra actions: ' + q.extraActions);
 
     if (q.forceAttack !== null && q.forceAttack !== undefined) {
@@ -810,7 +812,24 @@
         var side = t === nbOrder[0] ? 'left' : 'right';
         return {
           label: state.players[t].name + ', ' + side + ', ' + state.players[t].hp + ' ' + healthWord(state.players[t].hp) + ' of ' + state.players[t].maxHp,
-          run: function () { doApply('attack', { target: t }); }
+          run: function () {
+            var meP = state.players[human];
+            var targetP = state.players[t];
+            if (meP.charId === 'zhulien' && targetP.hand.length > 0) {
+              menu([
+                {
+                  label: 'Strike — normal damage',
+                  run: function () { doApply('attack', { target: t }); }
+                },
+                {
+                  label: '1 damage and steal an artifact',
+                  run: function () { doApply('attack', { target: t, steal: true }); }
+                }
+              ], 'How to attack: ' + targetP.acc);
+              return;
+            }
+            doApply('attack', { target: t });
+          }
         };
       }), 'Who to attack?');
       return;

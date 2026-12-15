@@ -556,6 +556,8 @@
     if (q.noTakeArtifacts > 0) list.push('нельзя брать артефакты из колоды');
     if (q.tax > 0) list.push('карты дороже на ' + q.tax);
     if (q.blockNext > 0) list.push('весь следующий полученный урон будет заблокирован до вашего следующего хода');
+    if (q.mutated) list.push('мутация: наносит и получает на 2 меньше');
+    if (q.smoke) list.push('дымовая шашка: не достать обычной атакой и способностями');
     if (q.extraActions > 0) list.push('ещё действий: ' + q.extraActions);
 
     if (q.forceAttack !== null && q.forceAttack !== undefined) {
@@ -853,7 +855,24 @@
         var side = t === nbOrder[0] ? 'слева' : 'справа';
         return {
           label: state.players[t].name + ', ' + side + ', ' + state.players[t].hp + ' ' + healthWord(state.players[t].hp) + ' из ' + state.players[t].maxHp,
-          run: function () { doApply('attack', { target: t }); }
+          run: function () {
+            var meP = state.players[human];
+            var targetP = state.players[t];
+            if (meP.charId === 'zhulien' && targetP.hand.length > 0) {
+              menu([
+                {
+                  label: 'Ударить — обычный урон',
+                  run: function () { doApply('attack', { target: t }); }
+                },
+                {
+                  label: '1 урон и украсть артефакт',
+                  run: function () { doApply('attack', { target: t, steal: true }); }
+                }
+              ], 'Как атаковать: ' + targetP.acc);
+              return;
+            }
+            doApply('attack', { target: t });
+          }
         };
       }), 'Кого атаковать?');
       return;

@@ -51,6 +51,8 @@ function translateAbilities(list) {
 }
 
 const MODE_LABELS = {
+  'на себя': 'on yourself',
+  'на цель': 'on a target',
   'цель отдаёт ресурсы': 'the target gives up resources',
   'цель получает шесть урона': 'the target takes six damage',
   'три урона всем остальным': 'three damage to everyone else',

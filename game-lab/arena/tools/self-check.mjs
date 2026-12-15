@@ -70,7 +70,7 @@ check('по шесть артефактов на мир', Object.keys(D.WORLDS).
   s.phase = 'main';
   p.mana = 20;
   E.apply(s, 'ability', { ability: 0 });
-  check('щиты не стакаются', afterFirst === 6 && p.shield === 6, String(afterFirst) + ' -> ' + String(p.shield));
+  check('щиты не стакаются', afterFirst === 5 && p.shield === 5, String(afterFirst) + ' -> ' + String(p.shield));
 }
 
 /* --- пробивающий урон --- */

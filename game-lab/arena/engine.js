@@ -286,7 +286,34 @@ function damage(s, targetIdx, amount, events, opts) {
   var t = s.players[targetIdx];
   if (!t || !t.alive || amount <= 0) return 0;
 
+  /* источник урона */
+  var srcKind = opts.sourceKind;
+  if (!srcKind && opts.attacker !== undefined && opts.attacker !== null) {
+    var srcP = s.players[opts.attacker];
+    srcKind = srcP && srcP._actingKind ? srcP._actingKind : 'ability';
+  }
+  srcKind = srcKind || 'ability';
+
+  /* Дымовая шашка */
+  if (t.smoke && srcKind !== 'artifact') {
+    events.push('Дымовая шашка: удар не достигает ' + t.acc + '.');
+    return 0;
+  }
+
   var dmg = amount;
+
+  /* Мутация */
+  if (opts.attacker !== undefined && opts.attacker !== null) {
+    var mutP = s.players[opts.attacker];
+    if (mutP && mutP.mutated) {
+      dmg = Math.max(1, dmg - 2);
+      events.push('Мутация: ' + mutP.name + ' бьёт на 2 слабее.');
+    }
+  }
+  if (t.mutated) {
+    dmg = Math.max(1, dmg - 2);
+    events.push('Мутация: ' + t.name + ' получает на 2 меньше.');
+  }
 
   /* Григорий: три артефакта в руке — получает на единицу меньше */
 
@@ -421,8 +448,7 @@ function tryReaction(s, victimIdx, amount, events, opts) {
       return 0;
     }
     if (ab.id === 'fazovyi') {
-      v.mental = Math.max(0, v.mental - 2);
-      events.push(v.name + ' полностью игнорирует урон, теряя две менталки.');
+      events.push(v.name + ' отменяет полученный урон.');
       return 0;
     }
     if (ab.id === 'parirovanie') {
@@ -569,7 +595,7 @@ function applyOps(s, actor, ops, ctx, events) {
           if (!th.alive) continue;
           var healAmount = amount;
           if (op.lowHp !== undefined && th.hp <= op.lowHp) healAmount = op.lowN;
-          if (th.charId === 'grog' && th.hp <= 11) healAmount += 1;
+          if (th.charId === 'grog' && th.hp <= 12) healAmount += 1;
           if (th.charId === 'grigori' && th.hand.length >= 4) healAmount += 1;
           var beforeH = th.hp;
           th.hp = Math.min(th.maxHp, th.hp + healAmount);
@@ -974,6 +1000,23 @@ function applyOps(s, actor, ops, ctx, events) {
           events.push('Пьяная траектория: урон ' + reflectDmg + ' направлен в ' + s.players[reflectTgt].name + '.');
           damage(s, reflectTgt, reflectDmg, events, { attacker: actor.idx, directed: true });
         }
+        break;
+      }
+
+      case 'mutate': {
+        var mutList = targets.length ? targets : [actor.idx];
+        for (var mu = 0; mu < mutList.length; mu++) {
+          var mutT = s.players[mutList[mu]];
+          mutT.mutated = true;
+          mutT.mutateOwner = actor.idx;
+          events.push('Мутация: ' + mutT.name + ' наносит и получает на 2 меньше до конца круга.');
+        }
+        break;
+      }
+
+      case 'smoke': {
+        actor.smoke = true;
+        events.push('Дымовая шашка: ' + actor.name + ' нельзя ударить обычной атакой и способностями до его следующего хода.');
         break;
       }
 
@@ -1591,9 +1634,11 @@ function apply(s, actionId, picks) {
       if (!st || !st.alive) return { ok: false, text: 'Нужна цель.' };
       if (!st.hand.length) return { ok: false, text: 'У цели нет артефактов.' };
       if (neighbors(s, p.idx).indexOf(picks.target) === -1) return { ok: false, text: 'Бить можно только соседа.' };
+      events.push(p.name + ' атакует ' + st.acc + ' и крадёт артефакт.');
       var stolenCard = st.hand.splice(Math.floor(rand(s) * st.hand.length), 1)[0];
       p.hand.push(stolenCard);
-      events.push(p.name + ' крадёт ' + artifactById(stolenCard).name + ' вместо удара.');
+      events.push(p.name + ' крадёт ' + artifactById(stolenCard).name + '.');
+      damage(s, picks.target, 1, events, { attacker: p.idx, directed: true, sourceKind: 'attack' });
       s.events = events;
       endTurn(s, events);
       return { ok: true, text: events.join(' ') };
@@ -1631,11 +1676,11 @@ function apply(s, actionId, picks) {
       else if (missBA >= 2) dmgVal += 1;
     }
     if (p.charId === 'grigori' && p.hand.length >= 3) dmgVal += 1;
-    if (p.charId === 'grog' && p.hp <= 7) dmgVal += 1;
+    if (p.charId === 'grog' && p.hp <= 9) dmgVal += 1;
     if (p.weakened) dmgVal = Math.max(1, dmgVal - p.weakened);
     events.push(p.name + ' атакует ' + s.players[target].acc + '.');
     p.buff = 0;
-    damage(s, target, dmgVal, events, { attacker: p.idx, directed: true });
+    damage(s, target, dmgVal, events, { attacker: p.idx, directed: true, sourceKind: 'attack' });
 
     /* рёв: урон прилетает во время удара */
     if (p.tauntDamage > 0) {
@@ -1811,12 +1856,14 @@ function apply(s, actionId, picks) {
         applyOps(s, p, ab.modes[botMode].ops, { target: picks.target }, events);
       }
     } else {
+      p._actingKind = 'ability';
       applyOps(s, p, def.ops, {
         target: needT ? picks.target : null,
         victim: picks.victim === undefined ? null : picks.victim,
         discardIndex: discardForChoice === null ? undefined : discardForChoice,
         discardIndices: discardListBot || undefined
       }, events);
+      p._actingKind = null;
     }
     var usedAt = p.abilities.indexOf(ab);
     if (usedAt >= 0) {
@@ -1856,7 +1903,9 @@ function apply(s, actionId, picks) {
     p.hand.splice(picks.artifact, 1);
     pileArtifact(s, cardId);
     events.push(p.name + ' применяет ' + art.name + '.');
+    p._actingKind = 'artifact';
     applyOps(s, p, art.ops, { target: needTA ? picks.target : null, sourceKind: 'artifact', sourceWorld: art.world }, events);
+    p._actingKind = null;
     if (p.comboMode) {
       if (cardId === 'altar') p.comboAltarUsed = true;
       if (cardId === 'neyrostim') p.comboNeuroUsed = true;
@@ -2223,6 +2272,7 @@ function resetTurnStart(p) {
   p.tookArtifact = false;
   p.skipGivenThisTurn = false;
   p.blockNext = 0;
+  p.smoke = false;
   if (p.restrictTarget !== null) p.restrictArmed = true;
   if (p.reduceTurns > 0) {
     p.reduceTurns--;
@@ -2302,6 +2352,14 @@ function endTurn(s, events) {
     if (mq.auditOwner === p.idx) {
       if (mq.auditDelay > 0) mq.auditDelay--;
       else { mq.auditBonus = 0; mq.auditOwner = null; }
+    }
+  }
+
+  for (var mu2 = 0; mu2 < s.players.length; mu2++) {
+    if (s.players[mu2].mutated && s.players[mu2].mutateOwner === s.turn) {
+      s.players[mu2].mutated = false;
+      s.players[mu2].mutateOwner = null;
+      events.push('Мутация спадает с ' + s.players[mu2].name + '.');
     }
   }
 
@@ -2591,6 +2649,7 @@ function candidates(s, p) {
       if (s.forbidAbilityMin && cost >= s.forbidAbilityMin) continue;
       if (p.noAbilities > 0) continue;
       if (ab.needArtifacts && p.hand.length < ab.needArtifacts) continue;
+      if (ab.requireArtifacts && p.hand.length < ab.requireArtifacts) continue;
       if (hasShieldOp(def) && shieldCardsFull(p)) continue;
 
       var opsAb = def.ops || [];

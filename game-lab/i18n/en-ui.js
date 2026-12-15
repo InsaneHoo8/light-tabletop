@@ -249,4 +249,9 @@ export default {
   'Этот выбор уже начат, закончите его.': 'This choice is already under way, finish it.',
   'Какой артефакт сбросить? Осталось выбрать: ': 'Which artifact to discard? Left to choose: ',
   'Какой артефакт сбросить у ': 'Which artifact to discard from ',
+  'Как атаковать: ': 'How to attack: ',
+  'Ударить — обычный урон': 'Strike — normal damage',
+  '1 урон и украсть артефакт': '1 damage and steal an artifact',
+  'мутация: наносит и получает на 2 меньше': 'mutation: deals and takes 2 less',
+  'дымовая шашка: не достать обычной атакой и способностями': 'smoke bomb: cannot be hit by basic attacks or abilities',
 };

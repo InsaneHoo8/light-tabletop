@@ -113,7 +113,7 @@ var CHARACTERS = [
     world: 'fantasy', hp: 26, dmg: 1, mental: 5, mana: 8, handLimit: 5, artifactLimit: 999, passive: 'Обмен артефакта даёт и энергию, и способность по обычным правилам.', shieldCap: 5,
     text: 'Безумный Маг — нестабильный гений, который черпает силу из хаоса. Его заклинания разрушительны, мощны и абсолютно непредсказуемы, неся угрозу как его врагам, так и его собственному телу и разуму.',
     abilities: [
-      { id: 'vspyshka', name: 'Вспышка Бездны', cost: 2, target: true, desc: 'шесть урона цели и два себе', ops: [{ t: 'dmg', who: 'target', n: 6 }, { t: 'dmg', who: 'self', n: 2, pierce: true }] },
+      { id: 'vspyshka', name: 'Вспышка Бездны', cost: 2, target: true, desc: 'пять урона цели и два себе', ops: [{ t: 'dmg', who: 'target', n: 5 }, { t: 'dmg', who: 'self', n: 2, pierce: true }] },
       { id: 'haos', name: 'Хаотическое заклинание', cost: 2, desc: 'на выбор: три урона всем, пять здоровья себе или три энергии себе', modes: [
         { label: 'три урона всем остальным', cost: 2, ops: [{ t: 'dmg', who: 'others', n: 3 }] },
         { label: 'пять здоровья себе', cost: 2, ops: [{ t: 'heal', who: 'self', n: 5 }] },
@@ -121,7 +121,7 @@ var CHARACTERS = [
       ] },
       { id: 'illyuzii', name: 'Призыв Иллюзий', cost: 1, desc: 'четыре единицы щита', ops: [{ t: 'shield', n: 4 }] },
       { id: 'razryv', name: 'Разрыв реальности', cost: 4, desc: 'четыре урона всем остальным и дополнительное действие', ops: [{ t: 'dmg', who: 'others', n: 4 }, { t: 'extraAction' }] },
-      { id: 'mutaciya', name: 'Мутация', cost: 2, target: true, desc: 'либо цель бьёт на три меньше, либо вы получаете семь и прибавку к максимуму здоровья', modes: [{ label: 'ослабить цель', cost: 2, target: true, ops: [{ t: 'weaken', who: 'target', n: 2, turns: 2 }] }, { label: 'усилить себя', cost: 2, ops: [{ t: 'magBuff', n: 1, turns: 2 }] }] },
+      { id: 'mutaciya', name: 'Мутация', cost: 2, freeAction: true, desc: 'не расходует действие; выбранный (или вы сами) наносит и получает на 2 меньше до конца круга', modes: [{ label: 'на себя', cost: 2, ops: [{ t: 'mutate', who: 'self' }] }, { label: 'на цель', cost: 2, target: true, ops: [{ t: 'mutate', who: 'target' }] }] },
       { id: 'proryv', name: 'Научный прорыв', cost: 0, desc: 'три щита, две энергии, две менталки и дополнительное действие', ops: [{ t: 'shield', n: 3 }, { t: 'energy', who: 'self', n: 2 }, { t: 'mental', who: 'self', n: 2 }, { t: 'extraAction', n: 1 }] },
       { id: 'porcha', name: 'Порча', cost: 3, target: true, desc: 'четыре урона цели и сброс двух её способностей', ops: [{ t: 'dmg', who: 'target', n: 4 }, { t: 'discardAbility', who: 'target', n: 2 }] },
       { id: 'singulyarnost', name: 'Перегрузка сингулярности', cost: 4, target: true, desc: 'семь урона цели, по два всем остальным, кроме цели, и два себе', ops: [{ t: 'dmg', who: 'target', n: 7 }, { t: 'dmg', who: 'othersNotTarget', n: 2 }, { t: 'dmg', who: 'self', n: 2, pierce: true }] }
@@ -129,7 +129,7 @@ var CHARACTERS = [
   },
   {
     id: 'grog', name: 'Грог', full: 'Тролль-берсеркер Грог', gen: 'Грога', acc: 'Грога', dat: 'Грогу',
-    world: 'fantasy', hp: 24, dmg: 2, mental: 3, mana: 3, handLimit: 3, artifactLimit: 999, passive: 'При одиннадцати здоровья и меньше получает на одну единицу больше лечения, при семи и меньше наносит на одну единицу больше урона.', shieldCap: 5,
+    world: 'fantasy', hp: 24, dmg: 2, mental: 3, mana: 3, handLimit: 3, artifactLimit: 999, passive: 'При 12 здоровья и меньше получает на 1 больше лечения, при 9 и меньше наносит на 1 больше урона.', shieldCap: 5,
     text: 'Тролль-берсеркер Грог — несокрушимая гора ярости, не признающая сложной магии. Его тяжелая узловатая дубина сокрушает любые доспехи, а толстая шкура затягивает глубокие раны прямо во время боя.',
     abilities: [
       { id: 'regeneraciya', name: 'Троллья регенерация', cost: 2, desc: 'восстанавливает четыре здоровья, а при четырнадцати и меньше — восемь', ops: [{ t: 'heal', who: 'self', n: 4, lowHp: 14, lowN: 8 }] },
@@ -137,23 +137,23 @@ var CHARACTERS = [
       { id: 'okamenenie', name: 'Окаменение кожи', cost: 1, desc: 'пять щита; пока держится, весь урон снижается на один', ops: [{ t: 'shield', n: 5, reduce: 1 }] },
       { id: 'razmashistyi', name: 'Размашистый удар дубиной', cost: 2, desc: 'по четыре урона всем остальным игрокам', ops: [{ t: 'dmg', who: 'others', n: 4 }] },
       { id: 'rev', name: 'Обидчивый рёв', cost: 2, target: true, desc: 'цель обязана ударить Грога обычной атакой, её урон снижен на 2 до конца её хода, и во время удара она получает четыре урона', ops: [{ t: 'taunt', who: 'target', n: 4 }] },
-      { id: 'prevozmoganie', name: 'Превозмогание боли', cost: 1, desc: 'снимает контроль и запреты, весь урон до следующего хода снижен на три', ops: [{ t: 'purge' }, { t: 'dmgReduce', n: 3 }] },
+      { id: 'prevozmoganie', name: 'Превозмогание боли', cost: 1, freeAction: true, desc: 'не расходует действие; снимает пропуск хода и все дебаффы, получаемый урон снижен на 3 до следующего хода', ops: [{ t: 'purge', all: true }, { t: 'dmgReduce', n: 3 }] },
       { id: 'kus', name: 'Голодный кусь', cost: 2, target: true, desc: 'три урона, три здоровья себе и кража артефакта', ops: [{ t: 'dmg', who: 'target', n: 3 }, { t: 'heal', who: 'self', n: 3 }, { t: 'stealArtifact', who: 'target', n: 1 }] },
-      { id: 'razh', name: 'Смертельный раж', cost: 3, target: true, desc: 'три урона плюс один за каждые четыре недостающие единицы здоровья', ops: [{ t: 'dmgMissing', who: 'target', base: 3, per: 4 }] }
+      { id: 'razh', name: 'Смертельный раж', cost: 3, target: true, desc: 'три урона плюс 1 за каждые 4 недостающие единицы здоровья самого Грога', ops: [{ t: 'dmgMissing', who: 'target', base: 3, per: 4 }] }
     ]
   },
   {
     id: 'zhulien', name: 'Жюльен', full: 'Вор-Аристократ «Жюльен»', gen: 'Жюльена', acc: 'Жюльена', dat: 'Жюльену',
-    world: 'fantasy', hp: 25, dmg: 3, mental: 5, mana: 5, handLimit: 4, artifactLimit: 999, passive: 'Обычной атакой может украсть один артефакт вместо удара.', shieldCap: 5,
+    world: 'fantasy', hp: 25, dmg: 3, mental: 5, mana: 5, handLimit: 4, artifactLimit: 999, passive: 'При обычной атаке выбирает: нанести 3 урона или 1 урон и украсть случайный артефакт цели.', shieldCap: 5,
     text: 'Жюльен — циничный дворянин без гроша в кармане, променявший фамильный замок на карманные кражи и дуэли на задворках летающих островов. В бою он делает ставку на скорость, яды, обман и воровство чужих запасов.',
     abilities: [
-      { id: 'lovkost', name: 'Ловкость рук', cost: 1, target: true, desc: 'забирает случайный артефакт у цели', ops: [{ t: 'stealArtifact', who: 'target', n: 1 }] },
+      { id: 'lovkost', name: 'Ловкость рук', cost: 1, target: true, freeAction: true, desc: 'не расходует действие; забирает случайный артефакт у цели', ops: [{ t: 'stealArtifact', who: 'target', n: 1 }] },
       { id: 'ispodtishka', name: 'Удар исподтишка', cost: 3, target: true, desc: 'если у цели есть щит — два урона сквозь щит и три по щиту, иначе пять урона', ops: [{ t: 'shieldBreaker', who: 'target', through: 4, toShield: 2, plain: 6 }] },
-      { id: 'parirovanie', name: 'Парирование рапирой', cost: 1, reaction: true, desc: 'реакция: полностью отменяет входящий удар и возвращает весь урон нападающему', ops: [] },
-      { id: 'dymovaya', name: 'Дымовая шашка', cost: 2, desc: 'до вашего следующего хода вас нельзя бить атакой и способностями, снимает контроль и даёт дополнительное действие', ops: [{ t: 'purge' }, { t: 'extraAction', n: 1 }] },
+      { id: 'parirovanie', name: 'Парирование рапирой', cost: 1, reaction: true, freeAction: true, desc: 'не расходует действие; реакция: отменяет последний полученный урон и возвращает его нападающему', ops: [] },
+      { id: 'dymovaya', name: 'Дымовая шашка', cost: 2, desc: 'снимает пропуск хода и запреты; до вашего следующего хода Жюльена нельзя достать обычной атакой и способностями, артефакты по нему работают', ops: [{ t: 'purge', all: true }, { t: 'smoke' }] },
       { id: 'igla', name: 'Отравленная игла', cost: 2, target: true, desc: 'два урона сразу и три в конце следующего хода цели, если она не вылечится', ops: [{ t: 'dmg', who: 'target', n: 2 }, { t: 'dot', who: 'target', n: 3 }] },
-      { id: 'podmena', name: 'Подмена карманов', cost: 1, target: true, desc: 'отдаёт свой артефакт и забирает два чужих', ops: [{ t: 'giveArtifact', who: 'target' }, { t: 'stealArtifact', who: 'target', n: 2 }] },
-      { id: 'luk', name: 'Выстрел из лука', cost: 4, target: true, desc: 'восемь урона любой цели без правила соседей', ops: [{ t: 'dmg', who: 'target', n: 8 }] },
+      { id: 'podmena', name: 'Подмена карманов', cost: 1, target: true, requireArtifacts: 1, chooseDiscard: true, desc: 'сбрасывает выбранный свой артефакт и крадёт 2 артефакта у выбранной цели', ops: [{ t: 'discardArtifact', who: 'self' }, { t: 'stealArtifact', who: 'target', n: 2 }] },
+      { id: 'luk', name: 'Выстрел из лука', cost: 4, target: true, desc: 'восемь урона выбранной цели', ops: [{ t: 'dmg', who: 'target', n: 8 }] },
       { id: 'grabezh', name: 'Благородный грабеж', cost: 3, target: true, desc: 'три урона и кража трёх здоровья, трёх менталки и трёх энергии', ops: [{ t: 'dmg', who: 'target', n: 3 }, { t: 'drainHp', who: 'target', n: 3 }, { t: 'mental', who: 'target', n: -3 }, { t: 'energy', who: 'target', n: -3 }, { t: 'mental', who: 'self', n: 3 }, { t: 'energy', who: 'self', n: 3 }] }
     ]
   },
@@ -161,17 +161,17 @@ var CHARACTERS = [
   /* ---------------- Космос ---------------- */
   {
     id: 'omnis', name: 'Омнис', full: 'Интеллект-сфера Омнис', gen: 'Омниса', acc: 'Омниса', dat: 'Омнису',
-    world: 'space', hp: 27, dmg: 1, mental: 8, mana: 6, handLimit: 5, artifactLimit: 999, passive: 'Артефакты чужих миров стоят на одну менталку меньше.', shieldCap: 6,
+    world: 'space', hp: 27, dmg: 1, mental: 6, mana: 6, handLimit: 5, artifactLimit: 999, passive: 'Артефакты чужих миров стоят на одну менталку меньше.', shieldCap: 5,
     text: 'Омнис — автономный боевой суперкомпьютер Звездного Консорциума, помещенный в парящую титановую сферу. Он не ведает эмоций, страха или усталости, а бой воспринимает как математическую задачу с неизбежным решением.',
     abilities: [
-      { id: 'scan', name: 'Аналитический скан', cost: 1, target: true, desc: 'цель теряет две менталки; вы видите и артефакты, и способности цели', ops: [{ t: 'mental', who: 'target', n: -2 }, { t: 'look', who: 'target' }] },
-      { id: 'pole', name: 'Силовое поле', cost: 2, desc: 'шесть единиц щита', ops: [{ t: 'shield', n: 6 }] },
+      { id: 'scan', name: 'Аналитический скан', cost: 1, target: true, freeAction: true, desc: 'не расходует действие; цель теряет две менталки; вы видите и артефакты, и способности цели', ops: [{ t: 'mental', who: 'target', n: -2 }, { t: 'look', who: 'target' }] },
+      { id: 'pole', name: 'Силовое поле', cost: 2, desc: 'пять единиц щита', ops: [{ t: 'shield', n: 5 }] },
       { id: 'deinteg', name: 'Дезинтеграция', cost: 4, target: true, desc: 'шесть урона сквозь щит', ops: [{ t: 'dmg', who: 'target', n: 6, pierce: true }] },
       { id: 'peregruzka', name: 'Перегрузка систем', cost: 2, target: true, freeAction: true, desc: 'не расходует действие; цель пропускает свой следующий ход', ops: [{ t: 'skip', who: 'target' }] },
-      { id: 'pereliv', name: 'Энергетический перелив', cost: 0, desc: 'две менталки в три энергии или две энергии в три менталки, плюс дополнительное действие', modes: [{ label: 'менталка в энергию', cost: 0, ops: [{ t: 'mental', who: 'self', n: -2 }, { t: 'energy', who: 'self', n: 3 }, { t: 'extraAction', n: 1 }] }, { label: 'энергия в менталку', cost: 0, ops: [{ t: 'energy', who: 'self', n: -2 }, { t: 'mental', who: 'self', n: 3 }, { t: 'extraAction', n: 1 }] }] },
-      { id: 'fazovyi', name: 'Фазовый сдвиг', cost: 2, reaction: true, desc: 'реакция: полностью игнорирует входящий урон без затрат менталки', ops: [{ t: 'negate' }] },
+      { id: 'pereliv', name: 'Энергетический перелив', cost: 0, freeAction: true, desc: 'не расходует действие; две менталки в три энергии или две энергии в три менталки', modes: [{ label: 'менталка в энергию', cost: 0, ops: [{ t: 'mental', who: 'self', n: -2 }, { t: 'energy', who: 'self', n: 3 }] }, { label: 'энергия в менталку', cost: 0, ops: [{ t: 'energy', who: 'self', n: -2 }, { t: 'mental', who: 'self', n: 3 }] }] },
+      { id: 'fazovyi', name: 'Фазовый сдвиг', cost: 2, reaction: true, freeAction: true, desc: 'не расходует действие; реакция: отменяет полученный урон', ops: [{ t: 'negate' }] },
       { id: 'turel', name: 'Плазменная турель', cost: 3, desc: 'по три урона обоим соседям', ops: [{ t: 'dmg', who: 'neighbors', n: 3 }] },
-      { id: 'veroyatnosti', name: 'Вычисление вероятностей', cost: 1, desc: 'смотрит три верхние карты колоды артефактов и берёт две, третья остаётся в колоде', ops: [{ t: 'chooseFromDeck', n: 3, take: 2 }] }
+      { id: 'veroyatnosti', name: 'Вычисление вероятностей', cost: 1, freeAction: true, desc: 'не расходует действие; смотрит три верхние карты колоды артефактов и берёт две, третья остаётся в колоде', ops: [{ t: 'chooseFromDeck', n: 3, take: 2 }] }
     ]
   },
   {

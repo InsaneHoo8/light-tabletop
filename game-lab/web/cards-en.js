@@ -1013,12 +1013,12 @@ var CHARACTERS = [
         "name": "Abyss Flash",
         "cost": 2,
         "target": true,
-        "desc": "Deals 6 damage to the chosen target, takes 2 damage itself",
+        "desc": "Deals 5 damage to the chosen target, takes 2 damage itself",
         "ops": [
           {
             "t": "dmg",
             "who": "target",
-            "n": 6
+            "n": 5
           },
           {
             "t": "dmg",
@@ -1101,30 +1101,27 @@ var CHARACTERS = [
         "id": "mutaciya",
         "name": "Mutation",
         "cost": 2,
-        "target": true,
-        "desc": "Choose one: the target hits 2 weaker; or adds 1 to the damage of its next attack",
+        "freeAction": true,
+        "desc": "Choose one: ; or ",
         "modes": [
           {
-            "label": "weaken the target",
+            "label": "on yourself",
             "cost": 2,
-            "target": true,
             "ops": [
               {
-                "t": "weaken",
-                "who": "target",
-                "n": 2,
-                "turns": 2
+                "t": "mutate",
+                "who": "self"
               }
             ]
           },
           {
-            "label": "empower yourself",
+            "label": "on a target",
             "cost": 2,
+            "target": true,
             "ops": [
               {
-                "t": "magBuff",
-                "n": 1,
-                "turns": 2
+                "t": "mutate",
+                "who": "target"
               }
             ]
           }
@@ -1298,10 +1295,12 @@ var CHARACTERS = [
         "id": "prevozmoganie",
         "name": "Overcoming Pain",
         "cost": 1,
+        "freeAction": true,
         "desc": "Clears negative effects and skips, reduces incoming damage by 3 for 1 turn, but never below one",
         "ops": [
           {
-            "t": "purge"
+            "t": "purge",
+            "all": true
           },
           {
             "t": "dmgReduce",
@@ -1373,6 +1372,7 @@ var CHARACTERS = [
         "name": "Sleight of Hand",
         "cost": 1,
         "target": true,
+        "freeAction": true,
         "desc": "Steals 1 artifact",
         "ops": [
           {
@@ -1403,6 +1403,7 @@ var CHARACTERS = [
         "name": "Rapier Parry",
         "cost": 1,
         "reaction": true,
+        "freeAction": true,
         "desc": "Reaction: completely cancels an incoming hit and returns all damage to the attacker.",
         "ops": []
       },
@@ -1410,14 +1411,14 @@ var CHARACTERS = [
         "id": "dymovaya",
         "name": "Smoke Bomb",
         "cost": 2,
-        "desc": "Clears negative effects and skips, grants 1 extra action",
+        "desc": "Clears negative effects and skips",
         "ops": [
           {
-            "t": "purge"
+            "t": "purge",
+            "all": true
           },
           {
-            "t": "extraAction",
-            "n": 1
+            "t": "smoke"
           }
         ]
       },
@@ -1445,11 +1446,13 @@ var CHARACTERS = [
         "name": "Swap",
         "cost": 1,
         "target": true,
-        "desc": "Gives away its own artifact, steals 2 artifacts",
+        "requireArtifacts": 1,
+        "chooseDiscard": true,
+        "desc": "Discards 1 artifact, steals 2 artifacts",
         "ops": [
           {
-            "t": "giveArtifact",
-            "who": "target"
+            "t": "discardArtifact",
+            "who": "self"
           },
           {
             "t": "stealArtifact",
@@ -1523,12 +1526,12 @@ var CHARACTERS = [
     "world": "space",
     "hp": 27,
     "dmg": 1,
-    "mental": 8,
+    "mental": 6,
     "mana": 6,
     "handLimit": 5,
     "artifactLimit": 999,
     "passive": "Artifacts from other worlds cost one mental less.",
-    "shieldCap": 6,
+    "shieldCap": 5,
     "text": "Intellect Sphere Omnis",
     "abilities": [
       {
@@ -1536,6 +1539,7 @@ var CHARACTERS = [
         "name": "Analytical Scan",
         "cost": 1,
         "target": true,
+        "freeAction": true,
         "desc": "Removes 2 mental, reveals the target's hand",
         "ops": [
           {
@@ -1553,11 +1557,11 @@ var CHARACTERS = [
         "id": "pole",
         "name": "Force Field",
         "cost": 2,
-        "desc": "Gives 6 shield until broken",
+        "desc": "Gives 5 shield until broken",
         "ops": [
           {
             "t": "shield",
-            "n": 6
+            "n": 5
           }
         ]
       },
@@ -1594,7 +1598,8 @@ var CHARACTERS = [
         "id": "pereliv",
         "name": "Energy Overflow",
         "cost": 0,
-        "desc": "Choose one: removes 2 mental, gives 3 energy, grants 1 extra action; or removes 2 energy, gives 3 mental, grants 1 extra action",
+        "freeAction": true,
+        "desc": "Choose one: removes 2 mental, gives 3 energy; or removes 2 energy, gives 3 mental",
         "modes": [
           {
             "label": "mental into energy",
@@ -1609,10 +1614,6 @@ var CHARACTERS = [
                 "t": "energy",
                 "who": "self",
                 "n": 3
-              },
-              {
-                "t": "extraAction",
-                "n": 1
               }
             ]
           },
@@ -1629,10 +1630,6 @@ var CHARACTERS = [
                 "t": "mental",
                 "who": "self",
                 "n": 3
-              },
-              {
-                "t": "extraAction",
-                "n": 1
               }
             ]
           }
@@ -1643,6 +1640,7 @@ var CHARACTERS = [
         "name": "Phase Shift",
         "cost": 2,
         "reaction": true,
+        "freeAction": true,
         "desc": "Reaction: completely ignores incoming damage without spending mental.",
         "ops": [
           {
@@ -1667,6 +1665,7 @@ var CHARACTERS = [
         "id": "veroyatnosti",
         "name": "Probability Calculation",
         "cost": 1,
+        "freeAction": true,
         "desc": "Looks at the top 3 cards of the artifact deck and takes 2, the rest stay in the deck",
         "ops": [
           {

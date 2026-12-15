@@ -1839,9 +1839,9 @@ var CHARACTERS = [
     "world": "space",
     "hp": 26,
     "dmg": 1,
-    "mental": 6,
-    "mana": 10,
-    "handLimit": 6,
+    "mental": 5,
+    "mana": 8,
+    "handLimit": 5,
     "artifactLimit": 999,
     "passive": "Stolen abilities cost one energy less.",
     "shieldCap": 5,
@@ -1895,12 +1895,12 @@ var CHARACTERS = [
         "name": "Mental Blade",
         "cost": 2,
         "target": true,
-        "desc": "Deals 5 damage to the chosen target",
+        "desc": "Deals 4 damage to the chosen target",
         "ops": [
           {
             "t": "dmg",
             "who": "target",
-            "n": 5,
+            "n": 4,
             "pierce": true
           }
         ]
@@ -1909,7 +1909,7 @@ var CHARACTERS = [
         "id": "volna",
         "name": "Wave of Terror",
         "cost": 4,
-        "desc": "Deals 3 damage to everyone else, removes 1 energy, steals 1 ability",
+        "desc": "Deals 3 damage to everyone else, removes 1 energy, removes 1 mental, steals 1 ability",
         "ops": [
           {
             "t": "dmg",
@@ -1918,6 +1918,11 @@ var CHARACTERS = [
           },
           {
             "t": "energy",
+            "who": "others",
+            "n": -1
+          },
+          {
+            "t": "mental",
             "who": "others",
             "n": -1
           },

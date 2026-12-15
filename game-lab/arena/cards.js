@@ -191,20 +191,20 @@ var CHARACTERS = [
   },
   {
     id: 'etkora', name: 'Эт’Кора', full: 'Ксеноморф-псион Эт’Кора', gen: 'Эт’Коры', acc: 'Эт’Кору', dat: 'Эт’Коре',
-    world: 'space', hp: 26, dmg: 1, mental: 6, mana: 10, handLimit: 6, artifactLimit: 999, passive: 'Ворованные способности стоят на одну энергию меньше.', shieldCap: 5,
+    world: 'space', hp: 26, dmg: 1, mental: 5, mana: 8, handLimit: 5, artifactLimit: 999, passive: 'Ворованные способности стоят на одну энергию меньше.', shieldCap: 5,
     text: 'Рожденная в туманностях Арк Риона, она не имеет тела в привычном смысле — ее оболочка постоянно меняет форму, подстраиваясь под окружающую энергию. Эт Кора общается мыслями, проникая в чужой разум.',
     abilities: [
       { id: 'psi', name: 'Психический всплеск', cost: 2, target: true, desc: 'три урона менталке цели, два здоровью и кража одной способности', ops: [{ t: 'mental', who: 'target', n: -3 }, { t: 'dmg', who: 'target', n: 2 }, { t: 'stealAbility', who: 'target', n: 1 }] },
       { id: 'boli', name: 'Иллюзия боли', cost: 3, target: true, desc: 'пропуск хода и три урона', ops: [{ t: 'skip', who: 'target', forceByDamage: true }, { t: 'dmg', who: 'target', n: 3 }] },
-      { id: 'klinok', name: 'Ментальный клинок', cost: 2, target: true, desc: 'пять урона сквозь щит', ops: [{ t: 'dmg', who: 'target', n: 5, pierce: true }] },
-      { id: 'volna', name: 'Волна ужаса', cost: 4, desc: 'по три урона всем, минус энергия и кража способности у каждого', ops: [{ t: 'dmg', who: 'others', n: 3 }, { t: 'energy', who: 'others', n: -1 }, { t: 'stealAbility', who: 'others', n: 1 }] },
+      { id: 'klinok', name: 'Ментальный клинок', cost: 2, target: true, desc: 'четыре урона сквозь щит', ops: [{ t: 'dmg', who: 'target', n: 4, pierce: true }] },
+      { id: 'volna', name: 'Волна ужаса', cost: 4, desc: 'по три урона всем остальным, минус 1 энергия и 1 менталка, кража способности у каждого', ops: [{ t: 'dmg', who: 'others', n: 3 }, { t: 'energy', who: 'others', n: -1 }, { t: 'mental', who: 'others', n: -1 }, { t: 'stealAbility', who: 'others', n: 1 }] },
       { id: 'kontrol', name: 'Контроль разума', cost: 3, target: true, desc: 'либо выбранный игрок бьёт того, кого вы укажете, на 2 больше; либо 3 урона и кража способности с артефактом', modes: [
         { label: 'цель бьёт любого', cost: 3, target: true, ops: [{ t: 'puppet', who: 'target', bonus: 2 }] },
         { label: 'урон и кража', cost: 3, target: true, ops: [{ t: 'dmg', who: 'target', n: 3 }, { t: 'stealAbility', who: 'target', n: 1 }, { t: 'stealArtifact', who: 'target', n: 1 }] }
       ], choosePuppet: true },
       { id: 'bronya', name: 'Психическая броня', cost: 1, desc: 'четыре единицы щита', ops: [{ t: 'shield', n: 4 }] },
       { id: 'pozhiranie', name: 'Пожирание мысли', cost: 3, target: true, desc: 'четыре урона, три здоровья себе и кража двух способностей', ops: [{ t: 'dmg', who: 'target', n: 4 }, { t: 'heal', who: 'self', n: 3 }, { t: 'stealAbility', who: 'target', n: 2 }] },
-      { id: 'psihkoz', name: 'Массовый психоз', cost: 4, desc: 'подчиняет всех: каждый по выбору Эт’Коры бьёт обычной атакой на 1 больше или способностью; в дуэли бьёт себя', ops: [{ t: 'massControl' }] }
+      { id: 'psihkoz', name: 'Массовый психоз', cost: 4, desc: 'подчиняет всех: каждый по выбору Эт’Коры бьёт обычной атакой на 1 больше или способностью; если на столе остался один противник, он бьёт себя', ops: [{ t: 'massControl' }] }
     ]
   }
 ];

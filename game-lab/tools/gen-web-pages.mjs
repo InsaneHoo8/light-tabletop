@@ -195,9 +195,10 @@ function charactersBody(lang) {
     const lore = lang === 'en' ? (enCards.characters[c.id].text || '') : c.text;
     const world = lang === 'en' ? enCards.worlds[c.world] : worldsFilter[c.world];
 
-    out.push('<section class="card-block">');
-    out.push('<h2>' + esc(name) + '</h2>');
-    out.push('<p class="muted">' + esc(world) + '</p>');
+    out.push('<details class="card-block">');
+    out.push('<summary><span class="summary-title">' + esc(name) + '</span>' +
+      '<span class="summary-sub">' + esc(world) + '</span></summary>');
+    out.push('<div class="card-body">');
 
     out.push('<table class="pages-table">');
     out.push('<caption>' + (lang === 'en' ? 'Stats' : 'Характеристики') + '</caption>');
@@ -238,7 +239,8 @@ function charactersBody(lang) {
 
     out.push('<h3>' + (lang === 'en' ? 'Lore' : 'История') + '</h3>');
     out.push('<p>' + esc(lore) + '</p>');
-    out.push('</section>');
+    out.push('</div>');
+    out.push('</details>');
   }
 
   return out.join('\n');
@@ -250,8 +252,9 @@ function artifactsBody(lang) {
 
   for (const [worldId, worldName] of Object.entries(D.WORLDS)) {
     const title = lang === 'en' ? enCards.worlds[worldId] : worldName;
-    out.push('<section class="card-block">');
-    out.push('<h2>' + esc(title) + '</h2>');
+    out.push('<details class="card-block">');
+    out.push('<summary><span class="summary-title">' + esc(title) + '</span></summary>');
+    out.push('<div class="card-body">');
     out.push('<table class="pages-table">');
     out.push('<caption>' + (lang === 'en' ? 'Artifacts of this world' : 'Артефакты этого мира') + '</caption>');
     out.push('<thead><tr><th scope="col">' + (lang === 'en' ? 'Artifact' : 'Артефакт') + '</th><th scope="col">' +
@@ -266,7 +269,8 @@ function artifactsBody(lang) {
     }
 
     out.push('</tbody></table>');
-    out.push('</section>');
+    out.push('</div>');
+    out.push('</details>');
   }
 
   return out.join('\n');

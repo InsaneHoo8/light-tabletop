@@ -204,7 +204,7 @@ export default {
   'запрет способностей': 'abilities banned',
   'запрет артефактов': 'artifacts banned',
   'карты дороже на ': 'cards cost more by ',
-  'следующий удар заблокирован': 'next hit is blocked',
+  'весь следующий полученный урон будет заблокирован до вашего следующего хода': 'all of the next incoming damage is blocked until your next turn',
   'ещё действий: ': 'extra actions: ',
   'соседа': 'a neighbour',
   'Состояния': 'States',

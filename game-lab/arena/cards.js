@@ -101,7 +101,7 @@ var CHARACTERS = [
       { id: 'mirny', name: 'Мирный договор', cost: 1, target: true, desc: 'цель не может атаковать вас на своём ходу, а вы не можете бить её на следующем своём', ops: [{ t: 'noAttack', who: 'target' }, { t: 'mirrorRestrict', who: 'target' }] },
       { id: 'sankcii', name: 'Пакет санкций', cost: 2, target: true, desc: 'один урон, цель теряет две менталки, две энергии, не может применять артефакты и брать их из колоды', ops: [{ t: 'dmg', who: 'target', n: 1 }, { t: 'mental', who: 'target', n: -2 }, { t: 'energy', who: 'target', n: -2 }, { t: 'noArtifacts', who: 'target' }, { t: 'noTakeArtifacts', who: 'target' }] },
       { id: 'byurokrat', name: 'Бюрократический ад', cost: 2, target: true, desc: 'цель сбрасывает способность и артефакт, а если у неё их нет — получает пять урона', ops: [{ t: 'discardOrDamage', who: 'target', n: 5 }] },
-      { id: 'prinuzhdenie', name: 'Принуждение к миру', cost: 4, target: true, freeAction: true, desc: 'не расходует действие; пропуск хода; если у цели больше здоровья, она получает разницу до восьми', ops: [{ t: 'skip', who: 'target' }, { t: 'dmgDiff', who: 'target', max: 8 }] },
+      { id: 'prinuzhdenie', name: 'Принуждение к миру', cost: 4, target: true, desc: 'пропуск хода; если у цели больше здоровья, она получает разницу до восьми', ops: [{ t: 'skip', who: 'target', forceByDamage: true }, { t: 'dmgDiff', who: 'target', max: 8 }] },
       { id: 'raspil', name: 'Распил бюджета', cost: 1, desc: 'сбрасывает артефакт, даёт четыре энергии, две менталки и два здоровья', ops: [{ t: 'discardArtifact', who: 'self' }, { t: 'energy', who: 'self', n: 4 }, { t: 'mental', who: 'self', n: 2 }, { t: 'heal', who: 'self', n: 2 }], chooseDiscard: true },
       { id: 'ukaz', name: 'Запретительный указ', cost: 3, desc: 'до вашего следующего хода нельзя играть способности и артефакты стоимостью 2 и выше', ops: [{ t: 'forbidBig', abilityMin: 2, artifactMin: 2 }] }
     ]
@@ -195,7 +195,7 @@ var CHARACTERS = [
     text: 'Рожденная в туманностях Арк Риона, она не имеет тела в привычном смысле — ее оболочка постоянно меняет форму, подстраиваясь под окружающую энергию. Эт Кора общается мыслями, проникая в чужой разум.',
     abilities: [
       { id: 'psi', name: 'Психический всплеск', cost: 2, target: true, desc: 'три урона менталке цели, два здоровью и кража одной способности', ops: [{ t: 'mental', who: 'target', n: -3 }, { t: 'dmg', who: 'target', n: 2 }, { t: 'stealAbility', who: 'target', n: 1 }] },
-      { id: 'boli', name: 'Иллюзия боли', cost: 3, target: true, freeAction: true, desc: 'не расходует действие; пропуск хода и три урона', ops: [{ t: 'skip', who: 'target' }, { t: 'dmg', who: 'target', n: 3 }] },
+      { id: 'boli', name: 'Иллюзия боли', cost: 3, target: true, desc: 'пропуск хода и три урона', ops: [{ t: 'skip', who: 'target', forceByDamage: true }, { t: 'dmg', who: 'target', n: 3 }] },
       { id: 'klinok', name: 'Ментальный клинок', cost: 2, target: true, desc: 'пять урона сквозь щит', ops: [{ t: 'dmg', who: 'target', n: 5, pierce: true }] },
       { id: 'volna', name: 'Волна ужаса', cost: 4, desc: 'по три урона всем, минус энергия и кража способности у каждого', ops: [{ t: 'dmg', who: 'others', n: 3 }, { t: 'energy', who: 'others', n: -1 }, { t: 'stealAbility', who: 'others', n: 1 }] },
       { id: 'kontrol', name: 'Контроль разума', cost: 3, target: true, desc: 'либо выбранный игрок бьёт того, кого вы укажете, на 2 больше; либо 3 урона и кража способности с артефактом', modes: [
@@ -235,18 +235,18 @@ var ARTIFACTS = [
   /* Космос */
   art('railgun', 'Рельсотрон', 'space', 2, 'четыре урона сквозь щит', [{ t: 'dmg', who: 'target', n: 4, pierce: true }], { target: true }),
   art('life', 'Система жизнеобеспечения', 'space', 2, 'три здоровья и две энергии', [{ t: 'heal', who: 'self', n: 3 }, { t: 'energy', who: 'self', n: 2 }]),
-  art('emp', 'Импульс ЭМИ', 'space', 2, 'все теряют по две энергии', [{ t: 'energy', who: 'others', n: -2 }]),
-  art('gravitaciya', 'Гравитационная ловушка', 'space', 4, 'соседи получают по два урона и до своего хода не могут наносить вам урон ни атакой, ни картами', [{ t: 'dmg', who: 'neighbors', n: 2 }, { t: 'noAttackNeighbors' }]),
-  art('foton', 'Фотонный барьер', 'space', 1, 'блокирует следующий удар целиком', [{ t: 'blockNext' }]),
-  art('skaner', 'Орбитальный сканер', 'space', 1, 'смотрит три верхние карты колоды артефактов и берёт одну, остальные остаются в колоде', [{ t: 'chooseFromDeck', n: 3, take: 1 }]),
+  art('emp', 'Импульс ЭМИ', 'space', 2, 'не тратит ход; все теряют по две энергии', [{ t: 'energy', who: 'others', n: -2 }], { freeAction: true }),
+  art('gravitaciya', 'Гравитационная ловушка', 'space', 3, 'соседи получают по два урона и до своего хода не могут наносить вам урон ни атакой, ни картами', [{ t: 'dmg', who: 'neighbors', n: 2 }, { t: 'noAttackNeighbors' }]),
+  art('foton', 'Фотонный барьер', 'space', 1, 'не тратит ход; блокирует весь следующий получаемый урон до вашего следующего хода', [{ t: 'blockNext' }], { freeAction: true }),
+  art('skaner', 'Орбитальный сканер', 'space', 1, 'не тратит ход; смотрит три верхние карты колоды артефактов и берёт одну, остальные остаются в колоде', [{ t: 'chooseFromDeck', n: 3, take: 1 }], { freeAction: true }),
 
   /* Земля 404 */
   art('uvolnenie', 'Увольнение', 'earth404', 3, 'три урона и минус три энергии', [{ t: 'dmg', who: 'target', n: 3 }, { t: 'energy', who: 'target', n: -3 }], { target: true }),
   art('autsors', 'Аутсорсинг здоровья', 'earth404', 2, 'восстанавливает пять здоровья', [{ t: 'heal', who: 'self', n: 5 }]),
   art('sozvon', 'Бесконечный созвон', 'earth404', 2, 'не тратит ход; пропуск хода и минус две энергии', [{ t: 'skip', who: 'target' }, { t: 'energy', who: 'target', n: -2 }], { target: true, freeAction: true }),
-  art('dedlayn', 'Горящий дедлайн', 'earth404', 2, 'три урона, а если у цели два артефакта и больше — пять', [{ t: 'dmgBonusArtifacts', who: 'target', base: 3, bonus: 2, need: 2 }], { target: true }),
+  art('dedlayn', 'Горящий дедлайн', 'earth404', 2, 'три урона, а если у цели четыре артефакта и больше — пять', [{ t: 'dmgBonusArtifacts', who: 'target', base: 3, bonus: 2, need: 4 }], { target: true }),
   art('espresso', 'Двойной эспрессо', 'earth404', 1, 'две энергии и снимает пропуск, не тратит ход', [{ t: 'energy', who: 'self', n: 2 }, { t: 'purge' }], { freeAction: true }),
-  art('otzyv', 'Токсичный отзыв', 'earth404', 1, 'минус две менталки и одна энергия у цели', [{ t: 'mental', who: 'target', n: -2 }, { t: 'energy', who: 'target', n: -1 }], { target: true })
+  art('otzyv', 'Токсичный отзыв', 'earth404', 1, 'не тратит ход; минус 2 менталки и 2 энергии у цели, а если у неё нет ни того, ни другого — сбрасывает 2 случайных артефакта', [{ t: 'mental', who: 'target', n: -2 }, { t: 'energy', who: 'target', n: -2 }, { t: 'discardIfEmpty', who: 'target', n: 2 }], { target: true, freeAction: true })
 ];
 
 module.exports = {

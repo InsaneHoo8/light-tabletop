@@ -922,12 +922,12 @@ var CHARACTERS = [
         "name": "Peace Enforcement",
         "cost": 4,
         "target": true,
-        "freeAction": true,
         "desc": "The target skips its next turn, deals damage equal to the health difference, up to 8",
         "ops": [
           {
             "t": "skip",
-            "who": "target"
+            "who": "target",
+            "forceByDamage": true
           },
           {
             "t": "dmgDiff",
@@ -1851,12 +1851,12 @@ var CHARACTERS = [
         "name": "Illusion of Pain",
         "cost": 3,
         "target": true,
-        "freeAction": true,
         "desc": "The target skips its next turn, deals 3 damage to the chosen target",
         "ops": [
           {
             "t": "skip",
-            "who": "target"
+            "who": "target",
+            "forceByDamage": true
           },
           {
             "t": "dmg",
@@ -2240,14 +2240,15 @@ var ARTIFACTS = [
         "who": "others",
         "n": -2
       }
-    ]
+    ],
+    "freeAction": true
   },
   {
     "id": "gravitaciya",
     "name": "Gravity Trap",
     "world": "space",
-    "cost": 4,
-    "trade": 4,
+    "cost": 3,
+    "trade": 3,
     "desc": "Deals 2 damage to both neighbours",
     "ops": [
       {
@@ -2271,7 +2272,8 @@ var ARTIFACTS = [
       {
         "t": "blockNext"
       }
-    ]
+    ],
+    "freeAction": true
   },
   {
     "id": "skaner",
@@ -2286,7 +2288,8 @@ var ARTIFACTS = [
         "n": 3,
         "take": 1
       }
-    ]
+    ],
+    "freeAction": true
   },
   {
     "id": "uvolnenie",
@@ -2358,7 +2361,7 @@ var ARTIFACTS = [
         "who": "target",
         "base": 3,
         "bonus": 2,
-        "need": 2
+        "need": 4
       }
     ],
     "target": true
@@ -2388,7 +2391,7 @@ var ARTIFACTS = [
     "world": "earth404",
     "cost": 1,
     "trade": 1,
-    "desc": "Removes 2 mental, removes 1 energy",
+    "desc": "Removes 2 mental, removes 2 energy",
     "ops": [
       {
         "t": "mental",
@@ -2398,10 +2401,16 @@ var ARTIFACTS = [
       {
         "t": "energy",
         "who": "target",
-        "n": -1
+        "n": -2
+      },
+      {
+        "t": "discardIfEmpty",
+        "who": "target",
+        "n": 2
       }
     ],
-    "target": true
+    "target": true,
+    "freeAction": true
   }
 ];
 

@@ -310,6 +310,13 @@ function damage(s, targetIdx, amount, events, opts) {
     events.push('Аудит: урон по ' + t.dat + ' увеличен на ' + t.auditBonus + '.');
   }
 
+  /* Фотонный барьер: весь следующий урон блокируется целиком */
+  if (dmg > 0 && t.blockNext > 0) {
+    events.push('Фотонный барьер поглотил весь удар: ' + dmg + '.');
+    t.blockNext = 0;
+    return 0;
+  }
+
   /* реакция защищающегося */
   dmg = tryReaction(s, targetIdx, dmg, events, opts);
 
@@ -639,7 +646,8 @@ function applyOps(s, actor, ops, ctx, events) {
         break;
 
       case 'skip': {
-        if (actor.skipGivenThisTurn) {
+        var skipWithDamage = (op.forceByDamage === true);
+        if (actor.skipGivenThisTurn && !skipWithDamage) {
           events.push(actor.name + ' уже наложил пропуск хода в этом ходу.');
           break;
         }
@@ -901,7 +909,7 @@ function applyOps(s, actor, ops, ctx, events) {
 
       case 'blockNext':
         actor.blockNext = 1;
-        events.push('Следующий удар будет заблокирован.');
+        events.push('Фотонный барьер: весь следующий получаемый урон будет заблокирован до вашего следующего хода.');
         break;
 
       case 'negate':
@@ -1039,6 +1047,25 @@ function applyOps(s, actor, ops, ctx, events) {
           } else {
             events.push('Психоз: ' + botVictim.name + ' бьёт обычной атакой на ' + (botVictim.dmg + 1) + '.');
             damage(s, botTarget, botVictim.dmg + 1, events, { attacker: botVictim.idx, directed: true });
+          }
+        }
+        break;
+      }
+
+      case 'discardIfEmpty': {
+        for (var die = 0; die < targets.length; die++) {
+          var dieT = s.players[targets[die]];
+          if (dieT.mental > 0 || dieT.mana > 0) continue;
+          var dieDropped = [];
+          for (var dd = 0; dd < (op.n || 2); dd++) {
+            if (!dieT.hand.length) break;
+            var dIdx = Math.floor(rand(s) * dieT.hand.length);
+            var dCard = dieT.hand.splice(dIdx, 1)[0];
+            dieDropped.push(artifactById(dCard).name);
+            pileArtifact(s, dCard);
+          }
+          if (dieDropped.length) {
+            events.push(dieT.name + ' без менталки и энергии сбрасывает артефакты: ' + dieDropped.join(', ') + '.');
           }
         }
         break;
@@ -2071,6 +2098,7 @@ function resetTurnStart(p) {
   p.grantedThisAction = false;
   p.tookArtifact = false;
   p.skipGivenThisTurn = false;
+  p.blockNext = 0;
   if (p.restrictTarget !== null) p.restrictArmed = true;
   if (p.reduceTurns > 0) {
     p.reduceTurns--;

@@ -555,7 +555,7 @@
     if (q.noArtifacts > 0) list.push('запрет артефактов');
     if (q.noTakeArtifacts > 0) list.push('нельзя брать артефакты из колоды');
     if (q.tax > 0) list.push('карты дороже на ' + q.tax);
-    if (q.blockNext > 0) list.push('следующий удар заблокирован');
+    if (q.blockNext > 0) list.push('весь следующий полученный урон будет заблокирован до вашего следующего хода');
     if (q.extraActions > 0) list.push('ещё действий: ' + q.extraActions);
 
     if (q.forceAttack !== null && q.forceAttack !== undefined) {

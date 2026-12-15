@@ -6,6 +6,11 @@
 
 export default {
   rules: [
+    [/^Хайп: Люся берёт артефакт\.$/, 'Hype: Lyusya takes an artifact.'],
+    [/^Хайп: рука артефактов полна\.$/, 'Hype: artifact hand is full.'],
+    [/^Фотонный барьер: весь следующий получаемый урон будет заблокирован до вашего следующего хода\.$/, 'Photon barrier: all of the next incoming damage will be blocked until your next turn.'],
+    [/^Фотонный барьер поглотил весь удар: (\d+)\.$/, 'Photon barrier absorbed the whole hit: $1.'],
+    [/^(.+) без менталки и энергии сбрасывает артефакты: (.+)\.$/, '$1 with no mental and no energy discards artifacts: $2.'],
     [/^Пропуск хода уже наложен в этом ходу\.$/, 'A turn skip has already been placed this turn.'],
     [/^(.+) уже наложил пропуск хода в этом ходу\.$/, '$1 already placed a turn skip this turn.'],
     [/^Рука заполнена: способности сверх лимита не возвращаются\.$/, 'Hand is full: abilities beyond the limit are not returned.'],

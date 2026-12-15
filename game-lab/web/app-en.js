@@ -512,7 +512,7 @@
     if (q.noArtifacts > 0) list.push('artifacts banned');
     if (q.noTakeArtifacts > 0) list.push('cannot take artifacts from the deck');
     if (q.tax > 0) list.push('cards cost more by ' + q.tax);
-    if (q.blockNext > 0) list.push('next hit is blocked');
+    if (q.blockNext > 0) list.push('all of the next incoming damage is blocked until your next turn');
     if (q.extraActions > 0) list.push('extra actions: ' + q.extraActions);
 
     if (q.forceAttack !== null && q.forceAttack !== undefined) {

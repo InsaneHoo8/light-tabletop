@@ -326,6 +326,8 @@ htmlEn = htmlEn.replace(
 
 /* cache-stamp-en: метка версии для английской страницы */
 var stampEn = Date.now().toString(36);
+htmlEn = htmlEn.replace(/<link rel="stylesheet" href="style[^"]*">/g,
+  '<link rel="stylesheet" href="style.css?v=0">');
 htmlEn = htmlEn.replace(/\?v=[^"]*/g, '?v=' + stampEn);
 
 /* скрипт чтения с клавиатуры мог пострадать при переводе: возвращаем корректный адрес */

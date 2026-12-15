@@ -86,7 +86,7 @@ var CHARACTERS = [
       { id: 'peregar', name: 'Огненный перегар', cost: 2, target: true, desc: 'три урона цели и ещё два в начале её следующего хода', ops: [{ t: 'dmg', who: 'target', n: 3 }, { t: 'dot', who: 'target', n: 2 }] },
       { id: 'barrier', name: 'Хмельной барьер', cost: 2, desc: 'пять щита; пока он держится, при получении урона любая цель получает один урон', ops: [{ t: 'shield', n: 5, retal: 1 }] },
       { id: 'zakuska', name: 'Закуска', cost: 1, needArtifacts: 2, chooseDiscard: true, chooseDiscardCount: 2, desc: 'выберите и сбросьте 2 артефакта: лечит 5 здоровья и 2 менталки', ops: [{ t: 'discardArtifact', who: 'self', n: 2 }, { t: 'heal', who: 'self', n: 5 }, { t: 'mental', who: 'self', n: 2 }] },
-      { id: 'pyanaya', name: 'Пьяная траектория', cost: 2, target: true, reflectLast: true, desc: 'возвращает здоровье на величину последнего полученного урона и направляет этот урон в выбранную цель, кроме автора урона', ops: [{ t: 'reflectLast' }] },
+      { id: 'pyanaya', name: 'Пьяная траектория', cost: 2, reaction: true, desc: 'реакция: при смертельном уроне отменяет его', ops: [{ t: 'negate' }] },
       { id: 'tost', name: 'Тост за здравие', cost: 2, target: true, desc: 'четыре здоровья себе и два выбранному игроку', ops: [{ t: 'heal', who: 'self', n: 4 }, { t: 'heal', who: 'target', n: 2 }] },
       { id: 'draka', name: 'Драка со столбом', cost: 2, desc: 'по 5 урона обоим соседям и 2 себе', ops: [{ t: 'dmg', who: 'neighbors', n: 5 }, { t: 'dmg', who: 'self', n: 2, pierce: true }] },
       { id: 'sindrom', name: 'Похмельный синдром', cost: 3, target: true, desc: 'четыре урона цели и минус 3 менталки', ops: [{ t: 'dmg', who: 'target', n: 4 }, { t: 'mental', who: 'target', n: -3 }] },
@@ -166,7 +166,7 @@ var CHARACTERS = [
     abilities: [
       { id: 'lovkost', name: 'Ловкость рук', cost: 1, target: true, freeAction: true, desc: 'не расходует действие; забирает случайный артефакт у цели', ops: [{ t: 'stealArtifact', who: 'target', n: 1 }] },
       { id: 'ispodtishka', name: 'Удар исподтишка', cost: 3, target: true, desc: 'если у цели есть щит — два урона сквозь щит и три по щиту, иначе пять урона', ops: [{ t: 'shieldBreaker', who: 'target', through: 4, toShield: 2, plain: 6 }] },
-      { id: 'parirovanie', name: 'Парирование рапирой', cost: 1, reaction: true, freeAction: true, desc: 'не расходует действие; реакция: отменяет последний полученный урон и возвращает его нападающему', ops: [] },
+      { id: 'parirovanie', name: 'Парирование рапирой', cost: 1, reaction: true, freeAction: true, desc: 'не расходует действие; реакция: при смертельном уроне отменяет его и возвращает урон нападающему', ops: [] },
       { id: 'dymovaya', name: 'Дымовая шашка', cost: 2, desc: 'снимает пропуск хода и запреты; до вашего следующего хода Жюльена нельзя достать обычной атакой и способностями, артефакты по нему работают', ops: [{ t: 'purge', all: true }, { t: 'smoke' }] },
       { id: 'igla', name: 'Отравленная игла', cost: 2, target: true, desc: 'два урона сразу и три в конце следующего хода цели, если она не вылечится', ops: [{ t: 'dmg', who: 'target', n: 2 }, { t: 'dot', who: 'target', n: 3 }] },
       { id: 'podmena', name: 'Подмена карманов', cost: 1, target: true, requireArtifacts: 1, chooseDiscard: true, desc: 'сбрасывает выбранный свой артефакт и крадёт 2 артефакта у выбранной цели', ops: [{ t: 'discardArtifact', who: 'self' }, { t: 'stealArtifact', who: 'target', n: 2 }] },
@@ -758,6 +758,14 @@ function damage(s, targetIdx, amount, events, opts) {
 
 /* ---------- реакции ---------- */
 
+/* убьёт ли этот урон: с учётом щита и снижения урона */
+function wouldBeLethal(v, amount, opts) {
+  var dmg = amount;
+  if (!opts || !opts.pierce) dmg = Math.max(0, dmg - (v.shield || 0));
+  if (dmg > 0 && v.reduce > 0) dmg = Math.max(1, dmg - v.reduce);
+  return dmg >= v.hp;
+}
+
 function tryReaction(s, victimIdx, amount, events, opts) {
   var v = s.players[victimIdx];
   for (var i = 0; i < v.abilities.length; i++) {
@@ -768,6 +776,9 @@ function tryReaction(s, victimIdx, amount, events, opts) {
     if (ab.id === 'parashyut' && v.hp > 10) continue;
     if (ab.id === 'pyanaya' && opts.directed === false) continue;
     if (ab.id === 'parirovanie' && opts.directed === false) continue;
+
+    /* эти две срабатывают только тогда, когда урон смертелен */
+    if ((ab.id === 'parirovanie' || ab.id === 'pyanaya') && !wouldBeLethal(v, amount, opts)) continue;
 
     v.mana -= ab.cost;
     v.abilities.splice(i, 1);
@@ -793,13 +804,8 @@ function tryReaction(s, victimIdx, amount, events, opts) {
       return 0;
     }
     if (ab.id === 'pyanaya') {
-      var sides = neighbors(s, opts.attacker !== undefined ? opts.attacker : v.idx);
-      var redirectTo = sides.length ? sides[0] : null;
-      if (redirectTo !== null && redirectTo !== undefined) {
-        events.push('Пьяная траектория: урон уходит в соседа атакующего.');
-        damage(s, redirectTo, amount, events, { pierce: true });
-        return 0;
-      }
+      events.push('Пьяная траектория: смертельный урон отменён.');
+      return 0;
     }
   }
   return amount;

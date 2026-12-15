@@ -585,12 +585,11 @@ var CHARACTERS = [
         "id": "pyanaya",
         "name": "Drunken Trajectory",
         "cost": 2,
-        "target": true,
-        "reflectLast": true,
-        "desc": "",
+        "reaction": true,
+        "desc": "Reaction: redirects incoming directed damage to the attacker’s neighbor.",
         "ops": [
           {
-            "t": "reflectLast"
+            "t": "negate"
           }
         ]
       },
@@ -2930,6 +2929,14 @@ function damage(s, targetIdx, amount, events, opts) {
 
 /* ---------- реакции ---------- */
 
+/* убьёт ли этот урон: с учётом щита и снижения урона */
+function wouldBeLethal(v, amount, opts) {
+  var dmg = amount;
+  if (!opts || !opts.pierce) dmg = Math.max(0, dmg - (v.shield || 0));
+  if (dmg > 0 && v.reduce > 0) dmg = Math.max(1, dmg - v.reduce);
+  return dmg >= v.hp;
+}
+
 function tryReaction(s, victimIdx, amount, events, opts) {
   var v = s.players[victimIdx];
   for (var i = 0; i < v.abilities.length; i++) {
@@ -2940,6 +2947,9 @@ function tryReaction(s, victimIdx, amount, events, opts) {
     if (ab.id === 'parashyut' && v.hp > 10) continue;
     if (ab.id === 'pyanaya' && opts.directed === false) continue;
     if (ab.id === 'parirovanie' && opts.directed === false) continue;
+
+    /* эти две срабатывают только тогда, когда урон смертелен */
+    if ((ab.id === 'parirovanie' || ab.id === 'pyanaya') && !wouldBeLethal(v, amount, opts)) continue;
 
     v.mana -= ab.cost;
     v.abilities.splice(i, 1);
@@ -2965,13 +2975,8 @@ function tryReaction(s, victimIdx, amount, events, opts) {
       return 0;
     }
     if (ab.id === 'pyanaya') {
-      var sides = neighbors(s, opts.attacker !== undefined ? opts.attacker : v.idx);
-      var redirectTo = sides.length ? sides[0] : null;
-      if (redirectTo !== null && redirectTo !== undefined) {
-        events.push('Пьяная траектория: урон уходит в соседа атакующего.');
-        damage(s, redirectTo, amount, events, { pierce: true });
-        return 0;
-      }
+      events.push('Пьяная траектория: смертельный урон отменён.');
+      return 0;
     }
   }
   return amount;

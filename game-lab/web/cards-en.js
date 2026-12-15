@@ -569,12 +569,11 @@ var CHARACTERS = [
         "id": "pyanaya",
         "name": "Drunken Trajectory",
         "cost": 2,
-        "target": true,
-        "reflectLast": true,
-        "desc": "",
+        "reaction": true,
+        "desc": "Reaction: redirects incoming directed damage to the attacker’s neighbor.",
         "ops": [
           {
-            "t": "reflectLast"
+            "t": "negate"
           }
         ]
       },

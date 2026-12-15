@@ -326,6 +326,10 @@ htmlEn = htmlEn.replace(
 var stampEn = Date.now().toString(36);
 htmlEn = htmlEn.replace(/\?v=[^"]*/g, '?v=' + stampEn);
 
+/* скрипт чтения с клавиатуры мог пострадать при переводе: возвращаем корректный адрес */
+htmlEn = htmlEn.replace(/<script src="pages-nav[^"]*"><\/script>/g,
+  '<script src="pages-nav.js?v=' + stampEn + '"></script>');
+
 fs.writeFileSync(path.join(WEB, 'index-en.html'), htmlEn, 'utf8');
 console.log('страница: index-en.html — ' + Math.round(htmlEn.length / 1024) + ' КБ');
 

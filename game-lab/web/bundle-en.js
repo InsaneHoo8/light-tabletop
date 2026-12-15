@@ -223,7 +223,7 @@ var CHARACTERS = [
     "dmg": 2,
     "mental": 4,
     "mana": 4,
-    "handLimit": 3,
+    "handLimit": 4,
     "artifactLimit": 999,
     "passive": "While he has at least one point of shield, abilities and artifacts cost one point less.",
     "shieldCap": 5,
@@ -1406,14 +1406,14 @@ var CHARACTERS = [
         "name": "Sneak Attack",
         "cost": 3,
         "target": true,
-        "desc": "Pierces the shield for 4, cuts 2 shield, and deals 6 damage without a shield",
+        "desc": "Pierces the shield for 3, cuts 2 shield, and deals 5 damage without a shield",
         "ops": [
           {
             "t": "shieldBreaker",
             "who": "target",
-            "through": 4,
+            "through": 3,
             "toShield": 2,
-            "plain": 6
+            "plain": 5
           }
         ]
       },
@@ -1714,7 +1714,7 @@ var CHARACTERS = [
     "dmg": 1,
     "mental": 4,
     "mana": 4,
-    "handLimit": 3,
+    "handLimit": 4,
     "artifactLimit": 999,
     "passive": "Stacks up to two shield cards, up to ten points in total.",
     "shieldCap": 10,
@@ -1763,6 +1763,7 @@ var CHARACTERS = [
         "name": "Onboard Interceptor",
         "cost": 1,
         "target": true,
+        "freeAction": true,
         "desc": "The target cannot attack",
         "ops": [
           {
@@ -1776,17 +1777,14 @@ var CHARACTERS = [
         "name": "Energy Ram",
         "cost": 2,
         "target": true,
-        "desc": "Deals 4 damage to the chosen target, removes 2 shield from the target",
+        "desc": "Pierces the shield for 2, cuts 4 shield, and deals 2 damage without a shield",
         "ops": [
           {
-            "t": "dmg",
+            "t": "shieldBreaker",
             "who": "target",
-            "n": 4
-          },
-          {
-            "t": "shieldDown",
-            "who": "target",
-            "n": 2
+            "through": 2,
+            "toShield": 4,
+            "plain": 2
           }
         ]
       },
@@ -1809,7 +1807,7 @@ var CHARACTERS = [
       {
         "id": "veer",
         "name": "Turret Fan Salvo",
-        "cost": 3,
+        "cost": 2,
         "desc": "Deals 3 damage to both neighbours",
         "ops": [
           {

@@ -48,7 +48,7 @@ var CHARACTERS = [
   },
   {
     id: 'hrom', name: 'Хром', full: 'Киборг-наёмник Хром', gen: 'Хрома', acc: 'Хрома', dat: 'Хрому',
-    world: 'cyber', hp: 26, dmg: 2, mental: 4, mana: 4, handLimit: 3, artifactLimit: 999, passive: 'Пока у него есть хотя бы одна единица щита, способности и артефакты стоят на одну единицу меньше.', shieldCap: 5,
+    world: 'cyber', hp: 26, dmg: 2, mental: 4, mana: 4, handLimit: 4, artifactLimit: 999, passive: 'Пока у него есть хотя бы одна единица щита, способности и артефакты стоят на одну единицу меньше.', shieldCap: 5,
     text: 'Он заменил плоть на металл, сердце на насос, а боль — на протокол. Когда корпорации перестали платить, Хром стал наёмником без хозяина, живой машиной войны.',
     abilities: [
       { id: 'overdrive', name: 'Овердрайв', cost: 1, desc: 'на следующем ходу добавляет 2 единицы к урону обычной атаки и своих способностей; на артефакты, кроме киберпанка, не действует', ops: [{ t: 'buff', n: 2 }] },
@@ -165,7 +165,7 @@ var CHARACTERS = [
     text: 'Жюльен — циничный дворянин без гроша в кармане, променявший фамильный замок на карманные кражи и дуэли на задворках летающих островов. В бою он делает ставку на скорость, яды, обман и воровство чужих запасов.',
     abilities: [
       { id: 'lovkost', name: 'Ловкость рук', cost: 1, target: true, freeAction: true, desc: 'не расходует действие; забирает случайный артефакт у цели', ops: [{ t: 'stealArtifact', who: 'target', n: 1 }] },
-      { id: 'ispodtishka', name: 'Удар исподтишка', cost: 3, target: true, desc: 'если у цели есть щит — два урона сквозь щит и три по щиту, иначе пять урона', ops: [{ t: 'shieldBreaker', who: 'target', through: 4, toShield: 2, plain: 6 }] },
+      { id: 'ispodtishka', name: 'Удар исподтишка', cost: 3, target: true, desc: 'если у цели есть щит — три урона сквозь щит и два по щиту, иначе пять урона', ops: [{ t: 'shieldBreaker', who: 'target', through: 3, toShield: 2, plain: 5 }] },
       { id: 'parirovanie', name: 'Парирование рапирой', cost: 1, reaction: true, manual: true, freeAction: true, undoLastReturn: true, desc: 'не расходует действие; при смертельном уроне срабатывает само и возвращает удар нападающему, а в свой ход можно применить вручную: отменяет последний полученный урон и возвращает его автору', ops: [{ t: 'undoLastReturn' }] },
       { id: 'dymovaya', name: 'Дымовая шашка', cost: 2, desc: 'снимает пропуск хода и запреты; до вашего следующего хода Жюльена нельзя достать обычной атакой и способностями, артефакты по нему работают', ops: [{ t: 'purge', all: true }, { t: 'smoke' }] },
       { id: 'igla', name: 'Отравленная игла', cost: 2, target: true, desc: 'два урона сразу и три в конце следующего хода цели, если она не вылечится', ops: [{ t: 'dmg', who: 'target', n: 2 }, { t: 'dot', who: 'target', n: 3 }] },
@@ -193,16 +193,16 @@ var CHARACTERS = [
   },
   {
     id: 'heil', name: 'Хейл', full: 'Командор дредноута «Варс Хейл»', gen: 'Хейла', acc: 'Хейла', dat: 'Хейлу',
-    world: 'space', hp: 27, dmg: 1, mental: 4, mana: 4, handLimit: 3, artifactLimit: 999, passive: 'Складывает до двух карт щита, в сумме до десяти единиц.', shieldCap: 10,
+    world: 'space', hp: 27, dmg: 1, mental: 4, mana: 4, handLimit: 4, artifactLimit: 999, passive: 'Складывает до двух карт щита, в сумме до десяти единиц.', shieldCap: 10,
     text: 'Когда звёздные колонии рухнули, Варс Хейл остался один на борту полуработающего дредноута «Клятва». Его корабль теперь — продолжение его воли, его броня — обломки погибших флотов.',
     abilities: [
       { id: 'orbital', name: 'Орбитальный залп', cost: 4, desc: 'по шесть урона всем остальным', ops: [{ t: 'dmg', who: 'others', n: 6 }] },
       { id: 'perenapravlenie', name: 'Перенаправление щитов', cost: 2, desc: 'семь единиц щита до разрушения', ops: [{ t: 'shield', n: 7 }] },
       { id: 'protivooskol', name: 'Противоосколочный протокол', cost: 2, desc: 'снижает любой получаемый урон на четыре на два хода, но не ниже одной единицы', ops: [{ t: 'dmgReduce', n: 4, turns: 2 }] },
-      { id: 'perehvatchik', name: 'Бортовой перехватчик', cost: 1, target: true, desc: 'цель не может атаковать вас обычной атакой', ops: [{ t: 'noAttack', who: 'target' }] },
-      { id: 'taran', name: 'Энергетический таран', cost: 2, target: true, desc: 'четыре урона и минус два щита у цели', ops: [{ t: 'dmg', who: 'target', n: 4 }, { t: 'shieldDown', who: 'target', n: 2 }] },
+      { id: 'perehvatchik', name: 'Бортовой перехватчик', cost: 1, target: true, freeAction: true, desc: 'не расходует действие; цель не может атаковать вас обычной атакой', ops: [{ t: 'noAttack', who: 'target' }] },
+      { id: 'taran', name: 'Энергетический таран', cost: 2, target: true, desc: 'два урона сквозь щит и четыре по щиту; без щита — два урона', ops: [{ t: 'shieldBreaker', who: 'target', through: 2, toShield: 4, plain: 2 }] },
       { id: 'peregruppirovka', name: 'Тактическая перегруппировка', cost: 1, desc: 'снимает все негативные эффекты, включая пропуск хода, и лечит четыре здоровья', ops: [{ t: 'purge' }, { t: 'heal', who: 'self', n: 4 }] },
-      { id: 'veer', name: 'Веерный залп турелей', cost: 3, desc: 'по три урона обоим соседям', ops: [{ t: 'dmg', who: 'neighbors', n: 3 }] },
+      { id: 'veer', name: 'Веерный залп турелей', cost: 2, desc: 'по три урона обоим соседям', ops: [{ t: 'dmg', who: 'neighbors', n: 3 }] },
       { id: 'reaktor', name: 'Резервный реактор дредноута', cost: 0, desc: 'даёт три менталки и три энергии', ops: [{ t: 'mental', who: 'self', n: 3 }, { t: 'energy', who: 'self', n: 3 }] }
     ]
   },

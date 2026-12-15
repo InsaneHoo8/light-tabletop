@@ -586,10 +586,14 @@ var CHARACTERS = [
         "name": "Drunken Trajectory",
         "cost": 2,
         "reaction": true,
+        "manual": true,
+        "target": true,
+        "reflectLast": true,
+        "freeAction": true,
         "desc": "Reaction: redirects incoming directed damage to the attacker’s neighbor.",
         "ops": [
           {
-            "t": "negate"
+            "t": "reflectLast"
           }
         ]
       },
@@ -1418,9 +1422,15 @@ var CHARACTERS = [
         "name": "Rapier Parry",
         "cost": 1,
         "reaction": true,
+        "manual": true,
         "freeAction": true,
+        "undoLastReturn": true,
         "desc": "Reaction: completely cancels an incoming hit and returns all damage to the attacker.",
-        "ops": []
+        "ops": [
+          {
+            "t": "undoLastReturn"
+          }
+        ]
       },
       {
         "id": "dymovaya",
@@ -2903,10 +2913,8 @@ function damage(s, targetIdx, amount, events, opts) {
   t.hp -= dmg;
   events.push(t.name + ' получает ' + dmg + '. Осталось ' + Math.max(0, t.hp) + ' из ' + t.maxHp + '.');
 
-  if (t.charId === 'borya') {
-    t.lastDamage = dmg;
-    t.lastAttacker = opts && opts.attacker !== undefined ? opts.attacker : null;
-  }
+  t.lastDamage = dmg;
+  t.lastAttacker = opts && opts.attacker !== undefined ? opts.attacker : null;
 
   /* контракт: бьющий лечится */
   if (opts.attacker !== undefined && t.marked) {
@@ -3499,6 +3507,25 @@ function applyOps(s, actor, ops, ctx, events) {
         actor.grantedThisAction = true;
         events.push(actor.name + ' получает дополнительное действие.');
         break;
+
+      case 'undoLastReturn': {
+        var parryDmg = actor.lastDamage || 0;
+        var parryAtk = actor.lastAttacker;
+        if (parryDmg <= 0 || parryAtk === null || parryAtk === undefined) {
+          events.push(actor.name + ' нечего парировать.');
+          break;
+        }
+        var parryBefore = actor.hp;
+        actor.hp = Math.min(actor.maxHp, actor.hp + parryDmg);
+        actor.lastDamage = 0;
+        actor.lastAttacker = null;
+        events.push(actor.name + ' отменяет последний урон и возвращает ' + (actor.hp - parryBefore) + ' здоровья.');
+        if (s.players[parryAtk] && s.players[parryAtk].alive) {
+          events.push('Парирование: урон ' + parryDmg + ' возвращается ' + s.players[parryAtk].dat + '.');
+          damage(s, parryAtk, parryDmg, events, { attacker: actor.idx });
+        }
+        break;
+      }
 
       case 'reflectLast': {
         var reflectDmg = actor.lastDamage || 0;
@@ -4229,6 +4256,12 @@ function apply(s, actionId, picks) {
     }
     if (ab.requireArtifacts && p.hand.length < ab.requireArtifacts) {
       return { ok: false, text: 'Нужно минимум ' + ab.requireArtifacts + ' артефакта в руке.' };
+    }
+    if (ab.undoLastReturn) {
+      if (!(p.lastDamage > 0)) return { ok: false, text: 'Нет последнего полученного урона.' };
+      if (p.lastAttacker === null || p.lastAttacker === undefined || !s.players[p.lastAttacker] || !s.players[p.lastAttacker].alive) {
+        return { ok: false, text: 'Неизвестно, кто нанёс последний урон.' };
+      }
     }
     if (ab.reflectLast) {
       if (!(p.lastDamage > 0)) return { ok: false, text: 'У Бори пока нет последнего полученного урона.' };
@@ -5156,6 +5189,7 @@ function candidates(s, p) {
 
   for (var j = 0; j < p.abilities.length; j++) {
     var ab = p.abilities[j];
+    if (ab.reaction) continue;
     var variants = ab.modes ? ab.modes.map(function (m, mi) { return { def: m, mode: mi }; }) : [{ def: ab, mode: null }];
     for (var v = 0; v < variants.length; v++) {
       var def = variants[v].def;

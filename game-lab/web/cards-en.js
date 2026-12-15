@@ -570,10 +570,14 @@ var CHARACTERS = [
         "name": "Drunken Trajectory",
         "cost": 2,
         "reaction": true,
+        "manual": true,
+        "target": true,
+        "reflectLast": true,
+        "freeAction": true,
         "desc": "Reaction: redirects incoming directed damage to the attacker’s neighbor.",
         "ops": [
           {
-            "t": "negate"
+            "t": "reflectLast"
           }
         ]
       },
@@ -1402,9 +1406,15 @@ var CHARACTERS = [
         "name": "Rapier Parry",
         "cost": 1,
         "reaction": true,
+        "manual": true,
         "freeAction": true,
+        "undoLastReturn": true,
         "desc": "Reaction: completely cancels an incoming hit and returns all damage to the attacker.",
-        "ops": []
+        "ops": [
+          {
+            "t": "undoLastReturn"
+          }
+        ]
       },
       {
         "id": "dymovaya",

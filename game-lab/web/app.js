@@ -973,7 +973,7 @@
       return;
     }
 
-    if (ab.reaction) {
+    if (ab.reaction && !ab.manual) {
       say('Это реакция: она срабатывает сама, в чужой ход. Применять вручную не нужно.');
       renderActions();
       return;
@@ -981,7 +981,9 @@
 
     if (needsTargetCard(ab)) {
       var targets = E.playerTargets(state, p).filter(function (t) {
-        return p.noTargetIdx === null || p.noTargetIdx === undefined || t.index !== p.noTargetIdx;
+        if (p.noTargetIdx !== null && p.noTargetIdx !== undefined && t.index === p.noTargetIdx) return false;
+        if (ab.reflectLast && p.lastAttacker !== null && p.lastAttacker !== undefined && t.index === p.lastAttacker) return false;
+        return true;
       }).map(function (t) {
         return { label: t.label + ', ' + state.players[t.index].hp + ' здоровья', run: function () { doApply('ability', { ability: index, target: t.index }); } };
       });

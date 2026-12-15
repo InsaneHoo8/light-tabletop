@@ -86,6 +86,7 @@ ${alt}
 ${cfg.body}
   <p class="pages-back"><a href="${cfg.backHref}">${esc(cfg.backText)}</a></p>
 </main>
+<script src="pages-nav.js?v=1"></script>
 </body>
 </html>
 `;

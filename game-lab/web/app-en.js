@@ -482,6 +482,7 @@
           '<td>' + q.hand.length + '</td>';
       }
       if (q.idx === human) tr.className = 'you';
+      tr.setAttribute('tabindex', '0');
       if (q.idx === state.turn) tr.classList.add('current');
       el.table.appendChild(tr);
     });
@@ -537,6 +538,7 @@
       var tr = document.createElement('tr');
       tr.innerHTML = '<td>' + q.name + (q.idx === human ? ' (you)' : '') + '</td>' +
         '<td>' + buffLines(q).join('; ') + '</td>';
+      tr.setAttribute('tabindex', '0');
       el.buffs.appendChild(tr);
     });
   }
@@ -1108,6 +1110,7 @@
   function addLog(text) {
     var li = document.createElement('li');
     li.textContent = text;
+    li.setAttribute('tabindex', '0');
     el.log.insertBefore(li, el.log.firstChild);
   }
 

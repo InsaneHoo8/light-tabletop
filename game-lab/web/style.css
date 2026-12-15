@@ -322,3 +322,18 @@ tr.current td {
 .card-body {
   padding: 0.8rem 0.2rem 0.2rem;
 }
+
+/* рамка фокуса для блоков, читаемых с клавиатуры */
+.pages h1:focus-visible,
+.pages h2:focus-visible,
+.pages h3:focus-visible,
+.pages h4:focus-visible,
+.pages p:focus-visible,
+.pages li:focus-visible,
+.pages caption:focus-visible,
+.pages tbody tr:focus-visible,
+.pages summary:focus-visible {
+  outline: 2px solid rgba(143, 211, 255, 0.75);
+  outline-offset: 3px;
+  border-radius: 4px;
+}

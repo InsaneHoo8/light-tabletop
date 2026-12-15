@@ -1533,7 +1533,7 @@ var CHARACTERS = [
     "acc": "Omnis",
     "dat": "Omnis",
     "world": "space",
-    "hp": 27,
+    "hp": 25,
     "dmg": 1,
     "mental": 6,
     "mana": 6,

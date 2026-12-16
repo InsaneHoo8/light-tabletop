@@ -63,6 +63,7 @@
     startButton: document.getElementById('start-button'),
     game: document.getElementById('game'),
     turnInfo: document.getElementById('turn-info'),
+    turnHeading: document.getElementById('turn-h'),
     actions: document.getElementById('actions'),
     options: document.getElementById('options'),
     prompt: document.getElementById('prompt'),
@@ -396,9 +397,11 @@
       return;
     }
 
+    el.turnHeading.textContent = 'Сбор руки';
+
     var owner = E.pickOwner(state);
     if (owner !== human) {
-      el.turnInfo.textContent = 'Соперники собирают руку: ' + state.players[owner].name + '.';
+      el.turnInfo.textContent = 'Соперники выбирают способности.';
       E.runBotsPick(state, human);
       setTimeout(renderDraft, 250);
       return;
@@ -425,7 +428,8 @@
     var first = el.actions.querySelector('button');
     if (first) first.focus({ preventScroll: true });
 
-    el.turnInfo.textContent = 'Сбор руки: осталось взять ' + (me.handLimit - me.abilities.length) + '.';
+    el.turnHeading.textContent = 'Сбор руки';
+    el.turnInfo.textContent = 'Осталось взять способностей: ' + (me.handLimit - me.abilities.length) + '.';
     say('Сбор руки. Осталось взять ' + (me.handLimit - me.abilities.length) +
       '. В пуле ' + options.length + ' карт. Цифра выбирает, стрелки листают, Enter подтверждает.');
   }
@@ -493,6 +497,8 @@
   function render() {
     if (!state) return;
     var p = state.players[human];
+
+    if (el.turnHeading) el.turnHeading.textContent = state.phase === 'pick' ? 'Сбор руки' : 'Ваш ход';
 
     el.table.innerHTML = '';
 

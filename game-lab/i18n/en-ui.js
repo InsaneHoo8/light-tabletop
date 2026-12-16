@@ -254,4 +254,7 @@ export default {
   '1 урон и украсть артефакт': '1 damage and steal an artifact',
   'мутация: наносит и получает на 2 меньше': 'mutation: deals and takes 2 less',
   'дымовая шашка: не достать обычной атакой и способностями': 'smoke bomb: cannot be hit by basic attacks or abilities',
+  'Сбор руки': 'Hand draft',
+  'Соперники выбирают способности.': 'Opponents are choosing abilities.',
+  'Осталось взять способностей: ': 'Abilities left to pick: ',
 };

@@ -60,6 +60,7 @@
     startButton: document.getElementById('start-button'),
     game: document.getElementById('game'),
     turnInfo: document.getElementById('turn-info'),
+    turnHeading: document.getElementById('turn-h'),
     actions: document.getElementById('actions'),
     options: document.getElementById('options'),
     prompt: document.getElementById('prompt'),
@@ -353,9 +354,11 @@
       return;
     }
 
+    el.turnHeading.textContent = 'Hand draft';
+
     var owner = E.pickOwner(state);
     if (owner !== human) {
-      el.turnInfo.textContent = 'Opponents are drafting: ' + state.players[owner].name + '.';
+      el.turnInfo.textContent = 'Opponents are choosing abilities.';
       E.runBotsPick(state, human);
       setTimeout(renderDraft, 250);
       return;
@@ -382,7 +385,8 @@
     var first = el.actions.querySelector('button');
     if (first) first.focus({ preventScroll: true });
 
-    el.turnInfo.textContent = 'Drafting: left to take ' + (me.handLimit - me.abilities.length) + '.';
+    el.turnHeading.textContent = 'Hand draft';
+    el.turnInfo.textContent = 'Abilities left to pick: ' + (me.handLimit - me.abilities.length) + '.';
     say('Drafting a hand. Left to take: ' + (me.handLimit - me.abilities.length) +
       '. In the pool: ' + options.length + ' cards. A number selects, arrows scroll, Enter confirms.');
   }
@@ -450,6 +454,8 @@
   function render() {
     if (!state) return;
     var p = state.players[human];
+
+    if (el.turnHeading) el.turnHeading.textContent = state.phase === 'pick' ? 'Hand draft' : 'Your turn';
 
     el.table.innerHTML = '';
 

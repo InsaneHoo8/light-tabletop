@@ -37,9 +37,9 @@ var CHARACTERS = [
       { id: 'overdrive', name: 'Овердрайв', cost: 1, desc: 'на следующем ходу добавляет 2 единицы к урону обычной атаки и своих способностей; на артефакты, кроме киберпанка, не действует', ops: [{ t: 'buff', n: 2 }] },
       { id: 'samovosstanovlenie', name: 'Система самовосстановления', cost: 1, desc: 'восстанавливает четыре здоровья', ops: [{ t: 'heal', who: 'self', n: 4 }] },
       { id: 'titan', name: 'Титановое покрытие', cost: 2, desc: 'пять единиц щита, держится до разрушения', ops: [{ t: 'shield', n: 5, forever: true }] },
-      { id: 'zalp', name: 'Залп микрометчиков', cost: 2, desc: 'по два урона всем остальным', ops: [{ t: 'dmg', who: 'others', n: 2 }] },
-      { id: 'shoker', name: 'Встроенный шокер', cost: 2, target: true, desc: 'два урона цели и минус одна энергия у неё', ops: [{ t: 'dmg', who: 'target', n: 2 }, { t: 'energy', who: 'target', n: -1 }] },
-      { id: 'stena', name: 'Защитный протокол «Стена»', cost: 2, desc: 'поглощает три урона только от способностей и артефактов', ops: [{ t: 'dmgReduce', n: 3 }] },
+      { id: 'zalp', name: 'Залп микрометчиков', cost: 2, desc: 'наносит 3 урона всем противникам', ops: [{ t: 'dmg', who: 'others', n: 3 }] },
+      { id: 'shoker', name: 'Встроенный шокер', cost: 2, target: true, desc: 'наносит 3 урона цели и отнимает 2 энергии; если у цели 0 энергии — 4 урона', ops: [{ t: 'dmgNoEnergy', who: 'target', n: 3, zeroN: 4 }, { t: 'energy', who: 'target', n: -2 }] },
+      { id: 'stena', name: 'Защитный протокол «Стена»', cost: 2, freeAction: true, desc: 'не расходует действие; получаемый урон снижен на 3 до следующего хода Хрома', ops: [{ t: 'dmgReduce', n: 3 }] },
       { id: 'hladagent', name: 'Выброс хладагента', cost: 1, desc: 'снимает пропуск хода, бьёт по два урона обоим соседям', ops: [{ t: 'purge' }, { t: 'dmg', who: 'neighbors', n: 1 }] },
       { id: 'sudnyi', name: 'Выстрел из пушки судного дня', cost: 3, target: true, desc: 'пять урона цели, игнорируя щиты', ops: [{ t: 'dmg', who: 'target', n: 5, pierce: true }] }
     ]
@@ -53,10 +53,10 @@ var CHARACTERS = [
       { id: 'faervol', name: 'Фаервол', cost: 2, desc: 'три щита; когда щит разрушают, все игроки теряют по одной энергии', ops: [{ t: 'shield', n: 3, punishAll: 1 }] },
       { id: 'peregruzka', name: 'Перегрузка нейросети', cost: 3, target: true, desc: 'пять урона цели и минус две менталки', ops: [{ t: 'dmg', who: 'target', n: 5 }, { t: 'mental', who: 'target', n: -2 }] },
       { id: 'virus', name: 'Вирусная инъекция', cost: 2, target: true, freeAction: true, desc: 'не расходует действие; цель не может применять артефакты и способности до вашего следующего хода', ops: [{ t: 'noArtifacts', who: 'target' }, { t: 'noAbilities', who: 'target' }] },
-      { id: 'ddos', name: 'DDOS атака', cost: 3, desc: 'все остальные получают по четыре урона и теряют по две энергии', ops: [{ t: 'dmg', who: 'others', n: 4 }, { t: 'energy', who: 'others', n: -2 }] },
+      { id: 'ddos', name: 'DDOS атака', cost: 3, desc: 'наносит 4 урона всем противникам и отнимает у них по 2 энергии', ops: [{ t: 'dmg', who: 'others', n: 4 }, { t: 'energy', who: 'others', n: -2 }] },
       { id: 'podmena', name: 'Подмена трафика', cost: 1, target: true, freeAction: true, chooseTargetDiscard: true, desc: 'не расходует действие; цель сбрасывает выбранный артефакт', ops: [{ t: 'discardArtifact', who: 'target' }, { t: 'look', who: 'target' }] },
       { id: 'perezagruzka', name: 'Аварийная перезагрузка', cost: 2, desc: 'снимает пропуск хода и все дебаффы, даёт 4 энергии', ops: [{ t: 'purge', all: true }, { t: 'energy', who: 'self', n: 4 }] },
-      { id: 'sboi', name: 'Системный сбой', cost: 4, desc: 'по три урона всем остальным и дополнительное действие', ops: [{ t: 'dmg', who: 'others', n: 3 }, { t: 'extraAction', n: 1 }] }
+      { id: 'sboi', name: 'Системный сбой', cost: 4, desc: 'наносит 3 урона всем противникам и даёт дополнительное действие', ops: [{ t: 'dmg', who: 'others', n: 3 }, { t: 'extraAction', n: 1 }] }
     ]
   },
 
@@ -73,7 +73,7 @@ var CHARACTERS = [
       { id: 'tost', name: 'Тост за здравие', cost: 2, target: true, desc: 'четыре здоровья себе и два выбранному игроку', ops: [{ t: 'heal', who: 'self', n: 4 }, { t: 'heal', who: 'target', n: 2 }] },
       { id: 'draka', name: 'Драка со столбом', cost: 2, desc: 'по 5 урона обоим соседям и 2 себе', ops: [{ t: 'dmg', who: 'neighbors', n: 5 }, { t: 'dmg', who: 'self', n: 2, pierce: true }] },
       { id: 'sindrom', name: 'Похмельный синдром', cost: 3, target: true, desc: 'четыре урона цели и минус 3 менталки', ops: [{ t: 'dmg', who: 'target', n: 4 }, { t: 'mental', who: 'target', n: -3 }] },
-      { id: 'vihr', name: 'Запойный вихрь', cost: 4, desc: 'по четыре урона всем остальным и три энергии себе', ops: [{ t: 'dmg', who: 'others', n: 4 }, { t: 'energy', who: 'self', n: 3 }] }
+      { id: 'vihr', name: 'Запойный вихрь', cost: 4, desc: 'наносит 4 урона всем противникам и даёт 3 энергии себе', ops: [{ t: 'dmg', who: 'others', n: 4 }, { t: 'energy', who: 'self', n: 3 }] }
     ]
   },
   {
@@ -81,13 +81,13 @@ var CHARACTERS = [
     world: 'earth404', hp: 26, dmg: 2, mental: 5, mana: 5, handLimit: 4, artifactLimit: 999, passive: 'Нанеся за одно действие урон по двум и более целям, берёт один артефакт.', shieldCap: 6,
     text: 'Люся Бум — звезда стримов судного дня, бегающая по руинам цивилизации с селфи-палкой и связкой взрывчатки. Ее не пугают монстры и лазерные залпы, ведь главное — удержать онлайн и выпросить донаты у зрителей.',
     abilities: [
-      { id: 'strim', name: 'Стрим на миллион', cost: 2, freeAction: true, desc: 'не расходует действие; все остальные теряют по 3 энергии и по 2 менталки', ops: [{ t: 'energy', who: 'others', n: -3 }, { t: 'mental', who: 'others', n: -2 }] },
+      { id: 'strim', name: 'Стрим на миллион', cost: 2, freeAction: true, desc: 'не расходует действие; все противники теряют по 3 энергии и по 2 менталки', ops: [{ t: 'energy', who: 'others', n: -3 }, { t: 'mental', who: 'others', n: -2 }] },
       { id: 'hayp', name: 'Хайповый взрыв', cost: 3, target: true, desc: 'три урона цели и запрет обычной атаки на её ходу', ops: [{ t: 'dmg', who: 'target', n: 3 }, { t: 'noAttack', who: 'target' }] },
       { id: 'donat', name: 'Донатный щит', cost: 2, desc: 'шесть щита при 4 артефактах в руке, иначе три', ops: [{ t: 'shield', n: 6, lessIfFewArtifacts: 3, richAt: 4 }] },
       { id: 'klikbeyt', name: 'Кликбейт', cost: 1, target: true, desc: 'выбранный сосед обязан на своём ходу атаковать любого соседа, но не вас', ops: [{ t: 'attackNeighbor', who: 'target' }] },
       { id: 'toksich', name: 'Токсичный коммент', cost: 2, target: true, desc: 'два урона, минус две менталки и одна энергия у цели', ops: [{ t: 'dmg', who: 'target', n: 1 }, { t: 'mental', who: 'target', n: -1 }, { t: 'energy', who: 'target', n: -1 }] },
       { id: 'raspakovka', name: 'Распаковка на стриме', cost: 1, desc: 'сбрасывает артефакт и берёт два новых из колоды', ops: [{ t: 'discardArtifact', who: 'self' }, { t: 'drawArtifact', n: 2 }] },
-      { id: 'ohota', name: 'Охота за лайками', cost: 2, desc: 'по два урона всем остальным, лечение на весь нанесённый урон', ops: [{ t: 'dmg', who: 'others', n: 1, leechPerTarget: 1 }] },
+      { id: 'ohota', name: 'Охота за лайками', cost: 2, desc: 'наносит 1 урона всем противникам, лечит на весь нанесённый урон', ops: [{ t: 'dmg', who: 'others', n: 1, leechPerTarget: 1 }] },
       { id: 'otmena', name: 'Отмена в прямом эфире', cost: 4, target: true, desc: 'пять урона, цель теряет всю менталку и сбрасывает все артефакты', ops: [{ t: 'dmg', who: 'target', n: 4 }, { t: 'mental', who: 'target', n: -99 }, { t: 'discardHalfArtifacts', who: 'target' }] }
     ]
   },
@@ -96,7 +96,7 @@ var CHARACTERS = [
     world: 'earth404', hp: 27, dmg: 1, mental: 6, mana: 5, handLimit: 4, artifactLimit: 999, passive: 'С тремя артефактами в руке прибавляет единицу к урону обычной атаки, с четырьмя усиливает лечение на единицу.', shieldCap: 5,
     text: 'Григорий Великий — бессменный лидер вымышленного департамента всеобщего блага, решающий любые конфликты наложением пошлин, пакетами санкций и принудительным миром.',
     abilities: [
-      { id: 'pomoshch', name: 'Гуманитарная помощь', cost: 1, desc: 'четыре здоровья себе и по одному всем остальным', ops: [{ t: 'heal', who: 'self', n: 4 }, { t: 'heal', who: 'others', n: 1 }] },
+      { id: 'pomoshch', name: 'Гуманитарная помощь', cost: 1, desc: 'четыре здоровья себе и по 1 всем противникам', ops: [{ t: 'heal', who: 'self', n: 4 }, { t: 'heal', who: 'others', n: 1 }] },
       { id: 'nalog', name: 'Налог на агрессию', cost: 2, desc: 'все до следующего хода бьют слабее на единицу и платят на единицу больше', ops: [{ t: 'taxAll' }] },
       { id: 'mirny', name: 'Мирный договор', cost: 1, target: true, freeAction: true, desc: 'не расходует действие; цель не может атаковать вас на своём ходу, а вы не можете бить её на следующем своём', ops: [{ t: 'noAttack', who: 'target' }, { t: 'mirrorRestrict', who: 'target' }] },
       { id: 'sankcii', name: 'Пакет санкций', cost: 2, target: true, desc: 'один урон, цель теряет две менталки, две энергии, не может применять артефакты и брать их из колоды', ops: [{ t: 'dmg', who: 'target', n: 1 }, { t: 'mental', who: 'target', n: -2 }, { t: 'energy', who: 'target', n: -2 }, { t: 'noArtifacts', who: 'target' }, { t: 'noTakeArtifacts', who: 'target' }] },
@@ -114,17 +114,17 @@ var CHARACTERS = [
     text: 'Безумный Маг — нестабильный гений, который черпает силу из хаоса. Его заклинания разрушительны, мощны и абсолютно непредсказуемы, неся угрозу как его врагам, так и его собственному телу и разуму.',
     abilities: [
       { id: 'vspyshka', name: 'Вспышка Бездны', cost: 2, target: true, desc: 'пять урона цели и два себе', ops: [{ t: 'dmg', who: 'target', n: 5 }, { t: 'dmg', who: 'self', n: 2, pierce: true }] },
-      { id: 'haos', name: 'Хаотическое заклинание', cost: 2, desc: 'на выбор: три урона всем, пять здоровья себе или три энергии себе', modes: [
-        { label: 'три урона всем остальным', cost: 2, ops: [{ t: 'dmg', who: 'others', n: 3 }] },
+      { id: 'haos', name: 'Хаотическое заклинание', cost: 2, desc: 'на выбор: 3 урона всем противникам, 5 здоровья себе или 3 энергии себе', modes: [
+        { label: 'три урона всем противникам', cost: 2, ops: [{ t: 'dmg', who: 'others', n: 3 }] },
         { label: 'пять здоровья себе', cost: 2, ops: [{ t: 'heal', who: 'self', n: 5 }] },
         { label: 'три энергии себе', cost: 0, ops: [{ t: 'energy', who: 'self', n: 3 }] }
       ] },
       { id: 'illyuzii', name: 'Призыв Иллюзий', cost: 1, desc: 'четыре единицы щита', ops: [{ t: 'shield', n: 4 }] },
-      { id: 'razryv', name: 'Разрыв реальности', cost: 4, desc: 'четыре урона всем остальным и дополнительное действие', ops: [{ t: 'dmg', who: 'others', n: 4 }, { t: 'extraAction' }] },
+      { id: 'razryv', name: 'Разрыв реальности', cost: 4, desc: 'наносит 4 урона всем противникам и даёт дополнительное действие', ops: [{ t: 'dmg', who: 'others', n: 4 }, { t: 'extraAction' }] },
       { id: 'mutaciya', name: 'Мутация', cost: 2, freeAction: true, desc: 'не расходует действие; выбранный (или вы сами) наносит и получает на 2 меньше до конца круга', modes: [{ label: 'на себя', cost: 2, ops: [{ t: 'mutate', who: 'self' }] }, { label: 'на цель', cost: 2, target: true, ops: [{ t: 'mutate', who: 'target' }] }] },
       { id: 'proryv', name: 'Научный прорыв', cost: 0, desc: 'три щита, две энергии, две менталки и дополнительное действие', ops: [{ t: 'shield', n: 3 }, { t: 'energy', who: 'self', n: 2 }, { t: 'mental', who: 'self', n: 2 }, { t: 'extraAction', n: 1 }] },
       { id: 'porcha', name: 'Порча', cost: 3, target: true, desc: 'четыре урона цели и сброс двух её способностей', ops: [{ t: 'dmg', who: 'target', n: 4 }, { t: 'discardAbility', who: 'target', n: 2 }] },
-      { id: 'singulyarnost', name: 'Перегрузка сингулярности', cost: 4, target: true, desc: 'семь урона цели, по два всем остальным, кроме цели, и два себе', ops: [{ t: 'dmg', who: 'target', n: 7 }, { t: 'dmg', who: 'othersNotTarget', n: 2 }, { t: 'dmg', who: 'self', n: 2, pierce: true }] }
+      { id: 'singulyarnost', name: 'Перегрузка сингулярности', cost: 4, target: true, desc: 'наносит 7 урона цели, по 2 урона всем противникам, кроме цели, и 2 себе', ops: [{ t: 'dmg', who: 'target', n: 7 }, { t: 'dmg', who: 'othersNotTarget', n: 2 }, { t: 'dmg', who: 'self', n: 2, pierce: true }] }
     ]
   },
   {
@@ -135,7 +135,7 @@ var CHARACTERS = [
       { id: 'regeneraciya', name: 'Троллья регенерация', cost: 2, desc: 'восстанавливает четыре здоровья, а при четырнадцати и меньше — восемь', ops: [{ t: 'heal', who: 'self', n: 4, lowHp: 14, lowN: 8 }] },
       { id: 'krovavaya', name: 'Кровавая ярость', cost: 1, desc: 'теряете два здоровья; на следующем ходу любой ваш урон больше на три', ops: [{ t: 'dmg', who: 'self', n: 2, pierce: true }, { t: 'buff', n: 3, anyTarget: true }] },
       { id: 'okamenenie', name: 'Окаменение кожи', cost: 1, desc: 'пять щита; пока держится, весь урон снижается на один', ops: [{ t: 'shield', n: 5, reduce: 1 }] },
-      { id: 'razmashistyi', name: 'Размашистый удар дубиной', cost: 2, desc: 'по четыре урона всем остальным игрокам', ops: [{ t: 'dmg', who: 'others', n: 4 }] },
+      { id: 'razmashistyi', name: 'Размашистый удар дубиной', cost: 2, desc: 'наносит 4 урона всем противникам', ops: [{ t: 'dmg', who: 'others', n: 4 }] },
       { id: 'rev', name: 'Обидчивый рёв', cost: 2, target: true, desc: 'цель обязана ударить Грога обычной атакой, её урон снижен на 2 до конца её хода, и во время удара она получает четыре урона', ops: [{ t: 'taunt', who: 'target', n: 4 }] },
       { id: 'prevozmoganie', name: 'Превозмогание боли', cost: 1, freeAction: true, desc: 'не расходует действие; снимает пропуск хода и все дебаффы, получаемый урон снижен на 3 до следующего хода', ops: [{ t: 'purge', all: true }, { t: 'dmgReduce', n: 3 }] },
       { id: 'kus', name: 'Голодный кусь', cost: 2, target: true, desc: 'три урона, три здоровья себе и кража артефакта', ops: [{ t: 'dmg', who: 'target', n: 3 }, { t: 'heal', who: 'self', n: 3 }, { t: 'stealArtifact', who: 'target', n: 1 }] },
@@ -179,7 +179,7 @@ var CHARACTERS = [
     world: 'space', hp: 27, dmg: 1, mental: 4, mana: 4, handLimit: 4, artifactLimit: 999, passive: 'Складывает до двух карт щита, в сумме до десяти единиц.', shieldCap: 10,
     text: 'Когда звёздные колонии рухнули, Варс Хейл остался один на борту полуработающего дредноута «Клятва». Его корабль теперь — продолжение его воли, его броня — обломки погибших флотов.',
     abilities: [
-      { id: 'orbital', name: 'Орбитальный залп', cost: 4, desc: 'по шесть урона всем остальным', ops: [{ t: 'dmg', who: 'others', n: 6 }] },
+      { id: 'orbital', name: 'Орбитальный залп', cost: 4, desc: 'наносит 6 урона всем противникам', ops: [{ t: 'dmg', who: 'others', n: 6 }] },
       { id: 'perenapravlenie', name: 'Перенаправление щитов', cost: 2, desc: 'семь единиц щита до разрушения', ops: [{ t: 'shield', n: 7 }] },
       { id: 'protivooskol', name: 'Противоосколочный протокол', cost: 2, desc: 'снижает любой получаемый урон на четыре на два хода, но не ниже одной единицы', ops: [{ t: 'dmgReduce', n: 4, turns: 2 }] },
       { id: 'perehvatchik', name: 'Бортовой перехватчик', cost: 1, target: true, freeAction: true, desc: 'не расходует действие; цель не может атаковать вас обычной атакой', ops: [{ t: 'noAttack', who: 'target' }] },
@@ -197,7 +197,7 @@ var CHARACTERS = [
       { id: 'psi', name: 'Психический всплеск', cost: 2, target: true, desc: 'три урона менталке цели, два здоровью и кража одной способности', ops: [{ t: 'mental', who: 'target', n: -3 }, { t: 'dmg', who: 'target', n: 2 }, { t: 'stealAbility', who: 'target', n: 1 }] },
       { id: 'boli', name: 'Иллюзия боли', cost: 3, target: true, desc: 'пропуск хода и три урона', ops: [{ t: 'skip', who: 'target', forceByDamage: true }, { t: 'dmg', who: 'target', n: 3 }] },
       { id: 'klinok', name: 'Ментальный клинок', cost: 2, target: true, desc: 'четыре урона сквозь щит', ops: [{ t: 'dmg', who: 'target', n: 4, pierce: true }] },
-      { id: 'volna', name: 'Волна ужаса', cost: 4, desc: 'по три урона всем остальным, минус 1 энергия и 1 менталка, кража способности у каждого', ops: [{ t: 'dmg', who: 'others', n: 3 }, { t: 'energy', who: 'others', n: -1 }, { t: 'mental', who: 'others', n: -1 }, { t: 'stealAbility', who: 'others', n: 1 }] },
+      { id: 'volna', name: 'Волна ужаса', cost: 4, desc: 'наносит 3 урона всем противникам, отнимает у каждого 1 энергию и 1 менталку и крадёт способность', ops: [{ t: 'dmg', who: 'others', n: 3 }, { t: 'energy', who: 'others', n: -1 }, { t: 'mental', who: 'others', n: -1 }, { t: 'stealAbility', who: 'others', n: 1 }] },
       { id: 'kontrol', name: 'Контроль разума', cost: 3, target: true, desc: 'либо выбранный игрок бьёт того, кого вы укажете, на 2 больше; либо 3 урона и кража способности с артефактом', modes: [
         { label: 'цель бьёт любого', cost: 3, target: true, ops: [{ t: 'puppet', who: 'target', bonus: 2 }] },
         { label: 'урон и кража', cost: 3, target: true, ops: [{ t: 'dmg', who: 'target', n: 3 }, { t: 'stealAbility', who: 'target', n: 1 }, { t: 'stealArtifact', who: 'target', n: 1 }] }
@@ -225,7 +225,7 @@ var ARTIFACTS = [
   art('altar', 'Жертвенный алтарь', 'fantasy', 3, 'теряете пять здоровья, получаете пять энергии и три действия', [{ t: 'dmg', who: 'self', n: 5, pierce: true }, { t: 'energy', who: 'self', n: 5 }, { t: 'extraAction', n: 3 }]),
 
   /* Киберпанк */
-  art('roy', 'Рой дронов', 'cyber', 3, 'три урона всем остальным', [{ t: 'dmg', who: 'others', n: 3 }]),
+  art('roy', 'Рой дронов', 'cyber', 3, 'наносит 3 урона всем противникам', [{ t: 'dmg', who: 'others', n: 3 }]),
   art('energocell', 'Энергоячейка', 'cyber', 1, 'четыре энергии себе, не тратит ход', [{ t: 'energy', who: 'self', n: 4 }], { freeAction: true }),
   art('zamorozka', 'Протокол «Заморозка»', 'cyber', 2, 'не тратит ход; цель пропускает ход', [{ t: 'skip', who: 'target' }], { target: true, freeAction: true }),
   art('glushilka', 'Глушилка связи', 'cyber', 2, 'не тратит ход; цель не может применять способности', [{ t: 'noAbilities', who: 'target' }], { target: true, freeAction: true }),
@@ -235,7 +235,7 @@ var ARTIFACTS = [
   /* Космос */
   art('railgun', 'Рельсотрон', 'space', 2, 'четыре урона сквозь щит', [{ t: 'dmg', who: 'target', n: 4, pierce: true }], { target: true }),
   art('life', 'Система жизнеобеспечения', 'space', 2, 'три здоровья и две энергии', [{ t: 'heal', who: 'self', n: 3 }, { t: 'energy', who: 'self', n: 2 }]),
-  art('emp', 'Импульс ЭМИ', 'space', 2, 'не тратит ход; все теряют по две энергии', [{ t: 'energy', who: 'others', n: -2 }], { freeAction: true }),
+  art('emp', 'Импульс ЭМИ', 'space', 2, 'не тратит ход; все противники теряют по 2 энергии', [{ t: 'energy', who: 'others', n: -2 }], { freeAction: true }),
   art('gravitaciya', 'Гравитационная ловушка', 'space', 3, 'соседи получают по два урона и до своего хода не могут наносить вам урон ни атакой, ни картами', [{ t: 'dmg', who: 'neighbors', n: 2 }, { t: 'noAttackNeighbors' }]),
   art('foton', 'Фотонный барьер', 'space', 1, 'не тратит ход; блокирует весь следующий получаемый урон до вашего следующего хода', [{ t: 'blockNext' }], { freeAction: true }),
   art('skaner', 'Орбитальный сканер', 'space', 1, 'не тратит ход; смотрит три верхние карты колоды артефактов и берёт одну, остальные остаются в колоде', [{ t: 'chooseFromDeck', n: 3, take: 1 }], { freeAction: true }),

@@ -495,6 +495,18 @@ function applyOps(s, actor, ops, ctx, events) {
     var amount = op.n;
 
     switch (op.t) {
+      case 'dmgNoEnergy': {
+        /* урон 3, но 4 если у цели нет энергии (проверяем до списания) */
+        var opBonusNE = 0;
+        if (actionBuff > 0 && op.who !== 'self') opBonusNE = useBuff();
+        for (var ne = 0; ne < targets.length; ne++) {
+          var tne = s.players[targets[ne]];
+          var baseNE = tne.mana === 0 ? (op.zeroN || op.n) : op.n;
+          damage(s, targets[ne], baseNE + opBonusNE, events, { attacker: actor.idx, directed: op.who === 'target' });
+        }
+        break;
+      }
+
       case 'dmg':
         /* прибавка к урону работает от любого источника: атака, способность, артефакт */
         var opBonus = 0;
@@ -2589,7 +2601,7 @@ function scoreOps(ops, s, actor, target) {
     for (var j = 0; j < s.players.length; j++) if (j !== actor.idx && s.players[j].alive) count++;
     if (who === 'neighbors') count = neighbors(s, actor.idx).length;
 
-    if (op.t === 'dmg') {
+    if (op.t === 'dmg' || op.t === 'dmgNoEnergy') {
       if (who === 'self') val -= n * dmgMul * (1 - aggro * 0.7) * (1 + caution);
       else val += n * dmgMul * count;
     } else if (op.t === 'dmgMissing' || op.t === 'dmgMissingMental' || op.t === 'dmgDiff' || op.t === 'shieldBreaker' || op.t === 'dmgIfArtifacts') {

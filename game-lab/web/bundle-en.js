@@ -271,12 +271,12 @@ var CHARACTERS = [
         "id": "zalp",
         "name": "Micromissile Salvo",
         "cost": 2,
-        "desc": "Deals 2 damage to everyone else",
+        "desc": "Deals 3 damage to all opponents",
         "ops": [
           {
             "t": "dmg",
             "who": "others",
-            "n": 2
+            "n": 3
           }
         ]
       },
@@ -285,17 +285,18 @@ var CHARACTERS = [
         "name": "Built-in Shocker",
         "cost": 2,
         "target": true,
-        "desc": "Deals 2 damage to the chosen target, removes 1 energy",
+        "desc": "Deals 3 damage to the target, or 4 if it has no energy, removes 2 energy",
         "ops": [
           {
-            "t": "dmg",
+            "t": "dmgNoEnergy",
             "who": "target",
-            "n": 2
+            "n": 3,
+            "zeroN": 4
           },
           {
             "t": "energy",
             "who": "target",
-            "n": -1
+            "n": -2
           }
         ]
       },
@@ -303,6 +304,7 @@ var CHARACTERS = [
         "id": "stena",
         "name": "Defense Protocol \"Wall\"",
         "cost": 2,
+        "freeAction": true,
         "desc": "Reduces incoming damage by 3 for 1 turn, but never below one",
         "ops": [
           {
@@ -436,7 +438,7 @@ var CHARACTERS = [
         "id": "ddos",
         "name": "DDoS Attack",
         "cost": 3,
-        "desc": "Deals 4 damage to everyone else, removes 2 energy",
+        "desc": "Deals 4 damage to all opponents, removes 2 energy",
         "ops": [
           {
             "t": "dmg",
@@ -490,7 +492,7 @@ var CHARACTERS = [
         "id": "sboi",
         "name": "System Failure",
         "cost": 4,
-        "desc": "Deals 3 damage to everyone else, grants 1 extra action",
+        "desc": "Deals 3 damage to all opponents, grants 1 extra action",
         "ops": [
           {
             "t": "dmg",
@@ -658,7 +660,7 @@ var CHARACTERS = [
         "id": "vihr",
         "name": "Binge Whirlwind",
         "cost": 4,
-        "desc": "Deals 4 damage to everyone else, gives 3 energy",
+        "desc": "Deals 4 damage to all opponents, gives 3 energy",
         "ops": [
           {
             "t": "dmg",
@@ -800,7 +802,7 @@ var CHARACTERS = [
         "id": "ohota",
         "name": "Like Hunt",
         "cost": 2,
-        "desc": "Deals 1 damage to everyone else",
+        "desc": "Deals 1 damage to all opponents",
         "ops": [
           {
             "t": "dmg",
@@ -857,7 +859,7 @@ var CHARACTERS = [
         "id": "pomoshch",
         "name": "Humanitarian Aid",
         "cost": 1,
-        "desc": "Restores 4 health, restores 1 health to everyone else",
+        "desc": "Restores 4 health, restores 1 health to all opponents",
         "ops": [
           {
             "t": "heal",
@@ -1051,10 +1053,10 @@ var CHARACTERS = [
         "id": "haos",
         "name": "Chaotic Spell",
         "cost": 2,
-        "desc": "Choose one: deals 3 damage to everyone else; or restores 5 health; or gives 3 energy",
+        "desc": "Choose one: deals 3 damage to all opponents; or restores 5 health; or gives 3 energy",
         "modes": [
           {
-            "label": "three damage to everyone else",
+            "label": "three damage to all opponents",
             "cost": 2,
             "ops": [
               {
@@ -1104,7 +1106,7 @@ var CHARACTERS = [
         "id": "razryv",
         "name": "Reality Rift",
         "cost": 4,
-        "desc": "Deals 4 damage to everyone else, grants 1 extra action",
+        "desc": "Deals 4 damage to all opponents, grants 1 extra action",
         "ops": [
           {
             "t": "dmg",
@@ -1196,7 +1198,7 @@ var CHARACTERS = [
         "name": "Singularity Overload",
         "cost": 4,
         "target": true,
-        "desc": "Deals 7 damage to the chosen target, deals 2 damage to everyone else except the target, takes 2 damage itself",
+        "desc": "Deals 7 damage to the chosen target, deals 2 damage to all opponents except the target, takes 2 damage itself",
         "ops": [
           {
             "t": "dmg",
@@ -1287,7 +1289,7 @@ var CHARACTERS = [
         "id": "razmashistyi",
         "name": "Wide Club Swing",
         "cost": 2,
-        "desc": "Deals 4 damage to everyone else",
+        "desc": "Deals 4 damage to all opponents",
         "ops": [
           {
             "t": "dmg",
@@ -1724,7 +1726,7 @@ var CHARACTERS = [
         "id": "orbital",
         "name": "Orbital Salvo",
         "cost": 4,
-        "desc": "Deals 6 damage to everyone else",
+        "desc": "Deals 6 damage to all opponents",
         "ops": [
           {
             "t": "dmg",
@@ -1917,7 +1919,7 @@ var CHARACTERS = [
         "id": "volna",
         "name": "Wave of Terror",
         "cost": 4,
-        "desc": "Deals 3 damage to everyone else, removes 1 energy, removes 1 mental, steals 1 ability",
+        "desc": "Deals 3 damage to all opponents, removes 1 energy, removes 1 mental, steals 1 ability",
         "ops": [
           {
             "t": "dmg",
@@ -2141,7 +2143,7 @@ var ARTIFACTS = [
     "world": "cyber",
     "cost": 3,
     "trade": 3,
-    "desc": "Deals 3 damage to everyone else",
+    "desc": "Deals 3 damage to all opponents",
     "ops": [
       {
         "t": "dmg",
@@ -3013,6 +3015,18 @@ function applyOps(s, actor, ops, ctx, events) {
     var amount = op.n;
 
     switch (op.t) {
+      case 'dmgNoEnergy': {
+        /* урон 3, но 4 если у цели нет энергии (проверяем до списания) */
+        var opBonusNE = 0;
+        if (actionBuff > 0 && op.who !== 'self') opBonusNE = useBuff();
+        for (var ne = 0; ne < targets.length; ne++) {
+          var tne = s.players[targets[ne]];
+          var baseNE = tne.mana === 0 ? (op.zeroN || op.n) : op.n;
+          damage(s, targets[ne], baseNE + opBonusNE, events, { attacker: actor.idx, directed: op.who === 'target' });
+        }
+        break;
+      }
+
       case 'dmg':
         /* прибавка к урону работает от любого источника: атака, способность, артефакт */
         var opBonus = 0;
@@ -5107,7 +5121,7 @@ function scoreOps(ops, s, actor, target) {
     for (var j = 0; j < s.players.length; j++) if (j !== actor.idx && s.players[j].alive) count++;
     if (who === 'neighbors') count = neighbors(s, actor.idx).length;
 
-    if (op.t === 'dmg') {
+    if (op.t === 'dmg' || op.t === 'dmgNoEnergy') {
       if (who === 'self') val -= n * dmgMul * (1 - aggro * 0.7) * (1 + caution);
       else val += n * dmgMul * count;
     } else if (op.t === 'dmgMissing' || op.t === 'dmgMissingMental' || op.t === 'dmgDiff' || op.t === 'shieldBreaker' || op.t === 'dmgIfArtifacts') {

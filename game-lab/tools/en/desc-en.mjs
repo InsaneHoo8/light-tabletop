@@ -3,8 +3,8 @@
 const NUM = (n) => String(n);
 
 function whoText(who) {
-  if (who === 'others') return 'everyone else';
-  if (who === 'othersNotTarget') return 'everyone else except the target';
+  if (who === 'others') return 'all opponents';
+  if (who === 'othersNotTarget') return 'all opponents except the target';
   if (who === 'neighbors') return 'both neighbours';
   if (who === 'self') return 'yourself';
   return 'the chosen target';
@@ -31,9 +31,13 @@ function opText(op) {
   const n = op.n;
 
   switch (op.t) {
+    case 'dmgNoEnergy':
+      if (w === 'target') return `deals ${NUM(n)} damage to the target, or ${NUM(op.zeroN || n)} if it has no energy`;
+      return '';
+
     case 'dmg':
-      if (w === 'others') return `deals ${NUM(n)} damage to everyone else`;
-      if (w === 'othersNotTarget') return `deals ${NUM(n)} damage to everyone else except the target`;
+      if (w === 'others') return `deals ${NUM(n)} damage to all opponents`;
+      if (w === 'othersNotTarget') return `deals ${NUM(n)} damage to all opponents except the target`;
       if (w === 'neighbors') return `deals ${NUM(n)} damage to both neighbours`;
       if (w === 'self') return `takes ${NUM(n)} damage itself`;
       return `deals ${NUM(n)} damage to the chosen target`;
@@ -54,7 +58,7 @@ function opText(op) {
       return `pierces the shield for ${NUM(op.through)}, cuts ${NUM(op.toShield)} shield, and deals ${NUM(op.plain)} damage without a shield`;
 
     case 'heal':
-      if (w === 'others') return `restores ${NUM(n)} health to everyone else`;
+      if (w === 'others') return `restores ${NUM(n)} health to all opponents`;
       if (w === 'self') {
         if (op.lowHp !== undefined) {
           return `restores ${NUM(n)} health, and ${NUM(op.lowN)} at ${NUM(op.lowHp)} health or less`;

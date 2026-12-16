@@ -533,7 +533,7 @@
           '<td>' + q.hand.length + '</td>';
       }
       if (q.idx === human) tr.className = 'you';
-      makeRowReadable(tr);
+      makeRowReadable(tr, ['Боец', 'Мир', 'Урон', 'Здоровье', 'Менталка', 'Энергия', 'Способности в руке', 'Щит', 'Артефактов']);
       if (q.idx === state.turn) tr.classList.add('current');
       el.table.appendChild(tr);
     });
@@ -603,7 +603,7 @@
         '<td>' + q.pool.length + '</td>' +
         '<td>' + q.oldDiscard.length + '</td>' +
         '<td>' + q.newDiscard.length + '</td>';
-      makeRowReadable(tr);
+      makeRowReadable(tr, ['Боец', 'В руке', 'Свежий пул', 'Старый сброс', 'Новый сброс']);
       el.poolsBody.appendChild(tr);
     });
 
@@ -629,7 +629,7 @@
       var tr = document.createElement('tr');
       tr.innerHTML = '<td>' + q.name + (q.idx === human ? ' (вы)' : '') + '</td>' +
         '<td>' + buffLines(q).join('; ') + '</td>';
-      makeRowReadable(tr);
+      makeRowReadable(tr, ['Боец', 'Состояния']);
       el.buffs.appendChild(tr);
     });
   }
@@ -1229,14 +1229,18 @@
     maybeStep();
   }
 
-  function makeRowReadable(tr) {
+  function makeRowReadable(tr, headers) {
     if (!tr.children.length) return;
     var parts = [];
     for (var i = 0; i < tr.children.length; i++) {
-      parts.push((tr.children[i].textContent || '').replace(/\s+/g, ' ').trim());
+      var value = (tr.children[i].textContent || '').replace(/\s+/g, ' ').trim();
+      if (!value) continue;
+      var head = headers && headers[i] ? headers[i] : '';
+      parts.push(head ? head + ': ' + value : value);
     }
-    tr.children[0].setAttribute('tabindex', '0');
-    tr.children[0].setAttribute('aria-label', parts.join(', '));
+    tr.setAttribute('tabindex', '0');
+    tr.setAttribute('aria-label', parts.join('. ') + '.');
+    for (var c = 0; c < tr.children.length; c++) tr.children[c].removeAttribute('tabindex');
   }
 
   function addLog(text) {

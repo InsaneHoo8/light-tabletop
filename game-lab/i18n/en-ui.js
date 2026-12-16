@@ -287,4 +287,5 @@ export default {
   ' — обменом вернуть нельзя': ' — exchange cannot return them',
   ' карт: обменом их вернуть нельзя.': ' cards: exchange cannot return them.',
   'Мирай': 'Mirai',
+  'Состояния персонажей': 'Character states',
 };

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Война за Сосиску — браузерная игра</title>
-<link rel="stylesheet" href="style.css?v=mxq0xmwn">
+<link rel="stylesheet" href="style.css?v=mxqse3g9">
 </head>
 <body>
 <header>
@@ -75,8 +75,7 @@
     <div id="options" class="options"></div>
 
     <h3>Стол</h3>
-    <table>
-      <caption>Урон обычной атаки, здоровье, щит, менталка, энергия и способности в руке всех участников</caption>
+    <table role="presentation">
       <thead>
         <tr>
           <th scope="col">Боец</th>
@@ -93,18 +92,16 @@
       <tbody id="table-body"></tbody>
     </table>
 
-    <h3>Состояния</h3>
+    <h3>Состояния персонажей</h3>
     <p>Что сейчас действует на каждом бойце: усиления, запреты, метки и пропуски.</p>
-    <table>
-      <caption>Бафы и дебафы участников</caption>
+    <table role="presentation">
       <thead><tr><th scope="col">Боец</th><th scope="col">Состояния</th></tr></thead>
       <tbody id="buffs-body"></tbody>
     </table>
 
     <h3>Способности по пулам</h3>
     <p id="pools-help" tabindex="0">Свежий пул — карты, которые ещё не брали в руку. Пока он не пуст, сыгранные карты уходят в старый сброс. Когда свежий пул пуст, сыгранные карты уходят в новый сброс. Обмен возвращает карту из свежего пула, а когда он пуст — из старого сброса. Из нового сброса обменом возвращать нельзя.</p>
-    <table>
-      <caption>Сколько способностей в руке и в пулах у каждого бойца</caption>
+    <table role="presentation">
       <thead>
         <tr>
           <th scope="col">Боец</th>
@@ -139,13 +136,13 @@
     </ul>
   </section>
 
-  <script src="pages-nav.js?v=mxq0xmwn"></script>
+  <script src="pages-nav.js?v=mxqse3g9"></script>
 <p id="announce" role="status" aria-live="polite" aria-atomic="true" class="visually-hidden"></p>
 </main>
 
 <noscript><p>Для игры нужен JavaScript.</p></noscript>
 
-<script src="bundle.js?v=mxq0xmwn"></script>
-<script src="app.js?v=mxq0xmwn"></script>
+<script src="bundle.js?v=mxqse3g9"></script>
+<script src="app.js?v=mxqse3g9"></script>
 </body>
 </html>

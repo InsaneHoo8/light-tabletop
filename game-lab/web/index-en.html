@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>War for the Sausage</title>
-<link rel="stylesheet" href="style.css?v=mxq0xn04">
+<link rel="stylesheet" href="style.css?v=mxqse3jp">
 </head>
 <body>
 <header>
@@ -75,8 +75,7 @@
     <div id="options" class="options"></div>
 
     <h3>Table</h3>
-    <table>
-      <caption>Normal attack damage, health, shield, mental, energy and abilities in hand for all participants</caption>
+    <table role="presentation">
       <thead>
         <tr>
           <th scope="col">Fighter</th>
@@ -93,18 +92,16 @@
       <tbody id="table-body"></tbody>
     </table>
 
-    <h3>States</h3>
+    <h3>Character states</h3>
     <p>What is currently active on each fighter: buffs, bans, marks and skips.</p>
-    <table>
-      <caption>Buffs and debuffs of the participants</caption>
+    <table role="presentation">
       <thead><tr><th scope="col">Fighter</th><th scope="col">States</th></tr></thead>
       <tbody id="buffs-body"></tbody>
     </table>
 
     <h3>Abilities by pile</h3>
     <p id="pools-help" tabindex="0">Fresh pool: cards not yet taken into the hand. While the fresh pool is not empty, played cards go to the old discard. When the fresh pool is empty, played cards go to the new discard. Exchange returns a card from the fresh pool, and when it is empty from the old discard. Nothing can be returned from the new discard by exchange.</p>
-    <table>
-      <caption>How many abilities each fighter has in hand and in the piles</caption>
+    <table role="presentation">
       <thead>
         <tr>
           <th scope="col">Fighter</th>
@@ -139,13 +136,13 @@
     </ul>
   </section>
 
-  <script src="pages-nav.js?v=mxq0xn04"></script>
+  <script src="pages-nav.js?v=mxqse3jp"></script>
 <p id="announce" role="status" aria-live="polite" aria-atomic="true" class="visually-hidden"></p>
 </main>
 
 <noscript><p>JavaScript is required to play.</p></noscript>
 
-<script src="bundle-en.js?v=mxq0xn04"></script>
-<script src="app-en.js?v=mxq0xn04"></script>
+<script src="bundle-en.js?v=mxqse3jp"></script>
+<script src="app-en.js?v=mxqse3jp"></script>
 </body>
 </html>

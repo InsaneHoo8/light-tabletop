@@ -114,7 +114,7 @@
   }
 
   function run() {
-    var roots = document.querySelectorAll('.pages, #start, #help, .pages-links');
+    var roots = document.querySelectorAll('.pages, #start, #help, .pages-links, #game');
     for (var i = 0; i < roots.length; i++) enhance(roots[i]);
   }
 

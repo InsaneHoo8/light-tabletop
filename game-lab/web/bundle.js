@@ -1076,6 +1076,7 @@ function applyOps(s, actor, ops, ctx, events) {
         for (var nn = 0; nn < nb.length; nn++) {
           var trapped = s.players[nb[nn]];
           trapped.noTargetIdx = actor.idx;
+          trapped.noTargetOwner = actor.idx;
           if (trapped.tauntDamage > 0 && trapped.forceAttack === actor.idx) {
             trapped.tauntDamage = 0;
             trapped.tauntFrom = null;
@@ -1291,6 +1292,7 @@ function applyOps(s, actor, ops, ctx, events) {
           actor.restrictTarget = null;
           actor.restrictArmed = false;
           actor.noTargetIdx = null;
+          actor.noTargetOwner = null;
           actor.marked = 0;
           actor.markOwner = null;
           actor.auditBonus = 0;
@@ -2738,6 +2740,16 @@ function endTurn(s, events) {
     }
   }
 
+  /* гравитационная ловушка держит соседей до следующего хода её владельца */
+  for (var tr = 0; tr < s.players.length; tr++) {
+    var qtr = s.players[tr];
+    if (qtr.noTargetIdx !== null && qtr.noTargetIdx !== undefined && qtr.noTargetOwner === s.turn) {
+      qtr.noTargetIdx = null;
+      qtr.noTargetOwner = null;
+      events.push('Гравитационная ловушка ослабла: ' + qtr.name + ' снова может наносить урон.');
+    }
+  }
+
   resetTurnStart(s.players[s.turn]);
 
   var startP2 = s.players[s.turn];
@@ -3009,7 +3021,7 @@ function candidates(s, p) {
       if (p.forceNot !== null && nb[i] === p.forceNot) continue;
       if (p.forceAttack === nb[i]) forcedBonus = 100;
       else if (p.forceAttack !== null && p.forceAttack !== undefined && p.forceAttack !== -1 && p.forceAttack !== nb[i]) continue;
-      out.push({ action: 'attack', picks: { target: nb[i] }, score: forcedBonus + 1.5 + eff * 2.0 + (t.hp <= 4 ? 2 : 0) });
+      out.push({ action: 'attack', picks: { target: nb[i] }, score: forcedBonus + 0.8 + eff * 1.3 + (t.hp <= 4 ? 2 : 0) + (s.round > 30 ? 3 : 0) });
     }
   }
 
@@ -3037,7 +3049,7 @@ function candidates(s, p) {
       var needT = needsTarget(def);
       if (needT && weak === null) continue;
       var sc = scoreOps(def.ops || [], s, p, needT ? weak : null);
-      var value = sc / Math.max(1, cost);
+      var value = sc / Math.sqrt(Math.max(1, cost));
       out.push({
         action: 'ability',
         picks: { ability: j, mode: variants[v].mode, target: needT ? weak : null },
@@ -3049,6 +3061,30 @@ function candidates(s, p) {
   for (var k = 0; k < p.hand.length; k++) {
     var art = artifactById(p.hand[k]);
     var pay = art.world !== p.world ? art.cost : 0;
+
+    /* обмен не требует менталки и не заканчивает ход: его стоит рассмотреть всегда */
+    var manaGap = p.maxMana - p.mana;
+    if (manaGap > 0) {
+      var exScore = Math.min(art.trade, manaGap) * 1.2;
+      var unlockBonus = 0;
+      for (var ua = 0; ua < p.abilities.length; ua++) {
+        var uab = p.abilities[ua];
+        if (uab.reaction) continue;
+        var ucost = (uab.modes ? Math.min.apply(null, uab.modes.map(function (m) { return m.cost; })) : uab.cost);
+        if (ucost > p.mana && ucost <= p.mana + Math.min(art.trade, manaGap)) { unlockBonus = 5.0; break; }
+      }
+      out.push({
+        action: 'exchange',
+        picks: { artifact: k, mode: 0 },
+        score: exScore + unlockBonus
+      });
+    }
+    var nextCard = nextExchangeCard(p);
+    if (nextCard && p.abilities.length < p.handLimit) {
+      var cv = scoreOps(nextCard.ops || [], s, p, weak) / Math.sqrt(Math.max(1, nextCard.cost));
+      out.push({ action: 'exchange', picks: { artifact: k, mode: 1 }, score: cv * 0.85 + (p.abilities.length === 0 ? 2.0 : 0) });
+    }
+
     if (p.mental < pay) continue;
     if (s.forbidArtifactMin && art.cost >= s.forbidArtifactMin) continue;
     if (p.noArtifacts > 0) continue;
@@ -3063,28 +3099,14 @@ function candidates(s, p) {
     if (needA && weak === null) continue;
     var scA = scoreOps(art.ops, s, p, needA ? weak : null);
 
-    /* при большой руке бот перестаёт тратить ходы на мелкие артефакты и чаще бьёт */
-    var clutter = 1 / (1 + Math.max(0, p.hand.length - 3) * 0.25);
+    /* лёгкий штраф только за совсем большую руку */
+    var clutter = 1 / (1 + Math.max(0, p.hand.length - 6) * 0.1);
 
     out.push({
       action: 'useArtifact',
       picks: { artifact: k, target: needA ? weak : null },
-      score: (scA / Math.max(1, pay + 1)) * clutter
+      score: (scA / Math.sqrt(Math.max(1, pay + 1))) * clutter + (s.round > 30 && anyDamageArt ? 2 : 0)
     });
-
-    var manaGap = p.maxMana - p.mana;
-    if (manaGap > 0) {
-      out.push({
-        action: 'exchange',
-        picks: { artifact: k, mode: 0 },
-        score: Math.min(art.trade, manaGap) * 0.9
-      });
-    }
-    var nextCard = nextExchangeCard(p);
-    if (nextCard && p.abilities.length < p.handLimit) {
-      var cv = scoreOps(nextCard.ops || [], s, p, weak) / Math.max(1, nextCard.cost);
-      out.push({ action: 'exchange', picks: { artifact: k, mode: 1 }, score: cv * 0.85 });
-    }
   }
 
   if (p.charId === 'zhulien' && p.noAttack === 0) {
@@ -3142,11 +3164,12 @@ function candidates(s, p) {
     if (!out.length) out.push({ action: 'pass', picks: {}, score: 1 });
   }
 
-  /* затянувшаяся партия: боты перестают копить мелочь и добивают */
+  /* затянувшаяся партия: боты предпочитают действия с уроном, но не пропускают ход */
   if (s.round > 30) {
-    var finishers = out.filter(function (c) { return c.action === 'attack'; });
-    if (finishers.length) return finishers;
-    return { action: 'pass', picks: {}, score: 1 };
+    var dmgActions = out.filter(function (c) {
+      return c.action === 'attack' || c.action === 'useArtifact' || c.action === 'ability';
+    });
+    if (dmgActions.length) return dmgActions;
   }
 
   /* под рёвом бот может только ударить обидчика */

@@ -6,6 +6,11 @@
 
 export default {
   rules: [
+    [/^(.+) обязан атаковать ([^,.]+)\.$/, '$1 must attack $2.'],
+    [/^Щит (.+) срезан на (\d+)\.$/, 'Shield of $1 is cut by $2.'],
+
+    [/^(.+) обязан ударить (.+) обычной атакой: урон снижен на 2 до конца хода, а во время удара он получит (\d+) урона\.$/, '$1 must strike $2 with a basic attack: damage is reduced by 2 until the end of the turn, and during the strike they will take $3 damage.'],
+    [/^Гравитационная ловушка ослабла: (.+) снова может наносить урон\.$/, 'Gravitational trap weakens: $1 can deal damage again.'],
     [/^Все платят больше и бьют слабее\.$/, 'Everyone pays more and hits weaker.'],
     [/^Мутация: (.+) наносит и получает на 2 меньше до конца круга\.$/, 'Mutation: $1 deals and takes 2 less until the end of the round.'],
     [/^Мутация: (.+) бьёт на 2 слабее\.$/, 'Mutation: $1 deals 2 less damage.'],

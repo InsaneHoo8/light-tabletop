@@ -152,7 +152,7 @@ function opText(op) {
       return `the target hits ${NUM(n)} weaker`;
 
     case 'dmgReduce':
-      return `reduces incoming damage by ${NUM(n)} for ${NUM(op.turns || 1)} turn, but never below one`;
+      return `reduces incoming damage by ${NUM(n)} for ${NUM(op.turns || 1)} turn`;
 
     case 'taunt':
       return `the target must hit you and takes ${NUM(n)} damage`;

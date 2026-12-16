@@ -91,7 +91,7 @@ At the start of the game everyone has zero shield. Shield comes only from cards 
 
 Every character has their own shield ceiling. It is written on the character card and does not change during the game.
 
-Heil has a capacity of ten: he can stack two shield cards, and the second is added to the first. Lyusya and Omnis have a capacity of six, everyone else five.
+Heil has a capacity of ten: he can stack two shield cards, and the second is added to the first. Lyusya has a capacity of six, everyone else five.
 
 Everyone except Heil has one shield card: while a shield holds, no new shield card can be placed.
 
@@ -115,6 +115,8 @@ Piercing damage goes straight through the shield into health and does not consum
 ## Resolution order
 
 First the defender's reaction triggers. Then the shield absorbs the damage. Then the remainder is subtracted from health, taking damage reduction into account. Death occurs at zero health: an eliminated player no longer takes turns and cannot be targeted.
+
+Any damage reduction cannot lower a hit below 1 point: cards and abilities that reduce damage can cut it down to 1 at most, never to zero.
 
 ## Not implemented yet
 

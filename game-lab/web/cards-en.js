@@ -289,7 +289,7 @@ var CHARACTERS = [
         "name": "Defense Protocol \"Wall\"",
         "cost": 2,
         "freeAction": true,
-        "desc": "Reduces incoming damage by 3 for 1 turn, but never below one",
+        "desc": "Reduces incoming damage by 3 for 1 turn",
         "ops": [
           {
             "t": "dmgReduce",
@@ -1301,7 +1301,7 @@ var CHARACTERS = [
         "name": "Overcoming Pain",
         "cost": 1,
         "freeAction": true,
-        "desc": "Clears negative effects and skips, reduces incoming damage by 3 for 1 turn, but never below one",
+        "desc": "Clears negative effects and skips, reduces incoming damage by 3 for 1 turn",
         "ops": [
           {
             "t": "purge",
@@ -1735,7 +1735,7 @@ var CHARACTERS = [
         "id": "protivooskol",
         "name": "Anti-Shrapnel Protocol",
         "cost": 2,
-        "desc": "Reduces incoming damage by 4 for 2 turn, but never below one",
+        "desc": "Reduces incoming damage by 4 for 2 turn",
         "ops": [
           {
             "t": "dmgReduce",

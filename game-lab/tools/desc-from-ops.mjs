@@ -3,8 +3,8 @@
 const NUM = (n) => String(n);
 
 function whoText(who) {
-  if (who === 'others') return 'всем остальным';
-  if (who === 'othersNotTarget') return 'всем остальным, кроме цели';
+  if (who === 'others') return 'всем противникам';
+  if (who === 'othersNotTarget') return 'всем противникам, кроме цели';
   if (who === 'neighbors') return 'обоим соседям';
   if (who === 'self') return 'себе';
   return 'выбранной цели';
@@ -30,8 +30,8 @@ function opText(op) {
   const n = op.n;
   switch (op.t) {
     case 'dmg':
-      if (w === 'others') return `наносит по ${NUM(n)} урона всем остальным`;
-      if (w === 'othersNotTarget') return `наносит по ${NUM(n)} урона всем остальным, кроме цели`;
+      if (w === 'others') return `наносит по ${NUM(n)} урона всем противникам`;
+      if (w === 'othersNotTarget') return `наносит по ${NUM(n)} урона всем противникам, кроме цели`;
       if (w === 'neighbors') return `наносит по ${NUM(n)} урона обоим соседям`;
       if (w === 'self') return `при этом получает ${n === 1 ? 'один урон' : NUM(n) + ' урона'}`;
       return `наносит ${n === 1 ? 'один урон' : NUM(n) + ' урона'} выбранной цели`;
@@ -46,7 +46,7 @@ function opText(op) {
     case 'shieldBreaker':
       return `пробивает щит на ${NUM(op.through)}, срезает ${NUM(op.toShield)} щита, а без щита наносит ${NUM(op.plain)} урона`;
     case 'heal':
-      if (w === 'others') return `восстанавливает по ${NUM(n)} здоровья всем остальным`;
+      if (w === 'others') return `восстанавливает по ${NUM(n)} здоровья всем противникам`;
       if (w === 'self') {
         if (op.lowHp !== undefined) return `восстанавливает ${NUM(n)} ${ONE(n)} здоровья, а при ${NUM(op.lowHp)} и меньше — ${NUM(op.lowN)} ${ONE(op.lowN)}`;
         return `восстанавливает ${ACC(n)} здоровья`;
@@ -108,8 +108,19 @@ function opText(op) {
       return `прибавляет ${ACC(n)} к урону следующей атаки`;
     case 'weaken':
       return `цель бьёт слабее на ${ACC(n)}`;
+    case 'dmgNoEnergy':
+      return `наносит ${NUM(n)} урона выбранной цели, а если у цели 0 энергии — ${NUM(op.zeroN || n)} урона`;
+    case 'mutate':
+      if (w === 'self') return 'накладывает мутацию на себя: наносит и получает на 2 меньше до конца круга';
+      return 'накладывает мутацию: цель наносит и получает на 2 меньше до конца круга';
+    case 'smoke':
+      return 'до следующего хода его нельзя достать обычной атакой и способностями, артефакты по нему работают';
+    case 'reflectLast':
+      return 'возвращает здоровье на последний полученный урон и направляет его в выбранную цель, кроме автора урона';
+    case 'undoLastReturn':
+      return 'отменяет последний полученный урон и возвращает его автору';
     case 'dmgReduce':
-      return `снижает получаемый урон на ${ACC(n)} на ${NUM(op.turns || 1)} хода, но не ниже одной единицы`;
+      return `снижает получаемый урон на ${ACC(n)} на ${NUM(op.turns || 1)} хода`;
     case 'taunt':
       return `цель обязана ударить вас и получает ${NUM(n)} урона`;
     case 'puppet':

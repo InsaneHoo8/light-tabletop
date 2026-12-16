@@ -48,9 +48,11 @@ Abilities and artifacts are not limited this way: they hit whoever the card name
 
 ## Abilities
 
-Abilities are a character's personal cards, collected in their pool. A used card goes to the discard pile and does not return by itself during the game.
+Abilities are a character's personal cards, collected in their pool. Each character has a fresh pool and two discard piles: old and new.
 
-The pool and the discard pile are different lists: the pool is what you built your hand from, the discard pile is what has already been played. You can only refill your hand by exchanging an artifact: return one card from the discard pile to your hand if the hand limit allows.
+The fresh pool holds cards that have not been taken into the hand yet. While the fresh pool is not empty, played cards go to the old discard. When the fresh pool is empty, played cards go to the new discard.
+
+You can only refill your hand by exchanging an artifact: return one card from the fresh pool, and when it is empty from the old discard, if the hand limit allows. Nothing can be returned from the new discard by exchange. Only a special ability, Mirai's "Insider Deal", can take cards from the new discard.
 
 Some abilities offer a choice of mode. The player declares the mode before using the card; the cost may differ between modes.
 

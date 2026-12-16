@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>War for the Sausage</title>
-<link rel="stylesheet" href="style.css?v=mxpp5nca">
+<link rel="stylesheet" href="style.css?v=mxq0xn04">
 </head>
 <body>
 <header>
@@ -101,6 +101,23 @@
       <tbody id="buffs-body"></tbody>
     </table>
 
+    <h3>Abilities by pile</h3>
+    <p id="pools-help" tabindex="0">Fresh pool: cards not yet taken into the hand. While the fresh pool is not empty, played cards go to the old discard. When the fresh pool is empty, played cards go to the new discard. Exchange returns a card from the fresh pool, and when it is empty from the old discard. Nothing can be returned from the new discard by exchange.</p>
+    <table>
+      <caption>How many abilities each fighter has in hand and in the piles</caption>
+      <thead>
+        <tr>
+          <th scope="col">Fighter</th>
+          <th scope="col">In hand</th>
+          <th scope="col">Fresh pool</th>
+          <th scope="col">Old discard</th>
+          <th scope="col">New discard</th>
+        </tr>
+      </thead>
+      <tbody id="pools-body"></tbody>
+    </table>
+    <p id="pools-mine" tabindex="0"></p>
+
     <h3>Battle log</h3>
     <ol id="log" class="log"></ol>
   </section>
@@ -122,13 +139,13 @@
     </ul>
   </section>
 
-  <script src="pages-nav.js?v=mxpp5nca"></script>
+  <script src="pages-nav.js?v=mxq0xn04"></script>
 <p id="announce" role="status" aria-live="polite" aria-atomic="true" class="visually-hidden"></p>
 </main>
 
 <noscript><p>JavaScript is required to play.</p></noscript>
 
-<script src="bundle-en.js hit?v=mxpp5nca"></script>
-<script src="app-en.js hit?v=mxpp5nca"></script>
+<script src="bundle-en.js?v=mxq0xn04"></script>
+<script src="app-en.js?v=mxq0xn04"></script>
 </body>
 </html>

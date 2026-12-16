@@ -334,6 +334,12 @@ htmlEn = htmlEn.replace(/\?v=[^"]*/g, '?v=' + stampEn);
 htmlEn = htmlEn.replace(/<script src="pages-nav[^"]*"><\/script>/g,
   '<script src="pages-nav.js?v=' + stampEn + '"></script>');
 
+/* основные скрипты тоже могли пострадать от перевода знака вопроса */
+htmlEn = htmlEn.replace(/<script src="bundle[^"]*"><\/script>/g,
+  '<script src="bundle-en.js?v=' + stampEn + '"></script>');
+htmlEn = htmlEn.replace(/<script src="app[^"]*"><\/script>/g,
+  '<script src="app-en.js?v=' + stampEn + '"></script>');
+
 fs.writeFileSync(path.join(WEB, 'index-en.html'), htmlEn, 'utf8');
 console.log('страница: index-en.html — ' + Math.round(htmlEn.length / 1024) + ' КБ');
 

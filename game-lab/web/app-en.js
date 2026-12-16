@@ -66,6 +66,8 @@
     prompt: document.getElementById('prompt'),
     table: document.getElementById('table-body'),
     buffs: document.getElementById('buffs-body'),
+    poolsBody: document.getElementById('pools-body'),
+    poolsMine: document.getElementById('pools-mine'),
     log: document.getElementById('log'),
     status: document.getElementById('status-line')
   };
@@ -494,6 +496,7 @@
     });
 
     renderBuffs();
+    renderPools();
 
     el.turnInfo.textContent = 'Round ' + state.round + '. Abilities in hand: ' +
       p.abilities.length + ', artifacts: ' + p.hand.length + '.';
@@ -511,11 +514,14 @@
     if (q.reduce > 0) list.push('incoming damage reduced by ' + q.reduce);
     if (q.weakened > 0) list.push('hits weaker by ' + q.weakened);
     if (q.dot > 0) list.push('delayed damage ' + q.dot);
-    if (q.marked > 0) list.push('contract mark: heals the attacker for ' + q.marked);
+    if (q.marked > 0) list.push('contract mark: heals the attacker for ' + q.marked +
+      (q.markOwner !== null && q.markOwner !== undefined ? ' (applied by ' + state.players[q.markOwner].name + ')' : ''));
+    if (q.auditBonus > 0) list.push('system audit: damage from ' +
+      (q.auditOwner !== null && q.auditOwner !== undefined ? state.players[q.auditOwner].name : 'Mirai') + ' +' + q.auditBonus);
     if (q.skipNext > 0) list.push('will skip the next turn');
-    if (q.noAttack > 0) list.push('basic attacks banned');
-    if (q.noAbilities > 0) list.push('abilities banned');
-    if (q.noArtifacts > 0) list.push('artifacts banned');
+    if (q.noAttack > 0) list.push('basic attacks banned' + (q.noAttackBy ? ' — ' + q.noAttackBy : ''));
+    if (q.noAbilities > 0) list.push('abilities banned' + (q.noAbilitiesBy ? ' — ' + q.noAbilitiesBy : ''));
+    if (q.noArtifacts > 0) list.push('artifacts banned' + (q.noArtifactsBy ? ' — ' + q.noArtifactsBy : ''));
     if (q.noTakeArtifacts > 0) list.push('cannot take artifacts from the deck');
     if (q.tax > 0) list.push('cards cost more by ' + q.tax);
     if (q.blockNext > 0) list.push('all of the next incoming damage is blocked until your next turn');
@@ -536,7 +542,41 @@
       list.push('cannot hit ' + state.players[q.restrictTarget].name);
     }
 
+    if (q.noTargetIdx !== null && q.noTargetIdx !== undefined) {
+      list.push('cannot deal damage to ' + state.players[q.noTargetIdx].name + ' (gravity trap)');
+    }
+
     return list.length ? list : ['no effects'];
+  }
+
+  function renderPools() {
+    if (!el.poolsBody) return;
+    el.poolsBody.innerHTML = '';
+
+    state.players.forEach(function (q) {
+      var tr = document.createElement('tr');
+      tr.innerHTML = '<td>' + q.name + (q.idx === human ? ' (you)' : '') + '</td>' +
+        '<td>' + q.abilities.length + '</td>' +
+        '<td>' + q.pool.length + '</td>' +
+        '<td>' + q.oldDiscard.length + '</td>' +
+        '<td>' + q.newDiscard.length + '</td>';
+      makeRowReadable(tr);
+      el.poolsBody.appendChild(tr);
+    });
+
+    if (!el.poolsMine) return;
+    var me = state.players[human];
+    var names = function (arr) {
+      return arr.length ? arr.map(function (a) { return a.name; }).join(', ') : 'empty';
+    };
+    var returnNow = 'nothing';
+    if (me.pool.length) returnNow = me.pool[me.pool.length - 1].name + ' (fresh pool)';
+    else if (me.oldDiscard.length) returnNow = me.oldDiscard[me.oldDiscard.length - 1].name + ' (old discard)';
+    el.poolsMine.textContent = 'Your abilities. In hand: ' + names(me.abilities) +
+      '. Fresh pool: ' + names(me.pool) +
+      '. Old discard: ' + names(me.oldDiscard) +
+      '. New discard: ' + names(me.newDiscard) +
+      ' — nothing can be returned from it by exchange. Exchange will now return: ' + returnNow + '.';
   }
 
   function renderBuffs() {
@@ -565,6 +605,8 @@
     parts.push('A normal attack deals ' + p.dmg + ' damage');
     parts.push('Your passive: ' + D.CHARACTERS[chosenIndex].passive);
     parts.push('Abilities in hand: ' + (p.abilities.length ? p.abilities.map(function (a) { return a.name; }).join(', ') : 'empty'));
+    parts.push('Abilities by pile: fresh pool ' + p.pool.length + ', old discard ' + p.oldDiscard.length +
+      ', new discard ' + p.newDiscard.length + '. Exchange returns from the fresh pool, and when it is empty from the old discard; the new discard cannot be used');
     parts.push('Artifacts: ' + (p.hand.length ? p.hand.map(function (id) { return E.artifactById(id).name; }).join(', ') : 'none'));
     say(parts.join('. '));
   }
@@ -1085,15 +1127,16 @@
     }
 
     var handFull = p.abilities.length >= p.handLimit;
-    var hasCards = p.pool.length > 0 || p.oldDiscard.length > 0;
+    var nextCard = p.pool.length ? p.pool[p.pool.length - 1] : (p.oldDiscard.length ? p.oldDiscard[p.oldDiscard.length - 1] : null);
+    var nextFrom = p.pool.length ? 'fresh pool' : (p.oldDiscard.length ? 'old discard' : '');
 
     var options = [
       { label: 'Take energy', run: function () { doApply('exchange', { artifact: index, mode: 0 }); } }
     ];
 
-    if (!handFull && hasCards) {
+    if (!handFull && nextCard) {
       options.push({
-        label: 'Return a discarded ability',
+        label: 'Return ability: ' + nextCard.name + ' (' + nextFrom + ')',
         run: function () { doApply('exchange', { artifact: index, mode: 1 }); }
       });
     } else {
@@ -1101,6 +1144,14 @@
       options.push({
         label: 'Cannot return an ability: ' + why,
         run: function () { say('Cannot return an ability: ' + why + '.'); renderActions(); }
+      });
+    }
+
+    if (p.newDiscard.length) {
+      var newCount = p.newDiscard.length;
+      options.push({
+        label: 'In the new discard: ' + newCount + ' — exchange cannot return them',
+        run: function () { say('In the new discard: ' + newCount + ' cards: exchange cannot return them.'); renderActions(); }
       });
     }
 
@@ -1222,8 +1273,8 @@
       var cands = [];
       var srcLists = [
         { arr: state.players[human].pool, label: 'fresh pool' },
-        { arr: state.players[human].oldDiscard, label: 'available discard' },
-        { arr: state.players[human].newDiscard, label: 'locked discard' }
+        { arr: state.players[human].oldDiscard, label: 'old discard' },
+        { arr: state.players[human].newDiscard, label: 'new discard' }
       ];
       srcLists.forEach(function (src) {
         src.arr.forEach(function (card) {

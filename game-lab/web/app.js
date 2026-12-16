@@ -69,6 +69,8 @@
     prompt: document.getElementById('prompt'),
     table: document.getElementById('table-body'),
     buffs: document.getElementById('buffs-body'),
+    poolsBody: document.getElementById('pools-body'),
+    poolsMine: document.getElementById('pools-mine'),
     log: document.getElementById('log'),
     status: document.getElementById('status-line')
   };
@@ -537,6 +539,7 @@
     });
 
     renderBuffs();
+    renderPools();
 
     el.turnInfo.textContent = 'Круг ' + state.round + '. Способностей в руке: ' +
       p.abilities.length + ', артефактов: ' + p.hand.length + '.';
@@ -554,11 +557,14 @@
     if (q.reduce > 0) list.push('получаемый урон уменьшен на ' + q.reduce);
     if (q.weakened > 0) list.push('бьёт слабее на ' + q.weakened);
     if (q.dot > 0) list.push('отложенный урон ' + q.dot);
-    if (q.marked > 0) list.push('метка контракта: лечит бьющего на ' + q.marked);
+    if (q.marked > 0) list.push('метка контракта: лечит бьющего на ' + q.marked +
+      (q.markOwner !== null && q.markOwner !== undefined ? ' (наложил ' + state.players[q.markOwner].name + ')' : ''));
+    if (q.auditBonus > 0) list.push('системный аудит: урон от ' +
+      (q.auditOwner !== null && q.auditOwner !== undefined ? state.players[q.auditOwner].name : 'Мирай') + ' +' + q.auditBonus);
     if (q.skipNext > 0) list.push('пропустит следующий ход');
-    if (q.noAttack > 0) list.push('запрет обычной атаки');
-    if (q.noAbilities > 0) list.push('запрет способностей');
-    if (q.noArtifacts > 0) list.push('запрет артефактов');
+    if (q.noAttack > 0) list.push('запрет обычной атаки' + (q.noAttackBy ? ' — ' + q.noAttackBy : ''));
+    if (q.noAbilities > 0) list.push('запрет способностей' + (q.noAbilitiesBy ? ' — ' + q.noAbilitiesBy : ''));
+    if (q.noArtifacts > 0) list.push('запрет артефактов' + (q.noArtifactsBy ? ' — ' + q.noArtifactsBy : ''));
     if (q.noTakeArtifacts > 0) list.push('нельзя брать артефакты из колоды');
     if (q.tax > 0) list.push('карты дороже на ' + q.tax);
     if (q.blockNext > 0) list.push('весь следующий полученный урон будет заблокирован до вашего следующего хода');
@@ -579,7 +585,41 @@
       list.push('не может бить ' + state.players[q.restrictTarget].name);
     }
 
+    if (q.noTargetIdx !== null && q.noTargetIdx !== undefined) {
+      list.push('не может наносить урон ' + state.players[q.noTargetIdx].name + ' (гравитационная ловушка)');
+    }
+
     return list.length ? list : ['нет эффектов'];
+  }
+
+  function renderPools() {
+    if (!el.poolsBody) return;
+    el.poolsBody.innerHTML = '';
+
+    state.players.forEach(function (q) {
+      var tr = document.createElement('tr');
+      tr.innerHTML = '<td>' + q.name + (q.idx === human ? ' (вы)' : '') + '</td>' +
+        '<td>' + q.abilities.length + '</td>' +
+        '<td>' + q.pool.length + '</td>' +
+        '<td>' + q.oldDiscard.length + '</td>' +
+        '<td>' + q.newDiscard.length + '</td>';
+      makeRowReadable(tr);
+      el.poolsBody.appendChild(tr);
+    });
+
+    if (!el.poolsMine) return;
+    var me = state.players[human];
+    var names = function (arr) {
+      return arr.length ? arr.map(function (a) { return a.name; }).join(', ') : 'пусто';
+    };
+    var returnNow = 'ничего';
+    if (me.pool.length) returnNow = me.pool[me.pool.length - 1].name + ' (свежий пул)';
+    else if (me.oldDiscard.length) returnNow = me.oldDiscard[me.oldDiscard.length - 1].name + ' (старый сброс)';
+    el.poolsMine.textContent = 'Ваши способности. В руке: ' + names(me.abilities) +
+      '. Свежий пул: ' + names(me.pool) +
+      '. Старый сброс: ' + names(me.oldDiscard) +
+      '. Новый сброс: ' + names(me.newDiscard) +
+      ' — обменом оттуда возвращать нельзя. Сейчас обмен вернёт: ' + returnNow + '.';
   }
 
   function renderBuffs() {
@@ -608,6 +648,8 @@
     parts.push('Обычная атака наносит ' + p.dmg + ' урона');
     parts.push('Ваша пассивка: ' + D.CHARACTERS[chosenIndex].passive);
     parts.push('В руке способности: ' + (p.abilities.length ? p.abilities.map(function (a) { return a.name; }).join(', ') : 'пусто'));
+    parts.push('Способности по пулам: свежий пул ' + p.pool.length + ', старый сброс ' + p.oldDiscard.length +
+      ', новый сброс ' + p.newDiscard.length + '. Обмен возвращает из свежего пула, а когда он пуст — из старого сброса; из нового сброса нельзя');
     parts.push('Артефакты: ' + (p.hand.length ? p.hand.map(function (id) { return E.artifactById(id).name; }).join(', ') : 'нет'));
     say(parts.join('. '));
   }
@@ -1128,15 +1170,16 @@
     }
 
     var handFull = p.abilities.length >= p.handLimit;
-    var hasCards = p.pool.length > 0 || p.oldDiscard.length > 0;
+    var nextCard = p.pool.length ? p.pool[p.pool.length - 1] : (p.oldDiscard.length ? p.oldDiscard[p.oldDiscard.length - 1] : null);
+    var nextFrom = p.pool.length ? 'свежий пул' : (p.oldDiscard.length ? 'старый сброс' : '');
 
     var options = [
       { label: 'Взять энергию', run: function () { doApply('exchange', { artifact: index, mode: 0 }); } }
     ];
 
-    if (!handFull && hasCards) {
+    if (!handFull && nextCard) {
       options.push({
-        label: 'Вернуть сброшенную способность',
+        label: 'Вернуть способность: ' + nextCard.name + ' (' + nextFrom + ')',
         run: function () { doApply('exchange', { artifact: index, mode: 1 }); }
       });
     } else {
@@ -1144,6 +1187,14 @@
       options.push({
         label: 'Вернуть способность нельзя: ' + why,
         run: function () { say('Вернуть способность нельзя: ' + why + '.'); renderActions(); }
+      });
+    }
+
+    if (p.newDiscard.length) {
+      var newCount = p.newDiscard.length;
+      options.push({
+        label: 'В новом сбросе ' + newCount + ' — обменом вернуть нельзя',
+        run: function () { say('В новом сбросе ' + newCount + ' карт: обменом их вернуть нельзя.'); renderActions(); }
       });
     }
 
@@ -1265,8 +1316,8 @@
       var cands = [];
       var srcLists = [
         { arr: state.players[human].pool, label: 'свежий пул' },
-        { arr: state.players[human].oldDiscard, label: 'доступный сброс' },
-        { arr: state.players[human].newDiscard, label: 'недоступный сброс' }
+        { arr: state.players[human].oldDiscard, label: 'старый сброс' },
+        { arr: state.players[human].newDiscard, label: 'новый сброс' }
       ];
       srcLists.forEach(function (src) {
         src.arr.forEach(function (card) {

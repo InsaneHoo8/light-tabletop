@@ -477,6 +477,13 @@ function tryReaction(s, victimIdx, amount, events, opts) {
 
 /* ---------- операции ---------- */
 
+function effectSource(ctx, actor) {
+  var name = ctx && ctx.sourceName ? ctx.sourceName : '';
+  var who = actor && actor.name ? actor.name : '';
+  if (name && who) return name + ' (' + who + ')';
+  return name || who;
+}
+
 function applyOps(s, actor, ops, ctx, events) {
   /* прибавка к урону одна на всё действие: срабатывает на каждый урон, кроме своего */
   var buffAllowed = !(actor.charId === 'hrom' && ctx && ctx.sourceKind === 'artifact' && ctx.sourceWorld !== 'cyber');
@@ -718,12 +725,18 @@ function applyOps(s, actor, ops, ctx, events) {
         break;
 
       case 'noAttack':
-        for (var na = 0; na < targets.length; na++) s.players[targets[na]].noAttack = 1;
+        for (var na = 0; na < targets.length; na++) {
+          s.players[targets[na]].noAttack = 1;
+          s.players[targets[na]].noAttackBy = effectSource(ctx, actor);
+        }
         events.push('Запрет обычной атаки.');
         break;
 
       case 'noAbilities':
-        for (var nab = 0; nab < targets.length; nab++) s.players[targets[nab]].noAbilities = 1;
+        for (var nab = 0; nab < targets.length; nab++) {
+          s.players[targets[nab]].noAbilities = 1;
+          s.players[targets[nab]].noAbilitiesBy = effectSource(ctx, actor);
+        }
         events.push('Запрет способностей.');
         break;
 
@@ -733,7 +746,10 @@ function applyOps(s, actor, ops, ctx, events) {
         break;
 
       case 'noArtifacts':
-        for (var nar = 0; nar < targets.length; nar++) s.players[targets[nar]].noArtifacts = 1;
+        for (var nar = 0; nar < targets.length; nar++) {
+          s.players[targets[nar]].noArtifacts = 1;
+          s.players[targets[nar]].noArtifactsBy = effectSource(ctx, actor);
+        }
         events.push('Запрет артефактов.');
         break;
 
@@ -1904,7 +1920,8 @@ function apply(s, actionId, picks) {
         target: needT ? picks.target : null,
         victim: picks.victim === undefined ? null : picks.victim,
         discardIndex: discardForChoice === null ? undefined : discardForChoice,
-        discardIndices: discardListBot || undefined
+        discardIndices: discardListBot || undefined,
+        sourceName: ab.name
       }, events);
       p._actingKind = null;
     }
@@ -1947,7 +1964,7 @@ function apply(s, actionId, picks) {
     pileArtifact(s, cardId);
     events.push(p.name + ' применяет ' + art.name + '.');
     p._actingKind = 'artifact';
-    applyOps(s, p, art.ops, { target: needTA ? picks.target : null, sourceKind: 'artifact', sourceWorld: art.world }, events);
+    applyOps(s, p, art.ops, { target: needTA ? picks.target : null, sourceKind: 'artifact', sourceWorld: art.world, sourceName: art.name }, events);
     p._actingKind = null;
     if (p.comboMode) {
       if (cardId === 'altar') p.comboAltarUsed = true;

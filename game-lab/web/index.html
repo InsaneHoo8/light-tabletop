@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Война за Сосиску — браузерная игра</title>
-<link rel="stylesheet" href="style.css?v=mxpp5n8w">
+<link rel="stylesheet" href="style.css?v=mxq0xmwn">
 </head>
 <body>
 <header>
@@ -101,6 +101,23 @@
       <tbody id="buffs-body"></tbody>
     </table>
 
+    <h3>Способности по пулам</h3>
+    <p id="pools-help" tabindex="0">Свежий пул — карты, которые ещё не брали в руку. Пока он не пуст, сыгранные карты уходят в старый сброс. Когда свежий пул пуст, сыгранные карты уходят в новый сброс. Обмен возвращает карту из свежего пула, а когда он пуст — из старого сброса. Из нового сброса обменом возвращать нельзя.</p>
+    <table>
+      <caption>Сколько способностей в руке и в пулах у каждого бойца</caption>
+      <thead>
+        <tr>
+          <th scope="col">Боец</th>
+          <th scope="col">В руке</th>
+          <th scope="col">Свежий пул</th>
+          <th scope="col">Старый сброс</th>
+          <th scope="col">Новый сброс</th>
+        </tr>
+      </thead>
+      <tbody id="pools-body"></tbody>
+    </table>
+    <p id="pools-mine" tabindex="0"></p>
+
     <h3>Журнал боя</h3>
     <ol id="log" class="log"></ol>
   </section>
@@ -122,13 +139,13 @@
     </ul>
   </section>
 
-  <script src="pages-nav.js?v=mxpp5n8w"></script>
+  <script src="pages-nav.js?v=mxq0xmwn"></script>
 <p id="announce" role="status" aria-live="polite" aria-atomic="true" class="visually-hidden"></p>
 </main>
 
 <noscript><p>Для игры нужен JavaScript.</p></noscript>
 
-<script src="bundle.js?v=mxpp5n8w"></script>
-<script src="app.js?v=mxpp5n8w"></script>
+<script src="bundle.js?v=mxq0xmwn"></script>
+<script src="app.js?v=mxq0xmwn"></script>
 </body>
 </html>

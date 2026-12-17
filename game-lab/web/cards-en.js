@@ -301,7 +301,7 @@ var CHARACTERS = [
         "id": "hladagent",
         "name": "Coolant Burst",
         "cost": 1,
-        "desc": "Clears negative effects and skips, deals 1 damage to both neighbours",
+        "desc": "Clears negative effects and skips, deals 2 damage to both neighbours",
         "ops": [
           {
             "t": "purge"
@@ -309,7 +309,7 @@ var CHARACTERS = [
           {
             "t": "dmg",
             "who": "neighbors",
-            "n": 1
+            "n": 2
           }
         ]
       },

@@ -40,7 +40,7 @@ var CHARACTERS = [
       { id: 'zalp', name: 'Залп микрометчиков', cost: 2, desc: 'наносит 3 урона всем противникам', ops: [{ t: 'dmg', who: 'others', n: 3 }] },
       { id: 'shoker', name: 'Встроенный шокер', cost: 2, target: true, desc: 'наносит 3 урона цели и отнимает 2 энергии; если у цели 0 энергии — 4 урона', ops: [{ t: 'dmgNoEnergy', who: 'target', n: 3, zeroN: 4 }, { t: 'energy', who: 'target', n: -2 }] },
       { id: 'stena', name: 'Защитный протокол «Стена»', cost: 2, freeAction: true, desc: 'не расходует действие; получаемый урон снижен на 3 до следующего хода Хрома', ops: [{ t: 'dmgReduce', n: 3 }] },
-      { id: 'hladagent', name: 'Выброс хладагента', cost: 1, desc: 'снимает пропуск хода, бьёт по два урона обоим соседям', ops: [{ t: 'purge' }, { t: 'dmg', who: 'neighbors', n: 1 }] },
+      { id: 'hladagent', name: 'Выброс хладагента', cost: 1, desc: 'снимает пропуск хода, бьёт по 2 урона обоим соседям', ops: [{ t: 'purge' }, { t: 'dmg', who: 'neighbors', n: 2 }] },
       { id: 'sudnyi', name: 'Выстрел из пушки судного дня', cost: 3, target: true, desc: 'пять урона цели, игнорируя щиты', ops: [{ t: 'dmg', who: 'target', n: 5, pierce: true }] }
     ]
   },

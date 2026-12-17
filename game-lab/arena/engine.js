@@ -1850,7 +1850,9 @@ function apply(s, actionId, picks) {
     }
     p.mana -= totalCost;
     p.tax = 0;
-    events.push(p.name + ' применяет «' + ab.name + '»' + (ab.modes && !byTarget ? ' — ' + def.label : '') + '.');
+    events.push(p.name + ' применяет «' + ab.name + '»' +
+      (picks.target !== undefined && picks.target !== null ? ' на ' + s.players[picks.target].acc : '') +
+      (ab.modes && !byTarget ? ' — ' + def.label : '') + '.');
     if (fallbackPuppet) events.push('Бить некого: срабатывает вариант с уроном и кражей.');
 
     if (ab.chooseDiscard && s.humanIdx === p.idx && p.hand.length > 1) {
@@ -1994,7 +1996,8 @@ function apply(s, actionId, picks) {
     p.mental -= payMental;
     p.hand.splice(picks.artifact, 1);
     pileArtifact(s, cardId);
-    events.push(p.name + ' применяет ' + art.name + '.');
+    events.push(p.name + ' применяет ' + art.name +
+      (needTA && picks.target !== undefined && picks.target !== null ? ' на ' + s.players[picks.target].acc : '') + '.');
     p._actingKind = 'artifact';
     applyOps(s, p, art.ops, { target: needTA ? picks.target : null, sourceKind: 'artifact', sourceWorld: art.world, sourceName: art.name }, events);
     p._actingKind = null;

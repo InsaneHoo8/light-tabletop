@@ -818,6 +818,30 @@ function effectSource(ctx, actor) {
   return name || who;
 }
 
+/* убьёт ли применение карты самого игрока своим уроном */
+function selfDamageWouldKill(p, ops) {
+  var hp = p.hp;
+  var shield = p.shield || 0;
+  var reduce = p.reduce || 0;
+  for (var i = 0; i < (ops || []).length; i++) {
+    var o = ops[i];
+    if (!o || o.t !== 'dmg') continue;
+    if (o.who && o.who !== 'self') continue;
+    var d = o.n || 0;
+    if (!o.pierce) {
+      var absorbed = Math.min(shield, d);
+      shield -= absorbed;
+      d -= absorbed;
+    }
+    if (d > 0 && reduce > 0) d = Math.max(1, d - reduce);
+    if (d > 0) {
+      if (d >= hp) return true;
+      hp -= d;
+    }
+  }
+  return false;
+}
+
 function applyOps(s, actor, ops, ctx, events) {
   /* прибавка к урону одна на всё действие: срабатывает на каждый урон, кроме своего */
   var buffAllowed = !(actor.charId === 'hrom' && ctx && ctx.sourceKind === 'artifact' && ctx.sourceWorld !== 'cyber');
@@ -2182,6 +2206,10 @@ function apply(s, actionId, picks) {
         fallbackPuppet = true;
       }
     }
+    if (selfDamageWouldKill(p, def.ops)) {
+      return { ok: false, text: 'Нельзя применить: это убьёт вас.' };
+    }
+
     p.mana -= totalCost;
     p.tax = 0;
     events.push(p.name + ' применяет «' + ab.name + '»' +
@@ -2327,6 +2355,10 @@ function apply(s, actionId, picks) {
     if (hasShieldOp(art) && shieldCardsFull(p)) return { ok: false, text: 'Щит уже активен, новую карту щита ставить нельзя.' };
     var needTA = needsTarget(art);
     if (needTA && (picks.target === undefined || picks.target === null)) return { ok: false, text: 'Нужна цель.' };
+    if (selfDamageWouldKill(p, art.ops)) {
+      return { ok: false, text: 'Нельзя применить: это убьёт вас.' };
+    }
+
     p.mental -= payMental;
     p.hand.splice(picks.artifact, 1);
     pileArtifact(s, cardId);
@@ -2668,6 +2700,24 @@ function apply(s, actionId, picks) {
     }
   } else {
     return { ok: false, text: 'Неизвестное действие.' };
+  }
+
+  /* если игрок погиб от собственной карты, оставшиеся действия и ход обнуляются */
+  if (!p.alive) {
+    if (s.pendingDeck && s.pendingDeck.actor === p.idx) s.pendingDeck = null;
+    if (s.pendingChoice && s.pendingChoice.actor === p.idx) s.pendingChoice = null;
+    if (s.pendingDiscard && s.pendingDiscard.actor === p.idx) s.pendingDiscard = null;
+    if (s.pendingPsyhoz && s.pendingPsyhoz.actor === p.idx) s.pendingPsyhoz = null;
+    if (s.pendingAbility && s.pendingAbility.actor === p.idx) s.pendingAbility = null;
+    if (s.pendingSkip && s.pendingSkip.idx === p.idx) s.pendingSkip = null;
+    p.extraActions = 0;
+    p.grantedThisAction = false;
+    s.freeActionPending = null;
+    s.events = events;
+    checkWinner(s);
+    if (s.phase === 'over') return { ok: true, text: events.join(' ') };
+    endTurn(s, events);
+    return { ok: true, text: events.join(' ') };
   }
 
   /* если карта оставила выбор за игроком, ход не передаём */
@@ -3093,6 +3143,7 @@ function candidates(s, p) {
       if (hasShieldOp(def) && shieldCardsFull(p)) continue;
 
       var opsAb = def.ops || [];
+      if (selfDamageWouldKill(p, opsAb)) continue;
       var onlyHealAb = opsAb.length && opsAb.every(function (o) { return o.t === 'heal' || o.t === 'shield' || o.t === 'blockNext'; });
       var anyDamageAb = opsAb.some(function (o) { return o.t === 'dmg' || o.t === 'shieldBreaker' || o.t === 'dmgDiff'; });
       if (opsAb.some(function (o) { return o.t === 'blockNext'; }) && p.blockNext > 0) continue;
@@ -3143,6 +3194,7 @@ function candidates(s, p) {
     if (hasShieldOp(art) && shieldCardsFull(p)) continue;
 
     var opsArt = art.ops || [];
+    if (selfDamageWouldKill(p, opsArt)) continue;
     var onlyHealArt = opsArt.length && opsArt.every(function (o) { return o.t === 'heal' || o.t === 'shield' || o.t === 'blockNext'; });
     var anyDamageArt = opsArt.some(function (o) { return o.t === 'dmg' || o.t === 'shieldBreaker' || o.t === 'dmgDiff'; });
     if (opsArt.some(function (o) { return o.t === 'blockNext'; }) && p.blockNext > 0) continue;

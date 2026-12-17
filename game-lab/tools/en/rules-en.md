@@ -120,6 +120,8 @@ First the defender's reaction triggers. Then the shield absorbs the damage. Then
 
 Any damage reduction cannot lower a hit below 1 point: cards and abilities that reduce damage can cut it down to 1 at most, never to zero.
 
+A card that would kill its user with its own damage cannot be used. If a player dies anyway, all remaining actions and their turn are cancelled: the turn passes immediately to the next living player.
+
 ## Not implemented yet
 
 The Sausage as a victory condition is not implemented: for now the game runs to the last player standing. Returning abilities by discarding two artifacts is also not implemented — the hand is refilled only by exchange.

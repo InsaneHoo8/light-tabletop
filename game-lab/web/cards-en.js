@@ -1213,7 +1213,7 @@ var CHARACTERS = [
     "acc": "Grog",
     "dat": "Grog",
     "world": "fantasy",
-    "hp": 24,
+    "hp": 25,
     "dmg": 2,
     "mental": 3,
     "mana": 3,

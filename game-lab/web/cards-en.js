@@ -770,6 +770,7 @@ var CHARACTERS = [
         "id": "raspakovka",
         "name": "Stream Unboxing",
         "cost": 1,
+        "freeAction": true,
         "desc": "Discards 1 artifact, draws 2 artifacts from the deck",
         "ops": [
           {

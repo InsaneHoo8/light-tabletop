@@ -60,6 +60,7 @@
     startButton: document.getElementById('start-button'),
     game: document.getElementById('game'),
     turnInfo: document.getElementById('turn-info'),
+    orderInfo: document.getElementById('order-info'),
     turnHeading: document.getElementById('turn-h'),
     actions: document.getElementById('actions'),
     options: document.getElementById('options'),
@@ -450,14 +451,35 @@
       var db = (b.idx - startSeat + state.players.length) % state.players.length;
       return da - db;
     }).map(function (q) { return q.name; });
-    return 'Turn order: ' + list.join(', ') + '. ';
+    return 'Turn order: ' + list.map(function (name, i) { return (i + 1) + ') ' + name; }).join(', ') + '. ';
+  }
+
+  function orderInfoText() {
+    var text = orderText();
+    var nb = E.neighbors(state, human);
+    if (nb.length === 2) {
+      text += 'Neighbors: left ' + state.players[nb[0]].name + ', right ' + state.players[nb[1]].name + '.';
+    } else if (nb.length === 1) {
+      text += 'Neighbour: ' + state.players[nb[0]].name + '.';
+    }
+    return text;
   }
 
   function render() {
     if (!state) return;
     var p = state.players[human];
 
-    if (el.turnHeading) el.turnHeading.textContent = state.phase === 'pick' ? 'Hand draft' : 'Your turn';
+    if (el.turnHeading) el.turnHeading.textContent = state.phase === 'pick' ? 'Hand draft' : 'Turn state';
+
+    if (el.orderInfo) {
+      if (state.phase === 'main') {
+        el.orderInfo.hidden = false;
+        el.orderInfo.textContent = orderInfoText();
+      } else {
+        el.orderInfo.hidden = true;
+        el.orderInfo.textContent = '';
+      }
+    }
 
     el.table.innerHTML = '';
 
@@ -497,9 +519,6 @@
 
     renderBuffs();
     renderPools();
-
-    el.turnInfo.textContent = 'Round ' + state.round + '. Abilities in hand: ' +
-      p.abilities.length + ', artifacts: ' + p.hand.length + '.';
   }
 
   
@@ -716,7 +735,7 @@
 
     if (!currentTurnMine()) {
       var who = state.players[state.turn].name;
-      el.turnInfo.textContent = 'Current turn: ' + who + '.';
+      el.turnInfo.textContent = 'Current turn: ' + who + '. Your turn comes after them.';
       return;
     }
 
@@ -734,11 +753,7 @@
     var first = el.actions.querySelector('button:not([disabled])');
     if (first) first.focus({ preventScroll: true });
 
-    var nbNow = E.neighbors(state, human);
-    var nbText = nbNow.length === 2
-      ? 'Left ' + state.players[nbNow[0]].name + ', right ' + state.players[nbNow[1]].name + '. '
-      : '';
-    el.turnInfo.textContent = orderText() + nbText + 'Your turn. A normal attack deals ' + p.dmg + ' ' + damageWord(p.dmg) +
+    el.turnInfo.textContent = 'Your turn. A normal attack deals ' + p.dmg + ' ' + damageWord(p.dmg) +
       '. A number picks an action, arrows scroll, Enter confirms.';
   }
 
@@ -1348,8 +1363,8 @@
       renderActions();
       var me = state.players[human];
       lastTurnSaid = human;
-      say('Your turn. Health ' + me.hp + ' of ' + me.maxHp + ', energy ' + me.mana + ' of ' + me.maxMana +
-        ', shield ' + (me.shield || 0) + '. Actions in hand: abilities ' + me.abilities.length +
+      say('Health ' + me.hp + ' of ' + me.maxHp + ', energy ' + me.mana + ' of ' + me.maxMana +
+        ', shield ' + (me.shield || 0) + '. Abilities in hand: ' + me.abilities.length +
         ', artifacts ' + me.hand.length + '.');
       return;
     }
@@ -1362,7 +1377,7 @@
     el.actions.innerHTML = '';
     el.options.innerHTML = '';
     el.prompt.textContent = '';
-    el.turnInfo.textContent = orderText() + 'Turn: ' + state.players[state.turn].name + '.';
+    el.turnInfo.textContent = 'Current turn: ' + state.players[state.turn].name + '. Your turn comes after them.';
     if (lastTurnSaid !== state.turn) {
       lastTurnSaid = state.turn;
       say('Turn: ' + state.players[state.turn].name + '.');
@@ -1431,6 +1446,9 @@
     if (e.ctrlKey || e.altKey || e.metaKey) return;
 
     var pressed = logicalKey(e);
+
+    
+    if (pressed === 'tab') return;
 
     if (pressed === 'arrowup' || pressed === 'arrowdown') {
       var delta = pressed === 'arrowdown' ? 1 : -1;

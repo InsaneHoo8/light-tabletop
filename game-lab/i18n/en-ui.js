@@ -288,4 +288,8 @@ export default {
   ' карт: обменом их вернуть нельзя.': ' cards: exchange cannot return them.',
   'Мирай': 'Mirai',
   'Состояния персонажей': 'Character states',
+  'Состояние хода': 'Turn state',
+  'Сосед: ': 'Neighbour: ',
+  'Здоровье ': 'Health ',
+  '. В руке способностей ': '. Abilities in hand: ',
 };

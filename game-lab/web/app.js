@@ -63,6 +63,7 @@
     startButton: document.getElementById('start-button'),
     game: document.getElementById('game'),
     turnInfo: document.getElementById('turn-info'),
+    orderInfo: document.getElementById('order-info'),
     turnHeading: document.getElementById('turn-h'),
     actions: document.getElementById('actions'),
     options: document.getElementById('options'),
@@ -493,14 +494,35 @@
       var db = (b.idx - startSeat + state.players.length) % state.players.length;
       return da - db;
     }).map(function (q) { return q.name; });
-    return 'Порядок хода: ' + list.join(', ') + '. ';
+    return 'Порядок хода: ' + list.map(function (name, i) { return (i + 1) + ') ' + name; }).join(', ') + '. ';
+  }
+
+  function orderInfoText() {
+    var text = orderText();
+    var nb = E.neighbors(state, human);
+    if (nb.length === 2) {
+      text += 'Соседи: слева ' + state.players[nb[0]].name + ', справа ' + state.players[nb[1]].name + '.';
+    } else if (nb.length === 1) {
+      text += 'Сосед: ' + state.players[nb[0]].name + '.';
+    }
+    return text;
   }
 
   function render() {
     if (!state) return;
     var p = state.players[human];
 
-    if (el.turnHeading) el.turnHeading.textContent = state.phase === 'pick' ? 'Сбор руки' : 'Ваш ход';
+    if (el.turnHeading) el.turnHeading.textContent = state.phase === 'pick' ? 'Сбор руки' : 'Состояние хода';
+
+    if (el.orderInfo) {
+      if (state.phase === 'main') {
+        el.orderInfo.hidden = false;
+        el.orderInfo.textContent = orderInfoText();
+      } else {
+        el.orderInfo.hidden = true;
+        el.orderInfo.textContent = '';
+      }
+    }
 
     el.table.innerHTML = '';
 
@@ -540,9 +562,6 @@
 
     renderBuffs();
     renderPools();
-
-    el.turnInfo.textContent = 'Круг ' + state.round + '. Способностей в руке: ' +
-      p.abilities.length + ', артефактов: ' + p.hand.length + '.';
   }
 
   /* что сейчас действует на каждом бойце */
@@ -759,7 +778,7 @@
 
     if (!currentTurnMine()) {
       var who = state.players[state.turn].name;
-      el.turnInfo.textContent = 'Сейчас ходит ' + who + '.';
+      el.turnInfo.textContent = 'Сейчас ходит ' + who + '. Ваш ход будет после него.';
       return;
     }
 
@@ -777,11 +796,7 @@
     var first = el.actions.querySelector('button:not([disabled])');
     if (first) first.focus({ preventScroll: true });
 
-    var nbNow = E.neighbors(state, human);
-    var nbText = nbNow.length === 2
-      ? 'Слева ' + state.players[nbNow[0]].name + ', справа ' + state.players[nbNow[1]].name + '. '
-      : '';
-    el.turnInfo.textContent = orderText() + nbText + 'Ваш ход. Обычная атака наносит ' + p.dmg + ' ' + damageWord(p.dmg) +
+    el.turnInfo.textContent = 'Ваш ход. Обычная атака наносит ' + p.dmg + ' ' + damageWord(p.dmg) +
       '. Цифра выбирает действие, стрелки листают, Enter подтверждает.';
   }
 
@@ -1391,8 +1406,8 @@
       renderActions();
       var me = state.players[human];
       lastTurnSaid = human;
-      say('Ваш ход. Здоровье ' + me.hp + ' из ' + me.maxHp + ', энергия ' + me.mana + ' из ' + me.maxMana +
-        ', щит ' + (me.shield || 0) + '. Действий в руке: способностей ' + me.abilities.length +
+      say('Здоровье ' + me.hp + ' из ' + me.maxHp + ', энергия ' + me.mana + ' из ' + me.maxMana +
+        ', щит ' + (me.shield || 0) + '. В руке способностей ' + me.abilities.length +
         ', артефактов ' + me.hand.length + '.');
       return;
     }
@@ -1405,7 +1420,7 @@
     el.actions.innerHTML = '';
     el.options.innerHTML = '';
     el.prompt.textContent = '';
-    el.turnInfo.textContent = orderText() + 'Ходит ' + state.players[state.turn].name + '.';
+    el.turnInfo.textContent = 'Сейчас ходит ' + state.players[state.turn].name + '. Ваш ход будет после него.';
     if (lastTurnSaid !== state.turn) {
       lastTurnSaid = state.turn;
       say('Ходит ' + state.players[state.turn].name + '.');
@@ -1475,6 +1490,9 @@
     if (e.ctrlKey || e.altKey || e.metaKey) return;
 
     var pressed = logicalKey(e);
+
+    /* Tab обслуживает pages-nav: не считаем его игровой клавишей */
+    if (pressed === 'tab') return;
 
     if (pressed === 'arrowup' || pressed === 'arrowdown') {
       var delta = pressed === 'arrowdown' ? 1 : -1;

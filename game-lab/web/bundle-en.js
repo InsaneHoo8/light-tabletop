@@ -1476,6 +1476,7 @@ var CHARACTERS = [
         "target": true,
         "requireArtifacts": 1,
         "chooseDiscard": true,
+        "freeAction": true,
         "desc": "Discards 1 artifact, steals 2 artifacts",
         "ops": [
           {

@@ -591,6 +591,7 @@
     if (q.scanBonusTarget !== null && q.scanBonusTarget !== undefined) list.push('bonus action against ' + state.players[q.scanBonusTarget].name);
     if (q.skipNext > 0) list.push('will skip the next turn');
     if (q.noAttack > 0) list.push('basic attacks banned' + (q.noAttackBy ? ' — ' + q.noAttackBy : ''));
+    if (q.noAttackAt !== null && q.noAttackAt !== undefined) list.push('cannot attack with a normal attack: ' + state.players[q.noAttackAt].name);
     if (q.noAbilities > 0) list.push('abilities banned' + (q.noAbilitiesBy ? ' — ' + q.noAbilitiesBy : ''));
     if (q.noArtifacts > 0) list.push('artifacts banned' + (q.noArtifactsBy ? ' — ' + q.noArtifactsBy : ''));
     if (q.noTakeArtifacts > 0) list.push('cannot take artifacts from the deck');
@@ -918,9 +919,11 @@
       var nbOrder = E.neighbors(state, human);
       var meTrap = state.players[human];
       var trapBanned = meTrap && meTrap.noTargetIdx !== null && meTrap.noTargetIdx !== undefined ? meTrap.noTargetIdx : -1;
-      var allowedTargets = a.targets.filter(function (t) { return t !== trapBanned; });
+      var attackBan = meTrap && meTrap.noAttackAtArmed && meTrap.noAttackAt !== null && meTrap.noAttackAt !== undefined
+        ? meTrap.noAttackAt : -1;
+      var allowedTargets = a.targets.filter(function (t) { return t !== trapBanned && t !== attackBan; });
       if (!allowedTargets.length) {
-        say('Gravity trap: no one left to hit, no other neighbors.');
+        say(attackBan >= 0 && trapBanned < 0 ? 'No one to hit: no other neighbors.' : 'Gravity trap: no one left to hit, no other neighbors.');
         renderActions();
         return;
       }

@@ -314,4 +314,6 @@ export default {
   'бонусное действие по цели ': 'bonus action against ',
   ' (щит ': ' (shield ',
   ', здоровье ': ', health ',
+  'нельзя обычной атакой бить ': 'cannot attack with a normal attack: ',
+  'Бить некого: других соседей нет.': 'No one to hit: no other neighbors.',
 };

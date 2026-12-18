@@ -6,6 +6,9 @@
 
 export default {
   rules: [
+    [/^(.+) не сможет обычной атакой бить (.+) до конца своего следующего хода\.$/, '$1 cannot attack $2 with a normal attack until the end of its next turn.'],
+    [/^Нельзя атаковать (.+) до конца хода\.$/, 'You cannot attack $1 until the end of the turn.'],
+
     [/^(.+) восстанавливает (\d+) щита и возвращает карту щита\.$/, '$1 restores $2 shield and returns the shield card.'],
     [/^(.+) восстанавливает (\d+) щита\.$/, '$1 restores $2 shield.'],
 

@@ -634,6 +634,7 @@
     if (q.scanBonusTarget !== null && q.scanBonusTarget !== undefined) list.push('бонусное действие по цели ' + state.players[q.scanBonusTarget].name);
     if (q.skipNext > 0) list.push('пропустит следующий ход');
     if (q.noAttack > 0) list.push('запрет обычной атаки' + (q.noAttackBy ? ' — ' + q.noAttackBy : ''));
+    if (q.noAttackAt !== null && q.noAttackAt !== undefined) list.push('нельзя обычной атакой бить ' + state.players[q.noAttackAt].name);
     if (q.noAbilities > 0) list.push('запрет способностей' + (q.noAbilitiesBy ? ' — ' + q.noAbilitiesBy : ''));
     if (q.noArtifacts > 0) list.push('запрет артефактов' + (q.noArtifactsBy ? ' — ' + q.noArtifactsBy : ''));
     if (q.noTakeArtifacts > 0) list.push('нельзя брать артефакты из колоды');
@@ -961,9 +962,11 @@
       var nbOrder = E.neighbors(state, human);
       var meTrap = state.players[human];
       var trapBanned = meTrap && meTrap.noTargetIdx !== null && meTrap.noTargetIdx !== undefined ? meTrap.noTargetIdx : -1;
-      var allowedTargets = a.targets.filter(function (t) { return t !== trapBanned; });
+      var attackBan = meTrap && meTrap.noAttackAtArmed && meTrap.noAttackAt !== null && meTrap.noAttackAt !== undefined
+        ? meTrap.noAttackAt : -1;
+      var allowedTargets = a.targets.filter(function (t) { return t !== trapBanned && t !== attackBan; });
       if (!allowedTargets.length) {
-        say('Гравитационная ловушка: бить некого, других соседей нет.');
+        say(attackBan >= 0 && trapBanned < 0 ? 'Бить некого: других соседей нет.' : 'Гравитационная ловушка: бить некого, других соседей нет.');
         renderActions();
         return;
       }

@@ -199,7 +199,7 @@ var CHARACTERS = [
       { id: 'orbital', name: 'Орбитальный залп', cost: 4, desc: 'наносит 6 урона всем противникам', ops: [{ t: 'dmg', who: 'others', n: 6 }] },
       { id: 'perenapravlenie', name: 'Перенаправление щитов', cost: 2, desc: 'семь единиц щита до разрушения', ops: [{ t: 'shield', n: 7 }] },
       { id: 'protivooskol', name: 'Противоосколочный протокол', cost: 2, desc: 'снижает любой получаемый урон на 4 на 2 хода', ops: [{ t: 'dmgReduce', n: 4, turns: 2 }] },
-      { id: 'perehvatchik', name: 'Бортовой перехватчик', cost: 1, target: true, freeAction: true, desc: 'не расходует действие; цель не может атаковать вас обычной атакой', ops: [{ t: 'noAttack', who: 'target' }] },
+      { id: 'perehvatchik', name: 'Бортовой перехватчик', cost: 1, target: true, freeAction: true, desc: 'не расходует действие; цель не может атаковать вас обычной атакой на своём следующем ходу', ops: [{ t: 'noAttackAt', who: 'target' }] },
       { id: 'taran', name: 'Энергетический таран', cost: 2, target: true, desc: 'два урона сквозь щит и четыре по щиту; без щита — два урона', ops: [{ t: 'shieldBreaker', who: 'target', through: 2, toShield: 4, plain: 2 }] },
       { id: 'peregruppirovka', name: 'Тактическая перегруппировка', cost: 1, desc: 'снимает все негативные эффекты, включая пропуск хода, и лечит четыре здоровья', ops: [{ t: 'purge' }, { t: 'heal', who: 'self', n: 4 }] },
       { id: 'veer', name: 'Веерный залп турелей', cost: 2, desc: 'по три урона обоим соседям', ops: [{ t: 'dmg', who: 'neighbors', n: 3 }] },
@@ -525,6 +525,8 @@ function makePlayer(idx, ch, noArtifactLimit) {
     forceNot: null,
     restrictTarget: null,
     restrictArmed: false,
+    noAttackAt: null,
+    noAttackAtArmed: false,
     blockNext: 0,
     extraActions: 0,
     grantedThisAction: false,
@@ -1150,6 +1152,14 @@ function applyOps(s, actor, ops, ctx, events) {
           s.players[targets[na]].noAttackBy = effectSource(ctx, actor);
         }
         events.push('Запрет обычной атаки.');
+        break;
+
+      case 'noAttackAt':
+        for (var naa = 0; naa < targets.length; naa++) {
+          s.players[targets[naa]].noAttackAt = actor.idx;
+          s.players[targets[naa]].noAttackAtArmed = false;
+          events.push(s.players[targets[naa]].name + ' не сможет обычной атакой бить ' + actor.acc + ' до конца своего следующего хода.');
+        }
         break;
 
       case 'noAbilities':
@@ -2258,6 +2268,10 @@ function apply(s, actionId, picks) {
       return { ok: false, text: 'Мирный договор: эту цель бить нельзя до конца хода.' };
     }
 
+    if (p.noAttackAtArmed && p.noAttackAt !== null && p.noAttackAt !== undefined && picks.target === p.noAttackAt) {
+      return { ok: false, text: 'Нельзя атаковать ' + s.players[p.noAttackAt].acc + ' до конца хода.' };
+    }
+
     if (p.noTargetIdx !== null && p.noTargetIdx !== undefined && picks.target === p.noTargetIdx) {
       return { ok: false, text: 'Гравитационная ловушка: наносить урон ' + s.players[p.noTargetIdx].dat + ' нельзя.' };
     }
@@ -2946,6 +2960,7 @@ function resetTurnStart(p) {
   p.blockNext = 0;
   p.smoke = false;
   if (p.restrictTarget !== null) p.restrictArmed = true;
+  if (p.noAttackAt !== null && p.noAttackAt !== undefined) p.noAttackAtArmed = true;
   if (p.reduceTurns > 0) {
     p.reduceTurns--;
     if (p.reduceTurns === 0) p.reduce = 0;
@@ -3006,6 +3021,10 @@ function endTurn(s, events) {
   if (p.restrictArmed) {
     p.restrictArmed = false;
     p.restrictTarget = null;
+  }
+  if (p.noAttackAtArmed) {
+    p.noAttackAtArmed = false;
+    p.noAttackAt = null;
   }
 
   if (s.forbidOwner !== null && s.forbidOwner !== undefined && s.turn === s.forbidOwner) {
@@ -3276,6 +3295,7 @@ function scoreOps(ops, s, actor, target) {
     else if (op.t === 'buff') val += (op.n || 0) * 1.2;
     else if (op.t === 'mark' || op.t === 'tax' || op.t === 'noAttack' || op.t === 'noAbilities' || op.t === 'noArtifacts') val += 2.0 * count;
     else if (op.t === 'scanMark') val += 3.0 * count;
+    else if (op.t === 'noAttackAt') val += 2.0 * count;
     else if (op.t === 'purge') val += 1.0;
     else if (op.t === 'taunt') val += 3.0;
     else if (op.t === 'puppet') val += 3.5;
@@ -3322,6 +3342,7 @@ function candidates(s, p) {
     var nb = neighbors(s, p.idx);
     for (var i = 0; i < nb.length; i++) {
       if (p.restrictArmed && p.restrictTarget !== null && nb[i] === p.restrictTarget) continue;
+      if (p.noAttackAtArmed && p.noAttackAt !== null && nb[i] === p.noAttackAt) continue;
       var t = s.players[nb[i]];
       var eff = Math.min(t.hp, p.dmg + p.buff);
       var forcedBonus = 0;

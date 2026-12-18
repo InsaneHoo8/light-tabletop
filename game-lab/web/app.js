@@ -1249,13 +1249,6 @@
       });
     }
 
-    if (p.newDiscard.length) {
-      var newCount = p.newDiscard.length;
-      options.push({
-        label: 'В новом сбросе ' + newCount + ' — обменом вернуть нельзя',
-        run: function () { say('В новом сбросе ' + newCount + ' карт: обменом их вернуть нельзя.'); renderActions(); }
-      });
-    }
 
     menu(options, 'Что получить за артефакт?');
   }

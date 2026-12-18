@@ -1206,13 +1206,6 @@
       });
     }
 
-    if (p.newDiscard.length) {
-      var newCount = p.newDiscard.length;
-      options.push({
-        label: 'In the new discard: ' + newCount + ' — exchange cannot return them',
-        run: function () { say('In the new discard: ' + newCount + ' cards: exchange cannot return them.'); renderActions(); }
-      });
-    }
 
     menu(options, 'What to get for the artifact?');
   }

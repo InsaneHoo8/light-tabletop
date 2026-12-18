@@ -54,6 +54,10 @@ function opText(op) {
       return `восстанавливает ${ACC(n)} здоровья выбранному игроку`;
     case 'drainHp':
       return `забирает ${ACC(n)} здоровья у цели и восстанавливает столько же себе`;
+    case 'stealEnergy':
+      return `крадёт у цели до ${ACC(n)} энергии`;
+    case 'stealMental':
+      return `крадёт у цели до ${ACC(n)} менталки`;
     case 'shield':
       if (op.lessIfFewArtifacts !== undefined) {
         const need = op.richAt || 1;

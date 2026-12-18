@@ -69,6 +69,10 @@ function opText(op) {
 
     case 'drainHp':
       return `drains ${NUM(n)} health from the target and restores the same amount to itself`;
+    case 'stealEnergy':
+      return `steals up to ${NUM(n)} energy from the target`;
+    case 'stealMental':
+      return `steals up to ${NUM(n)} mental from the target`;
 
     case 'shield':
       if (op.lessIfFewArtifacts !== undefined) {

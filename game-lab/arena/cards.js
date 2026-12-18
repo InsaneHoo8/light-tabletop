@@ -154,7 +154,7 @@ var CHARACTERS = [
       { id: 'igla', name: 'Отравленная игла', cost: 2, target: true, desc: 'два урона сразу и три в конце следующего хода цели, если она не вылечится', ops: [{ t: 'dmg', who: 'target', n: 2 }, { t: 'dot', who: 'target', n: 3 }] },
       { id: 'podmena', name: 'Подмена карманов', cost: 1, target: true, requireArtifacts: 1, chooseDiscard: true, desc: 'сбрасывает выбранный свой артефакт и крадёт 2 артефакта у выбранной цели', ops: [{ t: 'discardArtifact', who: 'self' }, { t: 'stealArtifact', who: 'target', n: 2 }] },
       { id: 'luk', name: 'Выстрел из лука', cost: 4, target: true, desc: 'восемь урона выбранной цели', ops: [{ t: 'dmg', who: 'target', n: 8 }] },
-      { id: 'grabezh', name: 'Благородный грабеж', cost: 3, target: true, desc: 'три урона и кража трёх здоровья, трёх менталки и трёх энергии', ops: [{ t: 'dmg', who: 'target', n: 3 }, { t: 'drainHp', who: 'target', n: 3 }, { t: 'mental', who: 'target', n: -3 }, { t: 'energy', who: 'target', n: -3 }, { t: 'mental', who: 'self', n: 3 }, { t: 'energy', who: 'self', n: 3 }] }
+      { id: 'grabezh', name: 'Благородный грабеж', cost: 3, target: true, desc: 'три урона и кража до 3 здоровья, до 3 менталки и до 3 энергии — столько, сколько есть у цели', ops: [{ t: 'dmg', who: 'target', n: 3 }, { t: 'drainHp', who: 'target', n: 3 }, { t: 'stealMental', who: 'target', n: 3 }, { t: 'stealEnergy', who: 'target', n: 3 }] }
     ]
   },
 

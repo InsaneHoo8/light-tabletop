@@ -171,7 +171,7 @@ var CHARACTERS = [
       { id: 'igla', name: 'Отравленная игла', cost: 2, target: true, desc: 'два урона сразу и три в конце следующего хода цели, если она не вылечится', ops: [{ t: 'dmg', who: 'target', n: 2 }, { t: 'dot', who: 'target', n: 3 }] },
       { id: 'podmena', name: 'Подмена карманов', cost: 1, target: true, requireArtifacts: 1, chooseDiscard: true, desc: 'сбрасывает выбранный свой артефакт и крадёт 2 артефакта у выбранной цели', ops: [{ t: 'discardArtifact', who: 'self' }, { t: 'stealArtifact', who: 'target', n: 2 }] },
       { id: 'luk', name: 'Выстрел из лука', cost: 4, target: true, desc: 'восемь урона выбранной цели', ops: [{ t: 'dmg', who: 'target', n: 8 }] },
-      { id: 'grabezh', name: 'Благородный грабеж', cost: 3, target: true, desc: 'три урона и кража трёх здоровья, трёх менталки и трёх энергии', ops: [{ t: 'dmg', who: 'target', n: 3 }, { t: 'drainHp', who: 'target', n: 3 }, { t: 'mental', who: 'target', n: -3 }, { t: 'energy', who: 'target', n: -3 }, { t: 'mental', who: 'self', n: 3 }, { t: 'energy', who: 'self', n: 3 }] }
+      { id: 'grabezh', name: 'Благородный грабеж', cost: 3, target: true, desc: 'три урона и кража до 3 здоровья, до 3 менталки и до 3 энергии — столько, сколько есть у цели', ops: [{ t: 'dmg', who: 'target', n: 3 }, { t: 'drainHp', who: 'target', n: 3 }, { t: 'stealMental', who: 'target', n: 3 }, { t: 'stealEnergy', who: 'target', n: 3 }] }
     ]
   },
 
@@ -1453,6 +1453,18 @@ function applyOps(s, actor, ops, ctx, events) {
           events.push('Аудит: ' + auditP.name + ' получает от ' + actor.gen + ' на ' + (op.n || 2) + ' больше урона.');
         }
         break;
+
+      case 'stealEnergy': {
+        for (var se = 0; se < targets.length; se++) {
+          var seTarget = s.players[targets[se]];
+          var seAmount = Math.min(seTarget.mana, op.n || 1);
+          if (seAmount <= 0) continue;
+          seTarget.mana -= seAmount;
+          actor.mana = Math.min(actor.maxMana, actor.mana + seAmount);
+          events.push(actor.name + ' забирает ' + seAmount + ' энергии у ' + seTarget.gen + '.');
+        }
+        break;
+      }
 
       case 'stealMental': {
         for (var sm = 0; sm < targets.length; sm++) {
@@ -3064,7 +3076,9 @@ function scoreOps(ops, s, actor, target) {
       val += 4.0 * count * (1 + danger) * (1 + caution * 0.6);
     }
     else if (op.t === 'dot') val += (op.n || 0) * 1.0 * count;
-    else if (op.t === 'energy' || op.t === 'mental') {
+    else if (op.t === 'stealEnergy' || op.t === 'stealMental') {
+      val += (op.n || 0) * 0.8 * count;
+    } else if (op.t === 'energy' || op.t === 'mental') {
       val += who === 'self' ? n * 0.5 : -n * 0.6 * count;
     } else if (op.t === 'stealArtifact' || op.t === 'discardArtifact' || op.t === 'stealAbility' || op.t === 'discardAbility') {
       val += 2.5 * count;

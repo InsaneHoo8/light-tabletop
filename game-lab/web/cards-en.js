@@ -155,7 +155,7 @@ var CHARACTERS = [
         "cost": 4,
         "target": true,
         "byTarget": true,
-        "desc": "Choose one: steals 1 artifact, deals 2 damage to the chosen target; or deals 6 damage to the chosen target",
+        "desc": "Choose one: steals up to 4 mental from the target, steals 1 artifact, deals 2 damage to the chosen target; or deals 6 damage to the chosen target",
         "modes": [
           {
             "label": "the target gives up resources",
@@ -1491,7 +1491,7 @@ var CHARACTERS = [
         "name": "Noble Robbery",
         "cost": 3,
         "target": true,
-        "desc": "Deals 3 damage to the chosen target, drains 3 health from the target and restores the same amount to itself, removes 3 mental, removes 3 energy, gives 3 mental, gives 3 energy",
+        "desc": "Deals 3 damage to the chosen target, drains 3 health from the target and restores the same amount to itself, steals up to 3 mental from the target, steals up to 3 energy from the target",
         "ops": [
           {
             "t": "dmg",
@@ -1504,23 +1504,13 @@ var CHARACTERS = [
             "n": 3
           },
           {
-            "t": "mental",
+            "t": "stealMental",
             "who": "target",
-            "n": -3
-          },
-          {
-            "t": "energy",
-            "who": "target",
-            "n": -3
-          },
-          {
-            "t": "mental",
-            "who": "self",
             "n": 3
           },
           {
-            "t": "energy",
-            "who": "self",
+            "t": "stealEnergy",
+            "who": "target",
             "n": 3
           }
         ]

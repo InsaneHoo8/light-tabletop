@@ -1120,6 +1120,18 @@ function applyOps(s, actor, ops, ctx, events) {
         }
         break;
 
+      case 'stealEnergy': {
+        for (var se = 0; se < targets.length; se++) {
+          var seTarget = s.players[targets[se]];
+          var seAmount = Math.min(seTarget.mana, op.n || 1);
+          if (seAmount <= 0) continue;
+          seTarget.mana -= seAmount;
+          actor.mana = Math.min(actor.maxMana, actor.mana + seAmount);
+          events.push(actor.name + ' забирает ' + seAmount + ' энергии у ' + seTarget.gen + '.');
+        }
+        break;
+      }
+
       case 'stealMental': {
         for (var sm = 0; sm < targets.length; sm++) {
           var smTarget = s.players[targets[sm]];
@@ -2730,7 +2742,9 @@ function scoreOps(ops, s, actor, target) {
       val += 4.0 * count * (1 + danger) * (1 + caution * 0.6);
     }
     else if (op.t === 'dot') val += (op.n || 0) * 1.0 * count;
-    else if (op.t === 'energy' || op.t === 'mental') {
+    else if (op.t === 'stealEnergy' || op.t === 'stealMental') {
+      val += (op.n || 0) * 0.8 * count;
+    } else if (op.t === 'energy' || op.t === 'mental') {
       val += who === 'self' ? n * 0.5 : -n * 0.6 * count;
     } else if (op.t === 'stealArtifact' || op.t === 'discardArtifact' || op.t === 'stealAbility' || op.t === 'discardAbility') {
       val += 2.5 * count;

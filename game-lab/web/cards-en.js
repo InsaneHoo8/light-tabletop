@@ -576,7 +576,7 @@ var CHARACTERS = [
         "target": true,
         "reflectLast": true,
         "freeAction": true,
-        "desc": "Reaction: when taking lethal damage, cancels it; on your turn you can use it manually: choose whose last damage to you is returned — restore that much health and direct the same damage to two other players except the author.",
+        "desc": "Reaction: when taking lethal damage, cancels it; on your turn you can use it manually: choose whose last damage to you is returned — restore that much health and direct the same damage to a chosen target other than the author.",
         "ops": [
           {
             "t": "reflectLast"

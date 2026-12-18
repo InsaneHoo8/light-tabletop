@@ -852,7 +852,8 @@
       (state.pendingDiscard && state.pendingDiscard.actor === human) ||
       (state.pendingChoice && state.pendingChoice.target === human) ||
       (state.pendingSkip && state.pendingSkip.idx === human) ||
-      (state.pendingPsyhoz && state.pendingPsyhoz.actor === human)
+      (state.pendingPsyhoz && state.pendingPsyhoz.actor === human) ||
+      (state.pendingPyanaya && state.pendingPyanaya.actor === human)
     );
   }
 
@@ -1303,6 +1304,19 @@
           run: function () { doApply('releaseSkip', { use: false }); }
         }
       ], 'Your turn is under a skip. Play the card that removes it?', true);
+      return;
+    }
+
+    
+    if (state.pendingPyanaya && state.pendingPyanaya.actor === human && !step) {
+      var pyNow = state.pendingPyanaya;
+      menu(pyNow.candidates.map(function (idx) {
+        var v = state.players[idx];
+        return {
+          label: v.name + ', ' + v.hp + ' ' + healthWord(v.hp) + ' — will take ' + pyNow.amount + ' ' + damageWord(pyNow.amount),
+          run: function () { doApply('pyanayaTarget', { target: idx }); }
+        };
+      }), 'Who receives the damage?', true);
       return;
     }
 

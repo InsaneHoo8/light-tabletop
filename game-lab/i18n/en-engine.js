@@ -6,6 +6,9 @@
 
 export default {
   rules: [
+    [/^Сначала выберите, кому направить урон\.$/, 'First choose who receives the damage.'],
+    [/^Эту цель выбрать нельзя\.$/, 'You cannot choose this target.'],
+
     [/^Этот игрок не наносил вам урона или уже выбыл\.$/, 'This player has not damaged you or has already been eliminated.'],
     [/^Парирование: урон (\d+) возвращается (.+)\.$/, 'Parry: $1 damage returns to $2.'],
 

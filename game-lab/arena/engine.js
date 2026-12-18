@@ -86,6 +86,7 @@ function newGame(opts) {
     forbidOwner: null,
     pendingPsyhoz: null,
     pendingAbility: null,
+    pendingPyanaya: null,
     freeActionPending: null
   };
 
@@ -1085,15 +1086,19 @@ function applyOps(s, actor, ops, ctx, events) {
         actor.hp = Math.min(actor.maxHp, actor.hp + reflectDmg);
         events.push(actor.name + ' возвращает ' + (actor.hp - beforeHeal) + ' здоровья за последний урон.');
 
-        /* урон летит двум другим игрокам, кроме автора и самого Бори */
+        /* вторая цель выбирается отдельно, но не из автора урона */
         var bounceTargets = [];
-        for (var bi = 0; bi < s.players.length && bounceTargets.length < 2; bi++) {
+        for (var bi = 0; bi < s.players.length; bi++) {
           if (bi === actor.idx || bi === reflectSrc || !s.players[bi].alive) continue;
           bounceTargets.push(bi);
         }
-        for (var bt = 0; bt < bounceTargets.length; bt++) {
-          events.push('Пьяная траектория: урон ' + reflectDmg + ' направлен в ' + s.players[bounceTargets[bt]].name + '.');
-          damage(s, bounceTargets[bt], reflectDmg, events, { attacker: actor.idx, directed: true });
+        if (s.humanIdx === actor.idx && bounceTargets.length > 0) {
+          s.pendingPyanaya = { actor: actor.idx, source: reflectSrc, amount: reflectDmg, candidates: bounceTargets };
+          break;
+        }
+        if (bounceTargets.length > 0) {
+          events.push('Пьяная траектория: урон ' + reflectDmg + ' направлен в ' + s.players[bounceTargets[0]].name + '.');
+          damage(s, bounceTargets[0], reflectDmg, events, { attacker: actor.idx, directed: true });
         }
         break;
       }
@@ -1753,6 +1758,10 @@ function apply(s, actionId, picks) {
     return { ok: false, text: 'Сначала разберите подчинённых.' };
   }
 
+  if (s.pendingPyanaya && actionId !== 'pyanayaTarget') {
+    return { ok: false, text: 'Сначала выберите, кому направить урон.' };
+  }
+
   /* рёв: единственное допустимое действие — удар по обидчику */
   if (p.tauntDamage > 0 && p.forceAttack !== null && p.forceAttack !== undefined && p.forceAttack >= 0) {
     var tauntOwnerP = s.players[p.forceAttack];
@@ -2033,7 +2042,7 @@ function apply(s, actionId, picks) {
 
     if (ab.freeAction) {
       freeAction = true;
-      if (s.pendingDiscard || s.pendingAbility || s.pendingDeck) s.freeActionPending = p.idx;
+      if (s.pendingDiscard || s.pendingAbility || s.pendingDeck || s.pendingPyanaya) s.freeActionPending = p.idx;
     }
   } else if (actionId === 'useArtifact') {
     var trapHitArt = trapBlocksTarget(s, p, picks);
@@ -2208,6 +2217,16 @@ function apply(s, actionId, picks) {
 
     pp.remaining.splice(pp.remaining.indexOf(vicIdx), 1);
     if (!pp.remaining.length) s.pendingPsyhoz = null;
+  } else if (actionId === 'pyanayaTarget') {
+    if (!s.pendingPyanaya) return { ok: false, text: 'Сейчас нечего выбирать.' };
+    if (s.pendingPyanaya.actor !== p.idx) return { ok: false, text: 'Сейчас не ваш выбор.' };
+
+    var pyState = s.pendingPyanaya;
+    var pyTarget = Number(picks.target);
+    if (pyState.candidates.indexOf(pyTarget) < 0) return { ok: false, text: 'Эту цель выбрать нельзя.' };
+    s.pendingPyanaya = null;
+    events.push('Пьяная траектория: урон ' + pyState.amount + ' направлен в ' + s.players[pyTarget].name + '.');
+    damage(s, pyTarget, pyState.amount, events, { attacker: p.idx, directed: true });
   } else if (actionId === 'abilityChoice') {
     if (!s.pendingAbility) return { ok: false, text: 'Сейчас нечего выбирать.' };
     if (s.pendingAbility.actor !== p.idx) return { ok: false, text: 'Сейчас не ваш выбор.' };
@@ -2409,6 +2428,7 @@ function apply(s, actionId, picks) {
     if (s.pendingDiscard && s.pendingDiscard.actor === p.idx) s.pendingDiscard = null;
     if (s.pendingPsyhoz && s.pendingPsyhoz.actor === p.idx) s.pendingPsyhoz = null;
     if (s.pendingAbility && s.pendingAbility.actor === p.idx) s.pendingAbility = null;
+    if (s.pendingPyanaya && s.pendingPyanaya.actor === p.idx) s.pendingPyanaya = null;
     if (s.pendingSkip && s.pendingSkip.idx === p.idx) s.pendingSkip = null;
     p.extraActions = 0;
     p.grantedThisAction = false;
@@ -2425,7 +2445,8 @@ function apply(s, actionId, picks) {
       (s.pendingChoice && s.pendingChoice.actor === p.idx) ||
       (s.pendingDiscard && s.pendingDiscard.actor === p.idx) ||
       (s.pendingPsyhoz && s.pendingPsyhoz.actor === p.idx) ||
-      (s.pendingAbility && s.pendingAbility.actor === p.idx)) {
+      (s.pendingAbility && s.pendingAbility.actor === p.idx) ||
+      (s.pendingPyanaya && s.pendingPyanaya.actor === p.idx)) {
     s.events = events;
     return { ok: true, text: events.join(' ') };
   }

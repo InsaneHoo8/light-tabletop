@@ -186,7 +186,7 @@ var CHARACTERS = [
       { id: 'deinteg', name: 'Дезинтеграция', cost: 4, target: true, desc: 'шесть урона сквозь щит', ops: [{ t: 'dmg', who: 'target', n: 6, pierce: true }] },
       { id: 'peregruzka', name: 'Перегрузка систем', cost: 2, target: true, freeAction: true, desc: 'не расходует действие; цель пропускает свой следующий ход', ops: [{ t: 'skip', who: 'target' }] },
       { id: 'pereliv', name: 'Энергетический перелив', cost: 0, freeAction: true, desc: 'не расходует действие; две менталки в три энергии или две энергии в три менталки', modes: [{ label: 'менталка в энергию', cost: 0, ops: [{ t: 'mental', who: 'self', n: -2 }, { t: 'energy', who: 'self', n: 3 }] }, { label: 'энергия в менталку', cost: 0, ops: [{ t: 'energy', who: 'self', n: -2 }, { t: 'mental', who: 'self', n: 3 }] }] },
-      { id: 'fazovyi', name: 'Фазовый сдвиг', cost: 2, reaction: true, freeAction: true, desc: 'не расходует действие; реакция: отменяет полученный урон', ops: [{ t: 'negate' }] },
+      { id: 'fazovyi', name: 'Фазовый сдвиг', cost: 2, reaction: true, manual: true, target: true, cancelLast: true, freeAction: true, desc: 'не расходует действие; при получении урона срабатывает само и отменяет его, а в свой ход можно применить вручную: выбирает игрока, который наносил вам урон, и отменяет его последний урон, восстанавливая столько же здоровья', ops: [{ t: 'cancelLast' }] },
       { id: 'turel', name: 'Плазменная турель', cost: 3, desc: 'по три урона обоим соседям', ops: [{ t: 'dmg', who: 'neighbors', n: 3 }] },
       { id: 'veroyatnosti', name: 'Вычисление вероятностей', cost: 1, freeAction: true, desc: 'не расходует действие; смотрит три верхние карты колоды артефактов и берёт две, третья остаётся в колоде', ops: [{ t: 'chooseFromDeck', n: 3, take: 2 }] }
     ]
@@ -1437,6 +1437,21 @@ function applyOps(s, actor, ops, ctx, events) {
         break;
       }
 
+      case 'cancelLast': {
+        var cancelSrc = ctx && ctx.target !== undefined && ctx.target !== null ? ctx.target : null;
+        var cancelAmt = actor.lastHitBy && cancelSrc !== null ? (actor.lastHitBy[cancelSrc] || 0) : 0;
+        if (cancelAmt <= 0 || cancelSrc === null) {
+          events.push(actor.name + ' нечего отменять.');
+          break;
+        }
+        delete actor.lastHitBy[cancelSrc];
+        if (actor.lastAttacker === cancelSrc) { actor.lastDamage = 0; actor.lastAttacker = null; }
+        var cancelBefore = actor.hp;
+        actor.hp = Math.min(actor.maxHp, actor.hp + cancelAmt);
+        events.push(actor.name + ' возвращает ' + (actor.hp - cancelBefore) + ' здоровья за последний урон.');
+        break;
+      }
+
       case 'mutate': {
         var mutList = targets.length ? targets : [actor.idx];
         for (var mu = 0; mu < mutList.length; mu++) {
@@ -2206,7 +2221,7 @@ function apply(s, actionId, picks) {
     if (ab.requireArtifacts && p.hand.length < ab.requireArtifacts) {
       return { ok: false, text: 'Нужно минимум ' + ab.requireArtifacts + ' артефакта в руке.' };
     }
-    if (ab.undoLastReturn || ab.reflectLast) {
+    if (ab.undoLastReturn || ab.reflectLast || ab.cancelLast) {
       var hitAmt = p.lastHitBy && picks.target !== undefined && picks.target !== null ? (p.lastHitBy[picks.target] || 0) : 0;
       if (!(hitAmt > 0) || !s.players[picks.target] || !s.players[picks.target].alive) {
         return { ok: false, text: 'Этот игрок не наносил вам урона или уже выбыл.' };

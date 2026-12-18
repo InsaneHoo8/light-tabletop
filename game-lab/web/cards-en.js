@@ -1644,11 +1644,14 @@ var CHARACTERS = [
         "name": "Phase Shift",
         "cost": 2,
         "reaction": true,
+        "manual": true,
+        "target": true,
+        "cancelLast": true,
         "freeAction": true,
-        "desc": "Reaction: completely ignores incoming damage without spending mental.",
+        "desc": "Reaction: when taking damage, cancels it; on your turn you can use it manually: choose a player who damaged you and cancel their last damage, restoring the same amount of health.",
         "ops": [
           {
-            "t": "negate"
+            "t": "cancelLast"
           }
         ]
       },

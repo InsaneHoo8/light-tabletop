@@ -1051,7 +1051,7 @@
     }
 
     if (needsTargetCard(ab)) {
-      var hitsMode = !!(ab.undoLastReturn || ab.reflectLast);
+      var hitsMode = !!(ab.undoLastReturn || ab.reflectLast || ab.cancelLast);
       var targets = E.playerTargets(state, p).filter(function (t) {
         if (p.noTargetIdx !== null && p.noTargetIdx !== undefined && t.index === p.noTargetIdx) return false;
         if (hitsMode) return !!(p.lastHitBy && p.lastHitBy[t.index] > 0);

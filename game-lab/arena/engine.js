@@ -1103,6 +1103,21 @@ function applyOps(s, actor, ops, ctx, events) {
         break;
       }
 
+      case 'cancelLast': {
+        var cancelSrc = ctx && ctx.target !== undefined && ctx.target !== null ? ctx.target : null;
+        var cancelAmt = actor.lastHitBy && cancelSrc !== null ? (actor.lastHitBy[cancelSrc] || 0) : 0;
+        if (cancelAmt <= 0 || cancelSrc === null) {
+          events.push(actor.name + ' нечего отменять.');
+          break;
+        }
+        delete actor.lastHitBy[cancelSrc];
+        if (actor.lastAttacker === cancelSrc) { actor.lastDamage = 0; actor.lastAttacker = null; }
+        var cancelBefore = actor.hp;
+        actor.hp = Math.min(actor.maxHp, actor.hp + cancelAmt);
+        events.push(actor.name + ' возвращает ' + (actor.hp - cancelBefore) + ' здоровья за последний урон.');
+        break;
+      }
+
       case 'mutate': {
         var mutList = targets.length ? targets : [actor.idx];
         for (var mu = 0; mu < mutList.length; mu++) {
@@ -1872,7 +1887,7 @@ function apply(s, actionId, picks) {
     if (ab.requireArtifacts && p.hand.length < ab.requireArtifacts) {
       return { ok: false, text: 'Нужно минимум ' + ab.requireArtifacts + ' артефакта в руке.' };
     }
-    if (ab.undoLastReturn || ab.reflectLast) {
+    if (ab.undoLastReturn || ab.reflectLast || ab.cancelLast) {
       var hitAmt = p.lastHitBy && picks.target !== undefined && picks.target !== null ? (p.lastHitBy[picks.target] || 0) : 0;
       if (!(hitAmt > 0) || !s.players[picks.target] || !s.players[picks.target].alive) {
         return { ok: false, text: 'Этот игрок не наносил вам урона или уже выбыл.' };

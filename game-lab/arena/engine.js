@@ -2096,6 +2096,7 @@ function apply(s, actionId, picks) {
       if (cardId === 'neyrostim') p.comboNeuroUsed = true;
     }
     if (art.freeAction) freeAction = true;
+    if (art.freeAction && (s.pendingDeck || s.pendingChoice || s.pendingDiscard || s.pendingAbility || s.pendingPsyhoz || s.pendingPyanaya)) s.freeActionPending = p.idx;
   } else if (actionId === 'trade') {
     if (p.charId !== 'mirai') return { ok: false, text: 'Только Мирай умеет меняться.' };
     if (p.passiveUsed.trade) return { ok: false, text: 'Раз за ход.' };

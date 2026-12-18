@@ -302,4 +302,8 @@ export default {
   'Свежий пул — карты, которые ещё не брали в руку. Пока он не пуст, сыгранные карты уходят в старый сброс. Когда свежий пул пуст, сыгранные карты уходят в новый сброс. Обмен возвращает карту из свежего пула, а когда он пуст — из старого сброса. Из нового сброса обменом возвращать нельзя. Когда в новом сбросе соберутся все 8 способностей персонажа, они автоматически переходят в старый сброс.': 'Fresh pool: cards not yet taken into the hand. While the fresh pool is not empty, played cards go to the old discard. When the fresh pool is empty, played cards go to the new discard. Exchange returns a card from the fresh pool, and when it is empty from the old discard. Nothing can be returned from the new discard by exchange. When the new discard collects all 8 abilities of a character, they automatically move to the old discard.',
   ' — обменом оттуда возвращать нельзя; когда соберутся все 8, они перейдут в старый сброс. Сейчас обмен вернёт: ': ' — nothing can be returned from it by exchange; when all 8 are collected, they move to the old discard. Exchange will now return: ',
   ' из 8)': ' of 8)',
+  'Под каждым бойцом — строка его состояний: усиления, запреты, метки и пропуски.': 'Under each fighter is a row with their states: buffs, bans, marks and skips.',
+  'Состояния: ': 'States: ',
+  '. Состояния: ': '. States: ',
+  '<td colspan="9">Состояния: ': '<td colspan="9">States: ',
 };

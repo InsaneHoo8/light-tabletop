@@ -559,9 +559,15 @@
       makeRowReadable(tr, ['Fighter', 'World', 'Damage', 'Health', 'Mental', 'Energy', 'Abilities in hand', 'Shield', 'Artifacts']);
       if (q.idx === state.turn) tr.classList.add('current');
       el.table.appendChild(tr);
+
+      var statesRow = document.createElement('tr');
+      statesRow.className = 'state-row';
+      var statesText = buffLines(q).join('; ');
+      statesRow.innerHTML = '<td colspan="9">States: ' + statesText + '</td>';
+      makeRowReadable(statesRow, null, q.name + (q.idx === human ? ' (you)' : '') + '. States: ' + statesText + '.');
+      el.table.appendChild(statesRow);
     });
 
-    renderBuffs();
     renderPools();
   }
 
@@ -1238,7 +1244,7 @@
     maybeStep();
   }
 
-  function makeRowReadable(tr, headers) {
+  function makeRowReadable(tr, headers, explicitLabel) {
     if (!tr.children.length) return;
     var parts = [];
     for (var i = 0; i < tr.children.length; i++) {
@@ -1248,7 +1254,7 @@
       parts.push(head ? head + ': ' + value : value);
     }
     tr.setAttribute('tabindex', '0');
-    tr.setAttribute('aria-label', parts.join('. ') + '.');
+    tr.setAttribute('aria-label', explicitLabel || (parts.join('. ') + '.'));
     for (var c = 0; c < tr.children.length; c++) tr.children[c].removeAttribute('tabindex');
   }
 

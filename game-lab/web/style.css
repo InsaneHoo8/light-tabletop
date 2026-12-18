@@ -350,3 +350,11 @@ tr.current td {
   outline-offset: 3px;
   border-radius: 4px;
 }
+
+/* строка состояний под персонажем */
+.state-row td {
+  color: var(--muted);
+  font-weight: 400;
+  padding-top: 0;
+  border-top: 0;
+}

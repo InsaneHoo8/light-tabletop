@@ -1439,6 +1439,7 @@ var CHARACTERS = [
         "id": "dymovaya",
         "name": "Smoke Bomb",
         "cost": 2,
+        "freeAction": true,
         "desc": "Clears negative effects and skips",
         "ops": [
           {

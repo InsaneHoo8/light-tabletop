@@ -312,4 +312,6 @@ export default {
   ' — получит ': ' — will take ',
   'аналитический скан (наложил ': 'analytical scan (applied by ',
   'бонусное действие по цели ': 'bonus action against ',
+  ' (щит ': ' (shield ',
+  ', здоровье ': ', health ',
 };

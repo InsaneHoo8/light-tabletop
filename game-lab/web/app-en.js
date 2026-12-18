@@ -1054,12 +1054,25 @@
 
     if (needsTargetCard(ab)) {
       var hitsMode = !!(ab.undoLastReturn || ab.reflectLast || ab.cancelLast);
+      var lastHitTotal = function (rec) {
+        if (!rec) return 0;
+        if (typeof rec === 'number') return rec;
+        return rec.total !== undefined && rec.total !== null ? rec.total : ((rec.hp || 0) + (rec.shield || 0));
+      };
       var targets = E.playerTargets(state, p).filter(function (t) {
         if (p.noTargetIdx !== null && p.noTargetIdx !== undefined && t.index === p.noTargetIdx) return false;
-        if (hitsMode) return !!(p.lastHitBy && p.lastHitBy[t.index] > 0);
+        if (hitsMode) return lastHitTotal(p.lastHitBy && p.lastHitBy[t.index]) > 0;
         return true;
       }).map(function (t) {
-        var extra = hitsMode ? ', last damage ' + p.lastHitBy[t.index] : '';
+        var extra = '';
+        if (hitsMode) {
+          var rec = p.lastHitBy && p.lastHitBy[t.index];
+          var total = lastHitTotal(rec);
+          extra = ', last damage ' + total;
+          if (rec && rec.shield > 0) {
+            extra += ' (shield ' + rec.shield + (rec.hp > 0 ? ', health ' + rec.hp : '') + ')';
+          }
+        }
         return { label: t.label + ', ' + state.players[t.index].hp + ' health' + extra, run: function () { doApply('ability', { ability: index, target: t.index }); } };
       });
       if (!targets.length) { say(hitsMode ? 'No players have damaged you.' : 'No target.'); renderActions(); return; }

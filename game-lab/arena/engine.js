@@ -289,6 +289,38 @@ function playerTargets(s, p) {
 
 /* ---------- урон и щит ---------- */
 
+function hitRecordOf(rec) {
+  if (!rec) return null;
+  if (typeof rec === 'number') return { hp: rec, shield: 0, total: rec, broke: false, cards: [] };
+  return rec;
+}
+
+function hitTotalOf(rec) {
+  var hr = hitRecordOf(rec);
+  if (!hr) return 0;
+  return hr.total !== undefined && hr.total !== null ? hr.total : ((hr.hp || 0) + (hr.shield || 0));
+}
+
+/* отмена последнего урона: вернуть здоровье и щит, а если щит был разрушен — и его карту */
+function restoreCancelledHit(p, rec) {
+  var hr = hitRecordOf(rec) || { hp: 0, shield: 0, total: 0, broke: false, cards: [] };
+  var hpBefore = p.hp;
+  p.hp = Math.min(p.maxHp, p.hp + (hr.hp || 0));
+  var healed = p.hp - hpBefore;
+  var shieldAdded = 0;
+  var cardBack = false;
+  if (hr.shield > 0) {
+    var room = Math.max(0, p.shieldCap - p.shield);
+    shieldAdded = Math.min(hr.shield, room);
+    p.shield += shieldAdded;
+    if (hr.broke && hr.cards && hr.cards.length && p.shieldCards.length === 0) {
+      p.shieldCards = hr.cards.map(function (c) { return { value: c.value }; });
+      cardBack = true;
+    }
+  }
+  return { healed: healed, shield: shieldAdded, card: cardBack };
+}
+
 function damage(s, targetIdx, amount, events, opts) {
   opts = opts || {};
   var t = s.players[targetIdx];
@@ -362,15 +394,23 @@ function damage(s, targetIdx, amount, events, opts) {
     events.push('Защита ' + t.gen + ' гасит ' + cutEarly + '.');
   }
 
+  var hitShieldLost = 0;
+  var hitShieldBroke = false;
+  var hitShieldCards = [];
   if (!opts.pierce && dmg > 0) {
     if (t.shield > 0) {
       var absorbed = Math.min(t.shield, dmg);
+      hitShieldLost = absorbed;
       t.shield -= absorbed;
       dmg -= absorbed;
       events.push(t.name + ': щит поглотил ' + absorbed + (t.shield > 0 ? ', осталось ' + t.shield : ', щит разрушен') + '.');
-      if (t.shield <= 0 && t.shieldCards.length) {
-        t.shieldCards = [];
-        events.push('Щит ' + t.gen + ' разрушен, карта уходит в сброс.');
+      if (t.shield <= 0) {
+        hitShieldBroke = true;
+        if (t.shieldCards.length) {
+          hitShieldCards = t.shieldCards.slice();
+          t.shieldCards = [];
+          events.push('Щит ' + t.gen + ' разрушен, карта уходит в сброс.');
+        }
       }
 
       if (t.shield <= 0 && t.reduceFromShield) {
@@ -396,6 +436,17 @@ function damage(s, targetIdx, amount, events, opts) {
     }
   }
 
+  var hitHpLost = dmg > 0 ? dmg : 0;
+  if (opts && opts.attacker !== undefined && opts.attacker !== null && (hitShieldLost > 0 || hitHpLost > 0)) {
+    if (!t.lastHitBy) t.lastHitBy = {};
+    t.lastHitBy[opts.attacker] = {
+      hp: hitHpLost,
+      shield: hitShieldLost,
+      total: hitShieldLost + hitHpLost,
+      broke: hitShieldBroke,
+      cards: hitShieldCards
+    };
+  }
   if (dmg <= 0) return 0;
 
   t.hp -= dmg;
@@ -403,10 +454,6 @@ function damage(s, targetIdx, amount, events, opts) {
 
   t.lastDamage = dmg;
   t.lastAttacker = opts && opts.attacker !== undefined ? opts.attacker : null;
-  if (opts && opts.attacker !== undefined && opts.attacker !== null) {
-    if (!t.lastHitBy) t.lastHitBy = {};
-    t.lastHitBy[opts.attacker] = dmg;
-  }
 
   /* контракт: бьющий лечится */
   if (opts.attacker !== undefined && t.marked) {
@@ -1060,16 +1107,17 @@ function applyOps(s, actor, ops, ctx, events) {
 
       case 'undoLastReturn': {
         var parryAtk = ctx && ctx.target !== undefined && ctx.target !== null ? ctx.target : actor.lastAttacker;
-        var parryDmg = actor.lastHitBy && parryAtk !== null && parryAtk !== undefined ? (actor.lastHitBy[parryAtk] || 0) : 0;
-        if (parryDmg <= 0 || parryAtk === null || parryAtk === undefined) {
+        var parryRec = hitRecordOf(actor.lastHitBy && parryAtk !== null && parryAtk !== undefined ? actor.lastHitBy[parryAtk] : null);
+        var parryDmg = hitTotalOf(parryRec);
+        if (!parryRec || parryDmg <= 0 || parryAtk === null || parryAtk === undefined) {
           events.push(actor.name + ' нечего парировать.');
           break;
         }
         if (actor.lastHitBy) delete actor.lastHitBy[parryAtk];
         if (actor.lastAttacker === parryAtk) { actor.lastDamage = 0; actor.lastAttacker = null; }
-        var parryBefore = actor.hp;
-        actor.hp = Math.min(actor.maxHp, actor.hp + parryDmg);
-        events.push(actor.name + ' возвращает ' + (actor.hp - parryBefore) + ' здоровья за последний урон.');
+        var parryBack = restoreCancelledHit(actor, parryRec);
+        if (parryBack.healed > 0) events.push(actor.name + ' возвращает ' + parryBack.healed + ' здоровья за последний урон.');
+        if (parryBack.shield > 0) events.push(actor.name + ' восстанавливает ' + parryBack.shield + ' щита' + (parryBack.card ? ' и возвращает карту щита' : '') + '.');
         if (s.players[parryAtk] && s.players[parryAtk].alive) {
           events.push('Парирование: урон ' + parryDmg + ' возвращается ' + s.players[parryAtk].dat + '.');
           damage(s, parryAtk, parryDmg, events, { attacker: actor.idx });
@@ -1079,16 +1127,17 @@ function applyOps(s, actor, ops, ctx, events) {
 
       case 'reflectLast': {
         var reflectSrc = ctx && ctx.target !== undefined && ctx.target !== null ? ctx.target : actor.lastAttacker;
-        var reflectDmg = actor.lastHitBy && reflectSrc !== null && reflectSrc !== undefined ? (actor.lastHitBy[reflectSrc] || 0) : 0;
-        if (reflectDmg <= 0 || reflectSrc === null || reflectSrc === undefined) {
+        var reflectRec = hitRecordOf(actor.lastHitBy && reflectSrc !== null && reflectSrc !== undefined ? actor.lastHitBy[reflectSrc] : null);
+        var reflectDmg = hitTotalOf(reflectRec);
+        if (!reflectRec || reflectDmg <= 0 || reflectSrc === null || reflectSrc === undefined) {
           events.push(actor.name + ' ещё не получал урон.');
           break;
         }
         if (actor.lastHitBy) delete actor.lastHitBy[reflectSrc];
         if (actor.lastAttacker === reflectSrc) { actor.lastDamage = 0; actor.lastAttacker = null; }
-        var beforeHeal = actor.hp;
-        actor.hp = Math.min(actor.maxHp, actor.hp + reflectDmg);
-        events.push(actor.name + ' возвращает ' + (actor.hp - beforeHeal) + ' здоровья за последний урон.');
+        var reflectBack = restoreCancelledHit(actor, reflectRec);
+        if (reflectBack.healed > 0) events.push(actor.name + ' возвращает ' + reflectBack.healed + ' здоровья за последний урон.');
+        if (reflectBack.shield > 0) events.push(actor.name + ' восстанавливает ' + reflectBack.shield + ' щита' + (reflectBack.card ? ' и возвращает карту щита' : '') + '.');
 
         /* вторая цель выбирается отдельно, но не из автора урона */
         var bounceTargets = [];
@@ -1120,16 +1169,17 @@ function applyOps(s, actor, ops, ctx, events) {
 
       case 'cancelLast': {
         var cancelSrc = ctx && ctx.target !== undefined && ctx.target !== null ? ctx.target : null;
-        var cancelAmt = actor.lastHitBy && cancelSrc !== null ? (actor.lastHitBy[cancelSrc] || 0) : 0;
-        if (cancelAmt <= 0 || cancelSrc === null) {
+        var cancelRec = hitRecordOf(actor.lastHitBy && cancelSrc !== null ? actor.lastHitBy[cancelSrc] : null);
+        var cancelAmt = hitTotalOf(cancelRec);
+        if (!cancelRec || cancelAmt <= 0 || cancelSrc === null) {
           events.push(actor.name + ' нечего отменять.');
           break;
         }
         delete actor.lastHitBy[cancelSrc];
         if (actor.lastAttacker === cancelSrc) { actor.lastDamage = 0; actor.lastAttacker = null; }
-        var cancelBefore = actor.hp;
-        actor.hp = Math.min(actor.maxHp, actor.hp + cancelAmt);
-        events.push(actor.name + ' возвращает ' + (actor.hp - cancelBefore) + ' здоровья за последний урон.');
+        var cancelBack = restoreCancelledHit(actor, cancelRec);
+        if (cancelBack.healed > 0) events.push(actor.name + ' возвращает ' + cancelBack.healed + ' здоровья за последний урон.');
+        if (cancelBack.shield > 0) events.push(actor.name + ' восстанавливает ' + cancelBack.shield + ' щита' + (cancelBack.card ? ' и возвращает карту щита' : '') + '.');
         break;
       }
 
@@ -1942,7 +1992,7 @@ function apply(s, actionId, picks) {
       return { ok: false, text: 'Нужно минимум ' + ab.requireArtifacts + ' артефакта в руке.' };
     }
     if (ab.undoLastReturn || ab.reflectLast || ab.cancelLast) {
-      var hitAmt = p.lastHitBy && picks.target !== undefined && picks.target !== null ? (p.lastHitBy[picks.target] || 0) : 0;
+      var hitAmt = hitTotalOf(p.lastHitBy && picks.target !== undefined && picks.target !== null ? p.lastHitBy[picks.target] : null);
       if (!(hitAmt > 0) || !s.players[picks.target] || !s.players[picks.target].alive) {
         return { ok: false, text: 'Этот игрок не наносил вам урона или уже выбыл.' };
       }

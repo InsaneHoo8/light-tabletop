@@ -86,7 +86,7 @@ var CHARACTERS = [
       { id: 'peregar', name: 'Огненный перегар', cost: 2, target: true, desc: 'три урона цели и ещё два в начале её следующего хода', ops: [{ t: 'dmg', who: 'target', n: 3 }, { t: 'dot', who: 'target', n: 2 }] },
       { id: 'barrier', name: 'Хмельной барьер', cost: 2, desc: 'пять щита; пока он держится, при получении урона любая цель получает один урон', ops: [{ t: 'shield', n: 5, retal: 1 }] },
       { id: 'zakuska', name: 'Закуска', cost: 1, needArtifacts: 2, chooseDiscard: true, chooseDiscardCount: 2, desc: 'выберите и сбросьте 2 артефакта: лечит 5 здоровья и 2 менталки', ops: [{ t: 'discardArtifact', who: 'self', n: 2 }, { t: 'heal', who: 'self', n: 5 }, { t: 'mental', who: 'self', n: 2 }] },
-      { id: 'pyanaya', name: 'Пьяная траектория', cost: 2, reaction: true, manual: true, target: true, reflectLast: true, freeAction: true, desc: 'не расходует действие; при смертельном уроне срабатывает само и отменяет его, а в свой ход можно применить вручную: выбирает, чей последний урон вернуть, восстанавливает столько же здоровья и направляет этот урон в выбранную цель, кроме автора урона', ops: [{ t: 'reflectLast' }] },
+      { id: 'pyanaya', name: 'Пьяная траектория', cost: 2, reaction: true, manual: true, target: true, reflectLast: true, freeAction: true, desc: 'не расходует действие; при смертельном уроне срабатывает само и отменяет его, а в свой ход можно применить вручную: выбирает, чей последний урон вернуть, восстанавливает здоровье и щит, потраченные этим уроном (и карту щита, если щит был разрушен), и направляет весь урон в выбранную цель, кроме автора урона', ops: [{ t: 'reflectLast' }] },
       { id: 'tost', name: 'Тост за здравие', cost: 2, target: true, desc: 'четыре здоровья себе и два выбранному игроку', ops: [{ t: 'heal', who: 'self', n: 4 }, { t: 'heal', who: 'target', n: 2 }] },
       { id: 'draka', name: 'Драка со столбом', cost: 2, desc: 'по 5 урона обоим соседям и 2 себе', ops: [{ t: 'dmg', who: 'neighbors', n: 5 }, { t: 'dmg', who: 'self', n: 2, pierce: true }] },
       { id: 'sindrom', name: 'Похмельный синдром', cost: 3, target: true, desc: 'четыре урона цели и минус 3 менталки', ops: [{ t: 'dmg', who: 'target', n: 4 }, { t: 'mental', who: 'target', n: -3 }] },
@@ -166,7 +166,7 @@ var CHARACTERS = [
     abilities: [
       { id: 'lovkost', name: 'Ловкость рук', cost: 2, freeAction: true, desc: 'не расходует действие; крадёт по 1 случайному артефакту у каждого игрока', ops: [{ t: 'stealArtifact', who: 'others', n: 1 }] },
       { id: 'ispodtishka', name: 'Удар исподтишка', cost: 3, target: true, desc: 'если у цели есть щит — три урона сквозь щит и два по щиту, иначе пять урона', ops: [{ t: 'shieldBreaker', who: 'target', through: 3, toShield: 2, plain: 5 }] },
-      { id: 'parirovanie', name: 'Парирование рапирой', cost: 1, reaction: true, manual: true, target: true, freeAction: true, undoLastReturn: true, desc: 'не расходует действие; при смертельном уроне срабатывает само и возвращает удар нападающему, а в свой ход можно применить вручную: выбирает игрока, который наносил вам урон, возвращает его последний урон этому игроку и восстанавливает столько же здоровья', ops: [{ t: 'undoLastReturn' }] },
+      { id: 'parirovanie', name: 'Парирование рапирой', cost: 1, reaction: true, manual: true, target: true, freeAction: true, undoLastReturn: true, desc: 'не расходует действие; при смертельном уроне срабатывает само и возвращает удар нападающему, а в свой ход можно применить вручную: выбирает игрока, который наносил вам урон, возвращает ему последний урон целиком, а себе восстанавливает здоровье и щит, потраченные этим уроном (и карту щита, если щит был разрушен)', ops: [{ t: 'undoLastReturn' }] },
       { id: 'dymovaya', name: 'Дымовая шашка', cost: 2, freeAction: true, desc: 'не расходует действие; снимает пропуск хода и запреты; до вашего следующего хода Жюльена нельзя достать обычной атакой и способностями, артефакты по нему работают', ops: [{ t: 'purge', all: true }, { t: 'smoke' }] },
       { id: 'igla', name: 'Отравленная игла', cost: 2, target: true, desc: 'два урона сразу и три в конце следующего хода цели, если она не вылечится', ops: [{ t: 'dmg', who: 'target', n: 2 }, { t: 'dot', who: 'target', n: 3 }] },
       { id: 'podmena', name: 'Подмена карманов', cost: 1, target: true, requireArtifacts: 1, chooseDiscard: true, freeAction: true, desc: 'не расходует действие; сбрасывает выбранный свой артефакт и крадёт 2 артефакта у выбранной цели', ops: [{ t: 'discardArtifact', who: 'self' }, { t: 'stealArtifact', who: 'target', n: 2 }] },
@@ -186,7 +186,7 @@ var CHARACTERS = [
       { id: 'deinteg', name: 'Дезинтеграция', cost: 4, target: true, desc: 'шесть урона сквозь щит', ops: [{ t: 'dmg', who: 'target', n: 6, pierce: true }] },
       { id: 'peregruzka', name: 'Перегрузка систем', cost: 2, target: true, freeAction: true, desc: 'не расходует действие; цель пропускает свой следующий ход', ops: [{ t: 'skip', who: 'target' }] },
       { id: 'pereliv', name: 'Энергетический перелив', cost: 0, freeAction: true, desc: 'не расходует действие; две менталки в три энергии или две энергии в три менталки', modes: [{ label: 'менталка в энергию', cost: 0, ops: [{ t: 'mental', who: 'self', n: -2 }, { t: 'energy', who: 'self', n: 3 }] }, { label: 'энергия в менталку', cost: 0, ops: [{ t: 'energy', who: 'self', n: -2 }, { t: 'mental', who: 'self', n: 3 }] }] },
-      { id: 'fazovyi', name: 'Фазовый сдвиг', cost: 2, reaction: true, manual: true, target: true, cancelLast: true, freeAction: true, desc: 'не расходует действие; при получении урона срабатывает само и отменяет его, а в свой ход можно применить вручную: выбирает игрока, который наносил вам урон, и отменяет его последний урон, восстанавливая столько же здоровья', ops: [{ t: 'cancelLast' }] },
+      { id: 'fazovyi', name: 'Фазовый сдвиг', cost: 2, reaction: true, manual: true, target: true, cancelLast: true, freeAction: true, desc: 'не расходует действие; при получении урона срабатывает само и отменяет его, а в свой ход можно применить вручную: выбирает игрока, который наносил вам урон, и отменяет его последний урон: восстанавливает здоровье и щит, потраченные этим уроном (и карту щита, если щит был разрушен)', ops: [{ t: 'cancelLast' }] },
       { id: 'turel', name: 'Плазменная турель', cost: 3, desc: 'по три урона обоим соседям', ops: [{ t: 'dmg', who: 'neighbors', n: 3 }] },
       { id: 'veroyatnosti', name: 'Вычисление вероятностей', cost: 1, freeAction: true, desc: 'не расходует действие; смотрит три верхние карты колоды артефактов и берёт две, третья остаётся в колоде', ops: [{ t: 'chooseFromDeck', n: 3, take: 2 }] }
     ]
@@ -623,6 +623,38 @@ function playerTargets(s, p) {
 
 /* ---------- урон и щит ---------- */
 
+function hitRecordOf(rec) {
+  if (!rec) return null;
+  if (typeof rec === 'number') return { hp: rec, shield: 0, total: rec, broke: false, cards: [] };
+  return rec;
+}
+
+function hitTotalOf(rec) {
+  var hr = hitRecordOf(rec);
+  if (!hr) return 0;
+  return hr.total !== undefined && hr.total !== null ? hr.total : ((hr.hp || 0) + (hr.shield || 0));
+}
+
+/* отмена последнего урона: вернуть здоровье и щит, а если щит был разрушен — и его карту */
+function restoreCancelledHit(p, rec) {
+  var hr = hitRecordOf(rec) || { hp: 0, shield: 0, total: 0, broke: false, cards: [] };
+  var hpBefore = p.hp;
+  p.hp = Math.min(p.maxHp, p.hp + (hr.hp || 0));
+  var healed = p.hp - hpBefore;
+  var shieldAdded = 0;
+  var cardBack = false;
+  if (hr.shield > 0) {
+    var room = Math.max(0, p.shieldCap - p.shield);
+    shieldAdded = Math.min(hr.shield, room);
+    p.shield += shieldAdded;
+    if (hr.broke && hr.cards && hr.cards.length && p.shieldCards.length === 0) {
+      p.shieldCards = hr.cards.map(function (c) { return { value: c.value }; });
+      cardBack = true;
+    }
+  }
+  return { healed: healed, shield: shieldAdded, card: cardBack };
+}
+
 function damage(s, targetIdx, amount, events, opts) {
   opts = opts || {};
   var t = s.players[targetIdx];
@@ -696,15 +728,23 @@ function damage(s, targetIdx, amount, events, opts) {
     events.push('Защита ' + t.gen + ' гасит ' + cutEarly + '.');
   }
 
+  var hitShieldLost = 0;
+  var hitShieldBroke = false;
+  var hitShieldCards = [];
   if (!opts.pierce && dmg > 0) {
     if (t.shield > 0) {
       var absorbed = Math.min(t.shield, dmg);
+      hitShieldLost = absorbed;
       t.shield -= absorbed;
       dmg -= absorbed;
       events.push(t.name + ': щит поглотил ' + absorbed + (t.shield > 0 ? ', осталось ' + t.shield : ', щит разрушен') + '.');
-      if (t.shield <= 0 && t.shieldCards.length) {
-        t.shieldCards = [];
-        events.push('Щит ' + t.gen + ' разрушен, карта уходит в сброс.');
+      if (t.shield <= 0) {
+        hitShieldBroke = true;
+        if (t.shieldCards.length) {
+          hitShieldCards = t.shieldCards.slice();
+          t.shieldCards = [];
+          events.push('Щит ' + t.gen + ' разрушен, карта уходит в сброс.');
+        }
       }
 
       if (t.shield <= 0 && t.reduceFromShield) {
@@ -730,6 +770,17 @@ function damage(s, targetIdx, amount, events, opts) {
     }
   }
 
+  var hitHpLost = dmg > 0 ? dmg : 0;
+  if (opts && opts.attacker !== undefined && opts.attacker !== null && (hitShieldLost > 0 || hitHpLost > 0)) {
+    if (!t.lastHitBy) t.lastHitBy = {};
+    t.lastHitBy[opts.attacker] = {
+      hp: hitHpLost,
+      shield: hitShieldLost,
+      total: hitShieldLost + hitHpLost,
+      broke: hitShieldBroke,
+      cards: hitShieldCards
+    };
+  }
   if (dmg <= 0) return 0;
 
   t.hp -= dmg;
@@ -737,10 +788,6 @@ function damage(s, targetIdx, amount, events, opts) {
 
   t.lastDamage = dmg;
   t.lastAttacker = opts && opts.attacker !== undefined ? opts.attacker : null;
-  if (opts && opts.attacker !== undefined && opts.attacker !== null) {
-    if (!t.lastHitBy) t.lastHitBy = {};
-    t.lastHitBy[opts.attacker] = dmg;
-  }
 
   /* контракт: бьющий лечится */
   if (opts.attacker !== undefined && t.marked) {
@@ -1394,16 +1441,17 @@ function applyOps(s, actor, ops, ctx, events) {
 
       case 'undoLastReturn': {
         var parryAtk = ctx && ctx.target !== undefined && ctx.target !== null ? ctx.target : actor.lastAttacker;
-        var parryDmg = actor.lastHitBy && parryAtk !== null && parryAtk !== undefined ? (actor.lastHitBy[parryAtk] || 0) : 0;
-        if (parryDmg <= 0 || parryAtk === null || parryAtk === undefined) {
+        var parryRec = hitRecordOf(actor.lastHitBy && parryAtk !== null && parryAtk !== undefined ? actor.lastHitBy[parryAtk] : null);
+        var parryDmg = hitTotalOf(parryRec);
+        if (!parryRec || parryDmg <= 0 || parryAtk === null || parryAtk === undefined) {
           events.push(actor.name + ' нечего парировать.');
           break;
         }
         if (actor.lastHitBy) delete actor.lastHitBy[parryAtk];
         if (actor.lastAttacker === parryAtk) { actor.lastDamage = 0; actor.lastAttacker = null; }
-        var parryBefore = actor.hp;
-        actor.hp = Math.min(actor.maxHp, actor.hp + parryDmg);
-        events.push(actor.name + ' возвращает ' + (actor.hp - parryBefore) + ' здоровья за последний урон.');
+        var parryBack = restoreCancelledHit(actor, parryRec);
+        if (parryBack.healed > 0) events.push(actor.name + ' возвращает ' + parryBack.healed + ' здоровья за последний урон.');
+        if (parryBack.shield > 0) events.push(actor.name + ' восстанавливает ' + parryBack.shield + ' щита' + (parryBack.card ? ' и возвращает карту щита' : '') + '.');
         if (s.players[parryAtk] && s.players[parryAtk].alive) {
           events.push('Парирование: урон ' + parryDmg + ' возвращается ' + s.players[parryAtk].dat + '.');
           damage(s, parryAtk, parryDmg, events, { attacker: actor.idx });
@@ -1413,16 +1461,17 @@ function applyOps(s, actor, ops, ctx, events) {
 
       case 'reflectLast': {
         var reflectSrc = ctx && ctx.target !== undefined && ctx.target !== null ? ctx.target : actor.lastAttacker;
-        var reflectDmg = actor.lastHitBy && reflectSrc !== null && reflectSrc !== undefined ? (actor.lastHitBy[reflectSrc] || 0) : 0;
-        if (reflectDmg <= 0 || reflectSrc === null || reflectSrc === undefined) {
+        var reflectRec = hitRecordOf(actor.lastHitBy && reflectSrc !== null && reflectSrc !== undefined ? actor.lastHitBy[reflectSrc] : null);
+        var reflectDmg = hitTotalOf(reflectRec);
+        if (!reflectRec || reflectDmg <= 0 || reflectSrc === null || reflectSrc === undefined) {
           events.push(actor.name + ' ещё не получал урон.');
           break;
         }
         if (actor.lastHitBy) delete actor.lastHitBy[reflectSrc];
         if (actor.lastAttacker === reflectSrc) { actor.lastDamage = 0; actor.lastAttacker = null; }
-        var beforeHeal = actor.hp;
-        actor.hp = Math.min(actor.maxHp, actor.hp + reflectDmg);
-        events.push(actor.name + ' возвращает ' + (actor.hp - beforeHeal) + ' здоровья за последний урон.');
+        var reflectBack = restoreCancelledHit(actor, reflectRec);
+        if (reflectBack.healed > 0) events.push(actor.name + ' возвращает ' + reflectBack.healed + ' здоровья за последний урон.');
+        if (reflectBack.shield > 0) events.push(actor.name + ' восстанавливает ' + reflectBack.shield + ' щита' + (reflectBack.card ? ' и возвращает карту щита' : '') + '.');
 
         /* вторая цель выбирается отдельно, но не из автора урона */
         var bounceTargets = [];
@@ -1454,16 +1503,17 @@ function applyOps(s, actor, ops, ctx, events) {
 
       case 'cancelLast': {
         var cancelSrc = ctx && ctx.target !== undefined && ctx.target !== null ? ctx.target : null;
-        var cancelAmt = actor.lastHitBy && cancelSrc !== null ? (actor.lastHitBy[cancelSrc] || 0) : 0;
-        if (cancelAmt <= 0 || cancelSrc === null) {
+        var cancelRec = hitRecordOf(actor.lastHitBy && cancelSrc !== null ? actor.lastHitBy[cancelSrc] : null);
+        var cancelAmt = hitTotalOf(cancelRec);
+        if (!cancelRec || cancelAmt <= 0 || cancelSrc === null) {
           events.push(actor.name + ' нечего отменять.');
           break;
         }
         delete actor.lastHitBy[cancelSrc];
         if (actor.lastAttacker === cancelSrc) { actor.lastDamage = 0; actor.lastAttacker = null; }
-        var cancelBefore = actor.hp;
-        actor.hp = Math.min(actor.maxHp, actor.hp + cancelAmt);
-        events.push(actor.name + ' возвращает ' + (actor.hp - cancelBefore) + ' здоровья за последний урон.');
+        var cancelBack = restoreCancelledHit(actor, cancelRec);
+        if (cancelBack.healed > 0) events.push(actor.name + ' возвращает ' + cancelBack.healed + ' здоровья за последний урон.');
+        if (cancelBack.shield > 0) events.push(actor.name + ' восстанавливает ' + cancelBack.shield + ' щита' + (cancelBack.card ? ' и возвращает карту щита' : '') + '.');
         break;
       }
 
@@ -2276,7 +2326,7 @@ function apply(s, actionId, picks) {
       return { ok: false, text: 'Нужно минимум ' + ab.requireArtifacts + ' артефакта в руке.' };
     }
     if (ab.undoLastReturn || ab.reflectLast || ab.cancelLast) {
-      var hitAmt = p.lastHitBy && picks.target !== undefined && picks.target !== null ? (p.lastHitBy[picks.target] || 0) : 0;
+      var hitAmt = hitTotalOf(p.lastHitBy && picks.target !== undefined && picks.target !== null ? p.lastHitBy[picks.target] : null);
       if (!(hitAmt > 0) || !s.players[picks.target] || !s.players[picks.target].alive) {
         return { ok: false, text: 'Этот игрок не наносил вам урона или уже выбыл.' };
       }

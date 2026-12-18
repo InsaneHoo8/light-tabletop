@@ -576,7 +576,7 @@ var CHARACTERS = [
         "target": true,
         "reflectLast": true,
         "freeAction": true,
-        "desc": "Reaction: when taking lethal damage, cancels it; on your turn you can use it manually: choose whose last damage to you is returned — restore that much health and direct the same damage to a chosen target other than the author.",
+        "desc": "Reaction: when taking lethal damage, cancels it; on your turn you can use it manually: choose whose last hit to cancel — restore the health and shield it took (and the shield card if the shield was broken), then direct the full hit at another chosen target.",
         "ops": [
           {
             "t": "reflectLast"
@@ -1412,7 +1412,7 @@ var CHARACTERS = [
         "target": true,
         "freeAction": true,
         "undoLastReturn": true,
-        "desc": "Reaction: when taking lethal damage, cancels it and returns the damage to the attacker; on your turn you can use it manually: choose a player who damaged you, return their last damage to them and restore the same amount of health.",
+        "desc": "Reaction: when taking lethal damage, cancels it and returns the damage to the attacker; on your turn you can use it manually: choose a player who damaged you, return their last hit to them in full, and restore the health and shield it took (and the shield card if the shield was broken).",
         "ops": [
           {
             "t": "undoLastReturn"
@@ -1651,7 +1651,7 @@ var CHARACTERS = [
         "target": true,
         "cancelLast": true,
         "freeAction": true,
-        "desc": "Reaction: when taking damage, cancels it; on your turn you can use it manually: choose a player who damaged you and cancel their last damage, restoring the same amount of health.",
+        "desc": "Reaction: when taking damage, cancels it; on your turn you can use it manually: choose a player who damaged you and cancel their last hit, restoring the health and shield it took (and the shield card if the shield was broken).",
         "ops": [
           {
             "t": "cancelLast"

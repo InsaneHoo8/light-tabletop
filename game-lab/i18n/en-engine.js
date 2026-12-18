@@ -6,6 +6,9 @@
 
 export default {
   rules: [
+    [/^(.+) восстанавливает (\d+) щита и возвращает карту щита\.$/, '$1 restores $2 shield and returns the shield card.'],
+    [/^(.+) восстанавливает (\d+) щита\.$/, '$1 restores $2 shield.'],
+
     [/^(.+): аналитический скан \(наложил (.+)\)\.$/, '$1: analytical scan (applied by $2).'],
     [/^Аналитический скан: (.+) получает дополнительное действие по цели (.+)\.$/, 'Analytical scan: $1 gets an extra action against $2.'],
     [/^Бонусное действие можно потратить только на отсканированную цель\.$/, 'The bonus action can only be spent on the scanned target.'],

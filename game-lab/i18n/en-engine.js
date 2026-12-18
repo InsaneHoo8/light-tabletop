@@ -6,6 +6,8 @@
 
 export default {
   rules: [
+    [/^Бить некого: срабатывает вариант с уроном и кражей\.$/, 'No one to hit: the damage-and-theft variant triggers.'],
+    [/^(.+): в новом сбросе собраны все (\d+) способностей — они перешли в старый сброс\.$/, '$1: all $2 abilities are in the new discard — they moved to the old discard.'],
     [/^(.+) забирает (\d+) энергии у (.+)\.$/, '$1 steals $2 energy from $3.'],
     [/^Нельзя применить: это убьёт вас\.$/, 'You cannot use this: it would kill you.'],
     [/^(.+) применяет «(.+)» на (.+) — (.+)\.$/, '$1 uses "$2" on $3 — $4.'],

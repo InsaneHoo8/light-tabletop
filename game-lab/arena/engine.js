@@ -446,7 +446,7 @@ function tryReaction(s, victimIdx, amount, events, opts) {
 
     v.mana -= ab.cost;
     v.abilities.splice(i, 1);
-    pileAfterUse(s, v, ab);
+    pileAfterUse(s, v, ab, events);
     events.push(v.name + ' играет реакцию «' + ab.name + '».');
 
     if (ab.id === 'parashyut') {
@@ -857,7 +857,7 @@ function applyOps(s, actor, ops, ctx, events) {
           var hadSomething = false;
           if (tdod.abilities.length) {
             var lostD = tdod.abilities.splice(Math.floor(rand(s) * tdod.abilities.length), 1)[0];
-            pileAfterUse(s, tdod, lostD);
+            pileAfterUse(s, tdod, lostD, events);
             events.push(tdod.name + ' теряет способность «' + lostD.name + '».');
             hadSomething = true;
           }
@@ -880,6 +880,7 @@ function applyOps(s, actor, ops, ctx, events) {
             if (!tda.abilities.length) break;
             var lost = tda.abilities.splice(Math.floor(rand(s) * tda.abilities.length), 1)[0];
             if (tda.pool.length > 0) tda.oldDiscard.push(lost); else tda.newDiscard.push(lost);
+        moveNewDiscardToOld(tda, events);
             events.push(tda.name + ' теряет способность «' + lost.name + '».');
           }
         }
@@ -1232,7 +1233,7 @@ function applyOps(s, actor, ops, ctx, events) {
           if (botAb) {
             var botIdx = botVictim.abilities.indexOf(botAb);
             botVictim.abilities.splice(botIdx, 1);
-            pileAfterUse(s, botVictim, botAb);
+            pileAfterUse(s, botVictim, botAb, events);
             events.push('Психоз: ' + botVictim.name + ' бьёт способностью «' + botAb.name + '».');
             applyOps(s, botVictim, botAb.ops, { target: botTarget }, events);
           } else {
@@ -1562,7 +1563,18 @@ function takeBuff(actor, events) {
   return value;
 }
 
-function pileAfterUse(s, p, ab) {
+/* когда в новом сбросе собраны все способности персонажа, они возвращаются в старый сброс */
+function moveNewDiscardToOld(p, events) {
+  var ch = charById(p.charId);
+  var total = ch && ch.abilities ? ch.abilities.length : 8;
+  if (p.newDiscard.length >= total && total > 0) {
+    var moved = p.newDiscard.length;
+    while (p.newDiscard.length) p.oldDiscard.push(p.newDiscard.shift());
+    events.push(p.name + ': в новом сбросе собраны все ' + moved + ' способностей — они перешли в старый сброс.');
+  }
+}
+
+function pileAfterUse(s, p, ab, events) {
   /* сворованная карта уходит в сброс тому, у кого её взяли */
   if (ab && ab.stolenFrom) {
     for (var i = 0; i < s.players.length; i++) {
@@ -1573,12 +1585,14 @@ function pileAfterUse(s, p, ab) {
         delete clean.stolenFrom;
         if (owner.pool.length > 0) owner.oldDiscard.push(clean);
         else owner.newDiscard.push(clean);
+        moveNewDiscardToOld(owner, events);
         return;
       }
     }
   }
   if (p.pool.length > 0) p.oldDiscard.push(ab);
   else p.newDiscard.push(ab);
+  moveNewDiscardToOld(p, events);
 }
 
 function pileArtifact(s, id) {
@@ -1900,7 +1914,7 @@ function apply(s, actionId, picks) {
       var cdAt = p.abilities.indexOf(ab);
       if (cdAt >= 0) {
         p.abilities.splice(cdAt, 1);
-        pileAfterUse(s, p, ab);
+        pileAfterUse(s, p, ab, events);
       }
       s.pendingDiscard = {
         actor: p.idx,
@@ -1923,7 +1937,7 @@ function apply(s, actionId, picks) {
         var pdAt = p.abilities.indexOf(ab);
         if (pdAt >= 0) {
           p.abilities.splice(pdAt, 1);
-          pileAfterUse(s, p, ab);
+          pileAfterUse(s, p, ab, events);
         }
         s.pendingDiscard = {
           actor: p.idx,
@@ -1961,7 +1975,7 @@ function apply(s, actionId, picks) {
       var btAt = p.abilities.indexOf(ab);
       if (btAt >= 0) {
         p.abilities.splice(btAt, 1);
-        pileAfterUse(s, p, ab);
+        pileAfterUse(s, p, ab, events);
       }
 
       var tgtCard = s.players[picks.target];
@@ -2002,7 +2016,7 @@ function apply(s, actionId, picks) {
     var usedAt = p.abilities.indexOf(ab);
     if (usedAt >= 0) {
       p.abilities.splice(usedAt, 1);
-      pileAfterUse(s, p, ab);
+      pileAfterUse(s, p, ab, events);
     }
 
     if (s.pendingAbility && s.pendingAbility.actor === p.idx && !s.pendingAbility.excludeId) {
@@ -2179,7 +2193,7 @@ function apply(s, actionId, picks) {
       var ab = vic.abilities[abIdx];
       if (!ab) return { ok: false, text: 'Нет такой способности.' };
       vic.abilities.splice(abIdx, 1);
-      pileAfterUse(s, vic, ab);
+      pileAfterUse(s, vic, ab, events);
       events.push('Психоз: ' + vic.name + ' бьёт способностью «' + ab.name + '».');
       applyOps(s, vic, ab.ops || [], { target: psyTarget }, events);
     }
@@ -2646,7 +2660,7 @@ function useSkipPurge(s, p, choice, events) {
     var ab = p.abilities[choice.index];
     p.mana -= choice.mana;
     p.abilities.splice(choice.index, 1);
-    pileAfterUse(s, p, ab);
+    pileAfterUse(s, p, ab, events);
     purgeOps = (ab.modes ? ab.modes[0].ops : ab.ops) || [];
   } else {
     var cardId = p.hand[choice.index];

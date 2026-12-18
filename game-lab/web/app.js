@@ -681,8 +681,8 @@
     el.poolsMine.textContent = 'Ваши способности. В руке: ' + names(me.abilities) +
       '. Свежий пул: ' + names(me.pool) +
       '. Старый сброс: ' + names(me.oldDiscard) +
-      '. Новый сброс: ' + names(me.newDiscard) +
-      ' — обменом оттуда возвращать нельзя. Сейчас обмен вернёт: ' + returnNow + '.';
+      '. Новый сброс: ' + names(me.newDiscard) + ' (' + me.newDiscard.length + ' из 8)' +
+      ' — обменом оттуда возвращать нельзя; когда соберутся все 8, они перейдут в старый сброс. Сейчас обмен вернёт: ' + returnNow + '.';
   }
 
   function renderBuffs() {

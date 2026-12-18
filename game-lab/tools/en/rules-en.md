@@ -54,6 +54,8 @@ The fresh pool holds cards that have not been taken into the hand yet. While the
 
 You can only refill your hand by exchanging an artifact: return one card from the fresh pool, and when it is empty from the old discard, if the hand limit allows. Nothing can be returned from the new discard by exchange. Only a special ability, Mirai's "Insider Deal", can take cards from the new discard.
 
+When the new discard collects all 8 abilities of a character, they automatically move to the old discard, and can be returned by exchange again.
+
 Some abilities offer a choice of mode. The player declares the mode before using the card; the cost may differ between modes.
 
 ## Exchanging an artifact

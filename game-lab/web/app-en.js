@@ -638,8 +638,8 @@
     el.poolsMine.textContent = 'Your abilities. In hand: ' + names(me.abilities) +
       '. Fresh pool: ' + names(me.pool) +
       '. Old discard: ' + names(me.oldDiscard) +
-      '. New discard: ' + names(me.newDiscard) +
-      ' — nothing can be returned from it by exchange. Exchange will now return: ' + returnNow + '.';
+      '. New discard: ' + names(me.newDiscard) + ' (' + me.newDiscard.length + ' of 8)' +
+      ' — nothing can be returned from it by exchange; when all 8 are collected, they move to the old discard. Exchange will now return: ' + returnNow + '.';
   }
 
   function renderBuffs() {

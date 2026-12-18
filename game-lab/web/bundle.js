@@ -262,7 +262,7 @@ var ARTIFACTS = [
   art('autsors', 'Аутсорсинг здоровья', 'earth404', 2, 'восстанавливает пять здоровья', [{ t: 'heal', who: 'self', n: 5 }]),
   art('sozvon', 'Бесконечный созвон', 'earth404', 2, 'не тратит ход; пропуск хода и минус две энергии', [{ t: 'skip', who: 'target' }, { t: 'energy', who: 'target', n: -2 }], { target: true, freeAction: true }),
   art('dedlayn', 'Горящий дедлайн', 'earth404', 2, 'три урона, а если у цели четыре артефакта и больше — пять', [{ t: 'dmgBonusArtifacts', who: 'target', base: 3, bonus: 2, need: 4 }], { target: true }),
-  art('espresso', 'Двойной эспрессо', 'earth404', 1, 'две энергии и снимает пропуск, не тратит ход', [{ t: 'energy', who: 'self', n: 2 }, { t: 'purge' }], { freeAction: true }),
+  art('espresso', 'Двойной эспрессо', 'earth404', 1, 'три энергии и снимает пропуск, не тратит ход', [{ t: 'energy', who: 'self', n: 3 }, { t: 'purge' }], { freeAction: true }),
   art('otzyv', 'Токсичный отзыв', 'earth404', 1, 'не тратит ход; минус 2 менталки и 2 энергии у цели, а если у неё нет ни того, ни другого — сбрасывает 2 случайных артефакта', [{ t: 'mental', who: 'target', n: -2 }, { t: 'energy', who: 'target', n: -2 }, { t: 'discardIfEmpty', who: 'target', n: 2 }], { target: true, freeAction: true })
 ];
 

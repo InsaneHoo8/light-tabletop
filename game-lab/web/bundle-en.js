@@ -2408,12 +2408,12 @@ var ARTIFACTS = [
     "world": "earth404",
     "cost": 1,
     "trade": 1,
-    "desc": "Gives 2 energy, clears negative effects and skips",
+    "desc": "Gives 3 energy, clears negative effects and skips",
     "ops": [
       {
         "t": "energy",
         "who": "self",
-        "n": 2
+        "n": 3
       },
       {
         "t": "purge"

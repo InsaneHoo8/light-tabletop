@@ -306,4 +306,6 @@ export default {
   'Состояния: ': 'States: ',
   '. Состояния: ': '. States: ',
   '<td colspan="9">Состояния: ': '<td colspan="9">States: ',
+  ', последний урон ': ', last damage ',
+  'Нет игроков, которые наносили вам урон.': 'No players have damaged you.',
 };

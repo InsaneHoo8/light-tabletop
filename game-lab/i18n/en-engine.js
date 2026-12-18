@@ -6,6 +6,9 @@
 
 export default {
   rules: [
+    [/^Этот игрок не наносил вам урона или уже выбыл\.$/, 'This player has not damaged you or has already been eliminated.'],
+    [/^Парирование: урон (\d+) возвращается (.+)\.$/, 'Parry: $1 damage returns to $2.'],
+
     [/^Бить некого: срабатывает вариант с уроном и кражей\.$/, 'No one to hit: the damage-and-theft variant triggers.'],
     [/^(.+): в новом сбросе собраны все (\d+) способностей — они перешли в старый сброс\.$/, '$1: all $2 abilities are in the new discard — they moved to the old discard.'],
     [/^(.+) забирает (\d+) энергии у (.+)\.$/, '$1 steals $2 energy from $3.'],

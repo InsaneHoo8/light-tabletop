@@ -196,8 +196,8 @@ export default {
   },
   reactionDescs: {
     parashyut: 'when taking damage at seven health or less, cancels the damage, restores five health and gives four shield.',
-    pyanaya: 'redirects incoming directed damage to the attacker’s neighbor.',
-    parirovanie: 'completely cancels an incoming hit and returns all damage to the attacker.',
+    pyanaya: 'when taking lethal damage, cancels it; on your turn you can use it manually: choose whose last damage to you is returned — restore that much health and direct the same damage to two other players except the author.',
+    parirovanie: 'when taking lethal damage, cancels it and returns the damage to the attacker; on your turn you can use it manually: choose a player who damaged you, return their last damage to them and restore the same amount of health.',
     fazovyi: 'completely ignores incoming damage without spending mental.'
   },
   worlds: {

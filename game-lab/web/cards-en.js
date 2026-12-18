@@ -576,7 +576,7 @@ var CHARACTERS = [
         "target": true,
         "reflectLast": true,
         "freeAction": true,
-        "desc": "Reaction: redirects incoming directed damage to the attacker’s neighbor.",
+        "desc": "Reaction: when taking lethal damage, cancels it; on your turn you can use it manually: choose whose last damage to you is returned — restore that much health and direct the same damage to two other players except the author.",
         "ops": [
           {
             "t": "reflectLast"
@@ -1409,9 +1409,10 @@ var CHARACTERS = [
         "cost": 1,
         "reaction": true,
         "manual": true,
+        "target": true,
         "freeAction": true,
         "undoLastReturn": true,
-        "desc": "Reaction: completely cancels an incoming hit and returns all damage to the attacker.",
+        "desc": "Reaction: when taking lethal damage, cancels it and returns the damage to the attacker; on your turn you can use it manually: choose a player who damaged you, return their last damage to them and restore the same amount of health.",
         "ops": [
           {
             "t": "undoLastReturn"

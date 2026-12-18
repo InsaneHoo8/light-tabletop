@@ -70,7 +70,7 @@ function opText(op) {
     case 'noAttackAt':
       return 'the target cannot attack you with a normal attack until the end of its next turn';
     case 'scanMark':
-      return 'marks the target: until the end of your next turn, your first action against that target grants an extra action';
+      return 'marks the target: until the end of your next turn, area damage grants an extra action that can only be spent on the scanned target';
     case 'drainHp':
       return `drains ${NUM(n)} health from the target and restores the same amount to itself`;
     case 'stealEnergy':

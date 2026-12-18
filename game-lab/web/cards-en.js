@@ -1544,7 +1544,7 @@ var CHARACTERS = [
         "name": "Analytical Scan",
         "cost": 1,
         "target": true,
-        "desc": "Removes 2 mental, reveals the target's hand, marks the target: until the end of your next turn, your first action against that target grants an extra action",
+        "desc": "Removes 2 mental, reveals the target's hand, marks the target: until the end of your next turn, area damage grants an extra action that can only be spent on the scanned target",
         "ops": [
           {
             "t": "mental",

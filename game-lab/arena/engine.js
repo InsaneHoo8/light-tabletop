@@ -1820,6 +1820,15 @@ function nextStep(s, actionId, picks) {
 
 /* ---------- действия ---------- */
 
+function hasAoeDamageOps(ops) {
+  var damageTypes = { dmg: 1, dmgNoEnergy: 1, dmgMissing: 1, dmgDiff: 1, dmgBonusArtifacts: 1, drainHp: 1, shieldBreaker: 1 };
+  for (var ha = 0; ha < (ops || []).length; ha++) {
+    var ho = ops[ha];
+    if (damageTypes[ho.t] && (ho.who === 'others' || ho.who === 'neighbors' || ho.who === 'othersNotTarget')) return true;
+  }
+  return false;
+}
+
 function scanActionTarget(p, actionId, picks) {
   if (actionId === 'attack' || actionId === 'trade') {
     return picks.target !== undefined && picks.target !== null ? Number(picks.target) : null;
@@ -1892,6 +1901,18 @@ function apply(s, actionId, picks) {
   if (s.phase !== 'main') return { ok: false, text: 'Сейчас не ваш ход.' };
 
   var scanActionTargetIdx = scanActionTarget(p, actionId, picks);
+  var scanAoeNow = false;
+  if (actionId === 'ability') {
+    var scanAbAoe = p.abilities[Number(picks.ability)];
+    if (scanAbAoe) {
+      var scanDefAoe = scanAbAoe;
+      if (scanAbAoe.modes) scanDefAoe = scanAbAoe.modes[picks.mode];
+      if (scanDefAoe) scanAoeNow = hasAoeDamageOps(scanDefAoe.ops || []);
+    }
+  } else if (actionId === 'useArtifact') {
+    var scanArtAoe = artifactById(p.hand[Number(picks.artifact)]);
+    if (scanArtAoe) scanAoeNow = hasAoeDamageOps(scanArtAoe.ops || []);
+  }
   var scanBonusAtStart = p.scanBonusTarget !== null && p.scanBonusTarget !== undefined ? p.scanBonusTarget : null;
   if (p.scanBonusTarget !== null && p.scanBonusTarget !== undefined) {
     var scanBonusP = s.players[p.scanBonusTarget];
@@ -2574,14 +2595,18 @@ function apply(s, actionId, picks) {
     return { ok: true, text: events.join(' ') };
   }
 
-  /* аналитический скан: первое действие по цели даёт дополнительное действие */
-  if (p.alive && !freeAction && scanActionTargetIdx !== null && scanActionTargetIdx !== undefined) {
-    var scanP = s.players[scanActionTargetIdx];
-    if (scanP && scanP.alive && scanP.scanOwner === p.idx && scanP.scanDelay === 0 && !scanP.scanBonusUsed) {
+  /* аналитический скан: аое-урон при наличии отсканированной цели даёт дополнительное действие по ней */
+  if (p.alive && !freeAction && scanAoeNow) {
+    var scanP = null;
+    for (var scanI = 0; scanI < s.players.length; scanI++) {
+      var scanQ = s.players[scanI];
+      if (scanI !== p.idx && scanQ.alive && scanQ.scanOwner === p.idx && !scanQ.scanBonusUsed) { scanP = scanQ; break; }
+    }
+    if (scanP) {
       scanP.scanBonusUsed = true;
       p.extraActions += 1;
       p.grantedThisAction = true;
-      p.scanBonusTarget = scanActionTargetIdx;
+      p.scanBonusTarget = scanP.idx;
       events.push('Аналитический скан: ' + p.name + ' получает дополнительное действие по цели ' + scanP.name + '.');
     }
   }

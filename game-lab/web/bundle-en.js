@@ -564,6 +564,7 @@ var CHARACTERS = [
         "needArtifacts": 2,
         "chooseDiscard": true,
         "chooseDiscardCount": 2,
+        "freeAction": true,
         "desc": "Discards 2 artifacts, restores 5 health, gives 2 mental",
         "ops": [
           {

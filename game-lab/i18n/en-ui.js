@@ -292,4 +292,11 @@ export default {
   'Сосед: ': 'Neighbour: ',
   'Здоровье ': 'Health ',
   '. В руке способностей ': '. Abilities in hand: ',
+  'Отменить последний выбор': 'Undo last pick',
+  'Отменить последний выбор: ': 'Undo last pick: ',
+  ' Escape — вернуть последний выбор.': ' Escape — undo the last pick.',
+  'Отменять пока нечего.': 'Nothing to undo yet.',
+  'Выбор отменён: «': 'Selection undone: "',
+  '» возвращена в пул. Сбор руки. Осталось взять способностей: ': '" returned to the pool. Hand draft. Abilities left to pick: ',
+  'способность': 'ability',
 };

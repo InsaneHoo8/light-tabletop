@@ -373,7 +373,8 @@
     el.actions.innerHTML = '';
     el.options.innerHTML = '';
     el.prompt.textContent = 'Your hand: ' + me.abilities.length + ' of ' + me.handLimit +
-      '. Choose a card from the pool: a number or the arrows with Enter.';
+      '. Choose a card from the pool: a number or the arrows with Enter.' +
+      (picks.length ? ' Escape — undo the last pick.' : '');
 
     options.forEach(function (ab, i) {
       var b = document.createElement('button');
@@ -385,6 +386,16 @@
       el.actions.appendChild(b);
     });
 
+    if (picks.length) {
+      var lastUndo = E.abilityById(picks[picks.length - 1]);
+      var undoBtn = document.createElement('button');
+      undoBtn.type = 'button';
+      undoBtn.className = 'undo-pick';
+      undoBtn.textContent = 'Undo last pick' + (lastUndo ? ': ' + lastUndo.name : '');
+      undoBtn.addEventListener('click', undoLastPick);
+      el.actions.appendChild(undoBtn);
+    }
+
     var first = el.actions.querySelector('button');
     if (first) first.focus({ preventScroll: true });
 
@@ -392,6 +403,39 @@
     el.turnInfo.textContent = 'Abilities left to pick: ' + (me.handLimit - me.abilities.length) + '.';
     say('Drafting a hand. Left to take: ' + (me.handLimit - me.abilities.length) +
       '. In the pool: ' + options.length + ' cards. A number selects, arrows scroll, Enter confirms.');
+  }
+
+  function undoLastPick() {
+    if (!state || state.phase !== 'pick' || !picks.length) {
+      say('Nothing to undo yet.');
+      return;
+    }
+
+    var removedId = picks.pop();
+    var removed = E.abilityById(removedId);
+
+    
+    var fresh = E.newGame({ count: 4, seed: seedUsed, chars: charsUsed, fairBots: true, humanIdx: human });
+    var xi = 0;
+    var guard = 0;
+    while (fresh.phase === 'pick' && guard++ < 300) {
+      var owner = E.pickOwner(fresh);
+      if (owner === human) {
+        if (xi >= picks.length) break;
+        var pr = E.pickAbility(fresh, picks[xi++]);
+        if (!pr.ok) break;
+      } else {
+        E.runBotsPick(fresh, human);
+      }
+    }
+
+    state = fresh;
+    saveGame();
+    render();
+    renderDraft();
+    var meNow = state.players[human];
+    say('Selection undone: "' + (removed ? removed.name : 'ability') + '" returned to the pool. Hand draft. Abilities left to pick: ' +
+      (meNow.handLimit - meNow.abilities.length) + '.');
   }
 
   function pickCard(index) {
@@ -1532,6 +1576,11 @@
     }
 
     if (key === 'escape') {
+      if (drafting && state && state.phase === 'pick' && picks.length) {
+        e.preventDefault();
+        undoLastPick();
+        return;
+      }
       if (step) { cancelStep(); }
       return;
     }

@@ -10,15 +10,16 @@ const E = require('../arena/engine.js');
 const D = require('../arena/cards.js');
 
 const PER_PAIR = Number(process.argv[2] || 200);
+const NOISE = process.argv[3] === undefined ? 0.2 : Number(process.argv[3]);
 const chars = D.CHARACTERS;
 
 function duel(idA, idB, seed) {
-  const s = E.newGame({ count: 2, seed: seed, chars: [idA, idB], humanIdx: 0 });
+  const s = E.newGame({ count: 2, seed: seed, chars: [idA, idB], humanIdx: -1 });
   E.runBotsPick(s, -1);
 
   let guard = 0;
   while (!E.isOver(s) && guard++ < 4000) {
-    const mv = E.botMove(s, 1);
+    const mv = E.botMove(s, NOISE);
     if (!mv) break;
     if (!E.apply(s, mv.action, mv.picks).ok) break;
   }
@@ -40,10 +41,11 @@ for (let i = 0; i < chars.length; i++) {
     let played = 0;
 
     for (let k = 0; k < PER_PAIR; k++) {
-      const r = duel(chars[i].id, chars[j].id, seed++);
+      const flip = k % 2 === 1;
+      const r = flip ? duel(chars[j].id, chars[i].id, seed++) : duel(chars[i].id, chars[j].id, seed++);
       if (r === 0.5) continue;
       played++;
-      winsA += r;
+      winsA += flip ? 1 - r : r;
     }
 
     const rateA = played ? winsA / played : 0.5;
@@ -54,7 +56,7 @@ for (let i = 0; i < chars.length; i++) {
   }
 }
 
-console.log('дуэлей на пару: ' + PER_PAIR);
+console.log('дуэлей на пару: ' + PER_PAIR + ', случайность ходов: ' + NOISE);
 console.log('');
 console.log('персонаж'.padEnd(16) + 'среднее   лучший матч                 худший матч');
 rows

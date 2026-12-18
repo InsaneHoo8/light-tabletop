@@ -416,7 +416,8 @@
     el.actions.innerHTML = '';
     el.options.innerHTML = '';
     el.prompt.textContent = 'Ваша рука: ' + me.abilities.length + ' из ' + me.handLimit +
-      '. Выберите карту из пула: цифра или стрелки с Enter.';
+      '. Выберите карту из пула: цифра или стрелки с Enter.' +
+      (picks.length ? ' Escape — вернуть последний выбор.' : '');
 
     options.forEach(function (ab, i) {
       var b = document.createElement('button');
@@ -428,6 +429,16 @@
       el.actions.appendChild(b);
     });
 
+    if (picks.length) {
+      var lastUndo = E.abilityById(picks[picks.length - 1]);
+      var undoBtn = document.createElement('button');
+      undoBtn.type = 'button';
+      undoBtn.className = 'undo-pick';
+      undoBtn.textContent = 'Отменить последний выбор' + (lastUndo ? ': ' + lastUndo.name : '');
+      undoBtn.addEventListener('click', undoLastPick);
+      el.actions.appendChild(undoBtn);
+    }
+
     var first = el.actions.querySelector('button');
     if (first) first.focus({ preventScroll: true });
 
@@ -435,6 +446,39 @@
     el.turnInfo.textContent = 'Осталось взять способностей: ' + (me.handLimit - me.abilities.length) + '.';
     say('Сбор руки. Осталось взять ' + (me.handLimit - me.abilities.length) +
       '. В пуле ' + options.length + ' карт. Цифра выбирает, стрелки листают, Enter подтверждает.');
+  }
+
+  function undoLastPick() {
+    if (!state || state.phase !== 'pick' || !picks.length) {
+      say('Отменять пока нечего.');
+      return;
+    }
+
+    var removedId = picks.pop();
+    var removed = E.abilityById(removedId);
+
+    /* пересобираем партию с тем же зерном и повторяем все выборы, кроме последнего */
+    var fresh = E.newGame({ count: 4, seed: seedUsed, chars: charsUsed, fairBots: true, humanIdx: human });
+    var xi = 0;
+    var guard = 0;
+    while (fresh.phase === 'pick' && guard++ < 300) {
+      var owner = E.pickOwner(fresh);
+      if (owner === human) {
+        if (xi >= picks.length) break;
+        var pr = E.pickAbility(fresh, picks[xi++]);
+        if (!pr.ok) break;
+      } else {
+        E.runBotsPick(fresh, human);
+      }
+    }
+
+    state = fresh;
+    saveGame();
+    render();
+    renderDraft();
+    var meNow = state.players[human];
+    say('Выбор отменён: «' + (removed ? removed.name : 'способность') + '» возвращена в пул. Сбор руки. Осталось взять способностей: ' +
+      (meNow.handLimit - meNow.abilities.length) + '.');
   }
 
   function pickCard(index) {
@@ -1576,6 +1620,11 @@
     }
 
     if (key === 'escape') {
+      if (drafting && state && state.phase === 'pick' && picks.length) {
+        e.preventDefault();
+        undoLastPick();
+        return;
+      }
       if (step) { cancelStep(); }
       return;
     }

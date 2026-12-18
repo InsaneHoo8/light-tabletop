@@ -111,9 +111,11 @@ function opText(op) {
       return 'the target cannot use artifacts';
 
     case 'stealArtifact':
+      if (w === 'others') return `steals ${NUM(n || 1)} ${ART(n || 1)} from each opponent`;
       return `steals ${NUM(n || 1)} ${ART(n || 1)}`;
 
     case 'stealAbility':
+      if (w === 'others') return `steals ${NUM(n || 1)} ${ABIL(n || 1)} from each opponent`;
       return `steals ${NUM(n || 1)} ${ABIL(n || 1)}`;
 
     case 'discardAbility':

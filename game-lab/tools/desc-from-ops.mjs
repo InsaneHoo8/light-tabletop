@@ -83,6 +83,7 @@ function opText(op) {
     case 'noArtifacts':
       return 'цель не может применять артефакты';
     case 'stealArtifact':
+      if (w === 'others') return `крадёт по ${NUM(n || 1)} случайному артефакту у каждого игрока`;
       return `крадёт ${NUM(n || 1)} ${ART(n || 1)}`;
     case 'stealAbility':
       return `крадёт ${NUM(n || 1)} ${ABIL(n || 1)}`;

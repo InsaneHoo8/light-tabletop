@@ -1392,14 +1392,13 @@ var CHARACTERS = [
       {
         "id": "lovkost",
         "name": "Sleight of Hand",
-        "cost": 1,
-        "target": true,
+        "cost": 2,
         "freeAction": true,
-        "desc": "Steals 1 artifact",
+        "desc": "Steals 1 artifact from each opponent",
         "ops": [
           {
             "t": "stealArtifact",
-            "who": "target",
+            "who": "others",
             "n": 1
           }
         ]
@@ -1920,7 +1919,7 @@ var CHARACTERS = [
         "id": "volna",
         "name": "Wave of Terror",
         "cost": 4,
-        "desc": "Deals 3 damage to all opponents, removes 1 energy, removes 1 mental, steals 1 ability",
+        "desc": "Deals 3 damage to all opponents, removes 1 energy, removes 1 mental, steals 1 ability from each opponent",
         "ops": [
           {
             "t": "dmg",

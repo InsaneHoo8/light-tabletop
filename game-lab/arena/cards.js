@@ -147,7 +147,7 @@ var CHARACTERS = [
     world: 'fantasy', hp: 25, dmg: 3, mental: 5, mana: 5, handLimit: 4, artifactLimit: 999, passive: 'При обычной атаке выбирает: нанести 3 урона или 1 урон и украсть случайный артефакт цели.', shieldCap: 5,
     text: 'Жюльен — циничный дворянин без гроша в кармане, променявший фамильный замок на карманные кражи и дуэли на задворках летающих островов. В бою он делает ставку на скорость, яды, обман и воровство чужих запасов.',
     abilities: [
-      { id: 'lovkost', name: 'Ловкость рук', cost: 1, target: true, freeAction: true, desc: 'не расходует действие; забирает случайный артефакт у цели', ops: [{ t: 'stealArtifact', who: 'target', n: 1 }] },
+      { id: 'lovkost', name: 'Ловкость рук', cost: 2, freeAction: true, desc: 'не расходует действие; крадёт по 1 случайному артефакту у каждого игрока', ops: [{ t: 'stealArtifact', who: 'others', n: 1 }] },
       { id: 'ispodtishka', name: 'Удар исподтишка', cost: 3, target: true, desc: 'если у цели есть щит — три урона сквозь щит и два по щиту, иначе пять урона', ops: [{ t: 'shieldBreaker', who: 'target', through: 3, toShield: 2, plain: 5 }] },
       { id: 'parirovanie', name: 'Парирование рапирой', cost: 1, reaction: true, manual: true, freeAction: true, undoLastReturn: true, desc: 'не расходует действие; при смертельном уроне срабатывает само и возвращает удар нападающему, а в свой ход можно применить вручную: отменяет последний полученный урон и возвращает его автору', ops: [{ t: 'undoLastReturn' }] },
       { id: 'dymovaya', name: 'Дымовая шашка', cost: 2, desc: 'снимает пропуск хода и запреты; до вашего следующего хода Жюльена нельзя достать обычной атакой и способностями, артефакты по нему работают', ops: [{ t: 'purge', all: true }, { t: 'smoke' }] },

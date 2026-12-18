@@ -1543,8 +1543,7 @@ var CHARACTERS = [
         "name": "Analytical Scan",
         "cost": 1,
         "target": true,
-        "freeAction": true,
-        "desc": "Removes 2 mental, reveals the target's hand",
+        "desc": "Removes 2 mental, reveals the target's hand, marks the target: until the end of your next turn, your first action against that target grants an extra action",
         "ops": [
           {
             "t": "mental",
@@ -1553,6 +1552,10 @@ var CHARACTERS = [
           },
           {
             "t": "look",
+            "who": "target"
+          },
+          {
+            "t": "scanMark",
             "who": "target"
           }
         ]

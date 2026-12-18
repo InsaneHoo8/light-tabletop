@@ -164,7 +164,7 @@ var CHARACTERS = [
     world: 'space', hp: 25, dmg: 1, mental: 6, mana: 6, handLimit: 5, artifactLimit: 999, passive: 'Артефакты чужих миров стоят на одну менталку меньше.', shieldCap: 5,
     text: 'Омнис — автономный боевой суперкомпьютер Звездного Консорциума, помещенный в парящую титановую сферу. Он не ведает эмоций, страха или усталости, а бой воспринимает как математическую задачу с неизбежным решением.',
     abilities: [
-      { id: 'scan', name: 'Аналитический скан', cost: 1, target: true, freeAction: true, desc: 'не расходует действие; цель теряет две менталки; вы видите и артефакты, и способности цели', ops: [{ t: 'mental', who: 'target', n: -2 }, { t: 'look', who: 'target' }] },
+      { id: 'scan', name: 'Аналитический скан', cost: 1, target: true, desc: 'тратит действие; цель теряет две менталки; вы видите её артефакты и способности; на цели остаётся скан до конца вашего следующего хода: первое ваше действие по этой цели даёт вам дополнительное действие', ops: [{ t: 'mental', who: 'target', n: -2 }, { t: 'look', who: 'target' }, { t: 'scanMark', who: 'target' }] },
       { id: 'pole', name: 'Силовое поле', cost: 2, desc: 'пять единиц щита', ops: [{ t: 'shield', n: 5 }] },
       { id: 'deinteg', name: 'Дезинтеграция', cost: 4, target: true, desc: 'шесть урона сквозь щит', ops: [{ t: 'dmg', who: 'target', n: 6, pierce: true }] },
       { id: 'peregruzka', name: 'Перегрузка систем', cost: 2, target: true, freeAction: true, desc: 'не расходует действие; цель пропускает свой следующий ход', ops: [{ t: 'skip', who: 'target' }] },

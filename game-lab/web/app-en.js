@@ -587,6 +587,8 @@
       (q.markOwner !== null && q.markOwner !== undefined ? ' (applied by ' + state.players[q.markOwner].name + ')' : ''));
     if (q.auditBonus > 0) list.push('system audit: damage from ' +
       (q.auditOwner !== null && q.auditOwner !== undefined ? state.players[q.auditOwner].name : 'Mirai') + ' +' + q.auditBonus);
+    if (q.scanOwner !== null && q.scanOwner !== undefined) list.push('analytical scan (applied by ' + state.players[q.scanOwner].name + ')');
+    if (q.scanBonusTarget !== null && q.scanBonusTarget !== undefined) list.push('bonus action against ' + state.players[q.scanBonusTarget].name);
     if (q.skipNext > 0) list.push('will skip the next turn');
     if (q.noAttack > 0) list.push('basic attacks banned' + (q.noAttackBy ? ' — ' + q.noAttackBy : ''));
     if (q.noAbilities > 0) list.push('abilities banned' + (q.noAbilitiesBy ? ' — ' + q.noAbilitiesBy : ''));

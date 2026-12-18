@@ -6,6 +6,10 @@
 
 export default {
   rules: [
+    [/^(.+): аналитический скан \(наложил (.+)\)\.$/, '$1: analytical scan (applied by $2).'],
+    [/^Аналитический скан: (.+) получает дополнительное действие по цели (.+)\.$/, 'Analytical scan: $1 gets an extra action against $2.'],
+    [/^Бонусное действие можно потратить только на отсканированную цель\.$/, 'The bonus action can only be spent on the scanned target.'],
+
     [/^Сначала выберите, кому направить урон\.$/, 'First choose who receives the damage.'],
     [/^Эту цель выбрать нельзя\.$/, 'You cannot choose this target.'],
 

@@ -67,6 +67,8 @@ function opText(op) {
       }
       return `restores ${NUM(n)} health to the chosen player`;
 
+    case 'scanMark':
+      return 'marks the target: until the end of your next turn, your first action against that target grants an extra action';
     case 'drainHp':
       return `drains ${NUM(n)} health from the target and restores the same amount to itself`;
     case 'stealEnergy':

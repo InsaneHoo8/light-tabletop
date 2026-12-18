@@ -310,4 +310,6 @@ export default {
   'Нет игроков, которые наносили вам урон.': 'No players have damaged you.',
   'В кого направить урон?': 'Who receives the damage?',
   ' — получит ': ' — will take ',
+  'аналитический скан (наложил ': 'analytical scan (applied by ',
+  'бонусное действие по цели ': 'bonus action against ',
 };

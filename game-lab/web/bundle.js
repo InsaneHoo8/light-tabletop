@@ -181,7 +181,7 @@ var CHARACTERS = [
     world: 'space', hp: 25, dmg: 1, mental: 6, mana: 6, handLimit: 5, artifactLimit: 999, passive: 'Артефакты чужих миров стоят на одну менталку меньше.', shieldCap: 5,
     text: 'Омнис — автономный боевой суперкомпьютер Звездного Консорциума, помещенный в парящую титановую сферу. Он не ведает эмоций, страха или усталости, а бой воспринимает как математическую задачу с неизбежным решением.',
     abilities: [
-      { id: 'scan', name: 'Аналитический скан', cost: 1, target: true, freeAction: true, desc: 'не расходует действие; цель теряет две менталки; вы видите и артефакты, и способности цели', ops: [{ t: 'mental', who: 'target', n: -2 }, { t: 'look', who: 'target' }] },
+      { id: 'scan', name: 'Аналитический скан', cost: 1, target: true, desc: 'тратит действие; цель теряет две менталки; вы видите её артефакты и способности; на цели остаётся скан до конца вашего следующего хода: первое ваше действие по этой цели даёт вам дополнительное действие', ops: [{ t: 'mental', who: 'target', n: -2 }, { t: 'look', who: 'target' }, { t: 'scanMark', who: 'target' }] },
       { id: 'pole', name: 'Силовое поле', cost: 2, desc: 'пять единиц щита', ops: [{ t: 'shield', n: 5 }] },
       { id: 'deinteg', name: 'Дезинтеграция', cost: 4, target: true, desc: 'шесть урона сквозь щит', ops: [{ t: 'dmg', who: 'target', n: 6, pierce: true }] },
       { id: 'peregruzka', name: 'Перегрузка систем', cost: 2, target: true, freeAction: true, desc: 'не расходует действие; цель пропускает свой следующий ход', ops: [{ t: 'skip', who: 'target' }] },
@@ -533,6 +533,10 @@ function makePlayer(idx, ch, noArtifactLimit) {
     comboMode: false,
     comboAltarUsed: false,
     comboNeuroUsed: false,
+    scanOwner: null,
+    scanDelay: 0,
+    scanBonusUsed: false,
+    scanBonusTarget: null,
     lastHitBy: {},
     lastDamage: 0,
     lastAttacker: null,
@@ -1437,6 +1441,17 @@ function applyOps(s, actor, ops, ctx, events) {
         break;
       }
 
+      case 'scanMark': {
+        for (var smk = 0; smk < targets.length; smk++) {
+          var smkT = s.players[targets[smk]];
+          smkT.scanOwner = actor.idx;
+          smkT.scanDelay = 1;
+          smkT.scanBonusUsed = false;
+          events.push(smkT.name + ': аналитический скан (наложил ' + actor.name + ').');
+        }
+        break;
+      }
+
       case 'cancelLast': {
         var cancelSrc = ctx && ctx.target !== undefined && ctx.target !== null ? ctx.target : null;
         var cancelAmt = actor.lastHitBy && cancelSrc !== null ? (actor.lastHitBy[cancelSrc] || 0) : 0;
@@ -2079,6 +2094,23 @@ function nextStep(s, actionId, picks) {
 
 /* ---------- действия ---------- */
 
+function scanActionTarget(p, actionId, picks) {
+  if (actionId === 'attack' || actionId === 'trade') {
+    return picks.target !== undefined && picks.target !== null ? Number(picks.target) : null;
+  }
+  if (actionId === 'ability') {
+    var ab = p.abilities[Number(picks.ability)];
+    if (!ab) return null;
+    return picks.target !== undefined && picks.target !== null ? Number(picks.target) : null;
+  }
+  if (actionId === 'useArtifact') {
+    var art = artifactById(p.hand[Number(picks.artifact)]);
+    if (!art) return null;
+    return picks.target !== undefined && picks.target !== null ? Number(picks.target) : null;
+  }
+  return null;
+}
+
 function apply(s, actionId, picks) {
   picks = picks || {};
   var p = me(s);
@@ -2132,6 +2164,28 @@ function apply(s, actionId, picks) {
     return { ok: false, text: 'Сначала цель выбирает, отдать ресурсы или получить урон.' };
   }
   if (s.phase !== 'main') return { ok: false, text: 'Сейчас не ваш ход.' };
+
+  var scanActionTargetIdx = scanActionTarget(p, actionId, picks);
+  var scanBonusAtStart = p.scanBonusTarget !== null && p.scanBonusTarget !== undefined ? p.scanBonusTarget : null;
+  if (p.scanBonusTarget !== null && p.scanBonusTarget !== undefined) {
+    var scanBonusP = s.players[p.scanBonusTarget];
+    if (!scanBonusP || !scanBonusP.alive) {
+      p.scanBonusTarget = null;
+    } else if (s.humanIdx === p.idx && (actionId === 'attack' || actionId === 'ability' || actionId === 'useArtifact' || actionId === 'trade')) {
+      var scanFreeAct = false;
+      if (actionId === 'ability') {
+        var scanAbB = p.abilities[Number(picks.ability)];
+        if (scanAbB && scanAbB.freeAction) scanFreeAct = true;
+      }
+      if (actionId === 'useArtifact') {
+        var scanArtB = artifactById(p.hand[Number(picks.artifact)]);
+        if (scanArtB && scanArtB.freeAction) scanFreeAct = true;
+      }
+      if (!scanFreeAct && scanActionTargetIdx !== p.scanBonusTarget) {
+        return { ok: false, text: 'Бонусное действие можно потратить только на отсканированную цель.' };
+      }
+    }
+  }
 
   if (actionId === 'attack') {
     if (p.noAttack > 0) return { ok: false, text: 'Обычная атака запрещена.' };
@@ -2790,6 +2844,24 @@ function apply(s, actionId, picks) {
     return { ok: true, text: events.join(' ') };
   }
 
+  /* аналитический скан: первое действие по цели даёт дополнительное действие */
+  if (p.alive && !freeAction && scanActionTargetIdx !== null && scanActionTargetIdx !== undefined) {
+    var scanP = s.players[scanActionTargetIdx];
+    if (scanP && scanP.alive && scanP.scanOwner === p.idx && scanP.scanDelay === 0 && !scanP.scanBonusUsed) {
+      scanP.scanBonusUsed = true;
+      p.extraActions += 1;
+      p.grantedThisAction = true;
+      p.scanBonusTarget = scanActionTargetIdx;
+      events.push('Аналитический скан: ' + p.name + ' получает дополнительное действие по цели ' + scanP.name + '.');
+    }
+  }
+
+  /* бонусное действие израсходовано */
+  if (scanBonusAtStart !== null && !freeAction &&
+      (actionId === 'attack' || actionId === 'ability' || actionId === 'useArtifact' || actionId === 'trade')) {
+    p.scanBonusTarget = null;
+  }
+
   /* если карта оставила выбор за игроком, ход не передаём */
   if ((s.pendingDeck && s.pendingDeck.actor === p.idx) ||
       (s.pendingChoice && s.pendingChoice.actor === p.idx) ||
@@ -2871,6 +2943,7 @@ function endTurn(s, events) {
   }
   p.forceAttack = null;
   p.forceNot = null;
+  p.scanBonusTarget = null;
   p.tauntDamage = 0;
   p.tauntFrom = null;
   /* запреты снимаются в начале следующего хода того, кто их поставил */
@@ -2902,6 +2975,14 @@ function endTurn(s, events) {
     if (mq.auditOwner === p.idx) {
       if (mq.auditDelay > 0) mq.auditDelay--;
       else { mq.auditBonus = 0; mq.auditOwner = null; }
+    }
+    if (mq.scanOwner === p.idx) {
+      if (mq.scanDelay > 0) mq.scanDelay--;
+      else {
+        mq.scanOwner = null;
+        mq.scanBonusUsed = false;
+        if (p.scanBonusTarget === mq.idx) p.scanBonusTarget = null;
+      }
     }
   }
 
@@ -3144,6 +3225,7 @@ function scoreOps(ops, s, actor, target) {
     } else if (op.t === 'extraAction') val += 4.5 * (op.n || 1);
     else if (op.t === 'buff') val += (op.n || 0) * 1.2;
     else if (op.t === 'mark' || op.t === 'tax' || op.t === 'noAttack' || op.t === 'noAbilities' || op.t === 'noArtifacts') val += 2.0 * count;
+    else if (op.t === 'scanMark') val += 3.0 * count;
     else if (op.t === 'purge') val += 1.0;
     else if (op.t === 'taunt') val += 3.0;
     else if (op.t === 'puppet') val += 3.5;

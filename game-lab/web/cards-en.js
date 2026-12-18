@@ -1651,7 +1651,7 @@ var CHARACTERS = [
         "target": true,
         "cancelLast": true,
         "freeAction": true,
-        "desc": "Reaction: when taking damage, cancels it; on your turn you can use it manually: choose a player who damaged you and cancel their last hit, restoring the health and shield it took (and the shield card if the shield was broken).",
+        "desc": "Reaction: when taking lethal damage, cancels it; on your turn you can use it manually: choose a player who damaged you and cancel their last hit, restoring the health and shield it took (and the shield card if the shield was broken).",
         "ops": [
           {
             "t": "cancelLast"

@@ -1667,7 +1667,7 @@ var CHARACTERS = [
         "target": true,
         "cancelLast": true,
         "freeAction": true,
-        "desc": "Reaction: when taking damage, cancels it; on your turn you can use it manually: choose a player who damaged you and cancel their last hit, restoring the health and shield it took (and the shield card if the shield was broken).",
+        "desc": "Reaction: when taking lethal damage, cancels it; on your turn you can use it manually: choose a player who damaged you and cancel their last hit, restoring the health and shield it took (and the shield card if the shield was broken).",
         "ops": [
           {
             "t": "cancelLast"
@@ -3020,7 +3020,7 @@ function tryReaction(s, victimIdx, amount, events, opts) {
     if (ab.id === 'parirovanie' && opts.directed === false) continue;
 
     /* эти две срабатывают только тогда, когда урон смертелен */
-    if ((ab.id === 'parirovanie' || ab.id === 'pyanaya') && !wouldBeLethal(v, amount, opts)) continue;
+    if ((ab.id === 'parirovanie' || ab.id === 'pyanaya' || ab.id === 'fazovyi') && !wouldBeLethal(v, amount, opts)) continue;
 
     v.mana -= ab.cost;
     v.abilities.splice(i, 1);

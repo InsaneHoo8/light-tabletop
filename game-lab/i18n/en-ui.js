@@ -321,4 +321,9 @@ export default {
   'запретительный указ: нельзя играть способности от ': 'restrictive decree: cannot play abilities costing ',
   ' и артефакты от ': ' or artifacts costing ',
   ' стоимости': ' or more',
+  'Персонаж: случайный. Нажмите Enter, чтобы сменить.': 'Character: random. Press Enter to change.',
+  'Случайный персонаж. Герой выберется случайно при начале боя.': 'Random character. The hero will be chosen randomly when the battle starts.',
+  'Выбран случайный персонаж. Герой определится при начале боя.': 'Random character selected. The hero will be determined when the battle starts.',
+  'Выбор отменён. Остаётся случайный персонаж.': 'Selection cancelled. Keeping the random character.',
+  'Случайный персонаж — герой выберется при начале боя.': 'Random character — the hero will be chosen when the battle starts.',
 };

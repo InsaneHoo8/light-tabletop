@@ -185,6 +185,9 @@
   var chosenIndex = 0;      
   var candidateIndex = 0;   
   var listOpen = false;
+  var RANDOM_INDEX = D.CHARACTERS.length;
+  var RANDOM_DESC = 'Random character. The hero will be chosen randomly when the battle starts.';
+  var RANDOM_BUTTON = 'Random character — the hero will be chosen when the battle starts.';
 
   function shortLine(c) {
     return c.full + '. ' + c.hp + ' health, damage ' + c.dmg + ', energy ' + c.mana +
@@ -199,8 +202,12 @@
   }
 
   function updateToggleText() {
-    var c = D.CHARACTERS[chosenIndex];
-    el.charToggle.textContent = 'Character: ' + c.full + '. Press Enter to change.';
+    if (chosenIndex === RANDOM_INDEX) {
+      el.charToggle.textContent = 'Character: random. Press Enter to change.';
+    } else {
+      var c = D.CHARACTERS[chosenIndex];
+      el.charToggle.textContent = 'Character: ' + c.full + '. Press Enter to change.';
+    }
     el.charToggle.setAttribute('aria-expanded', listOpen ? 'true' : 'false');
   }
 
@@ -223,12 +230,24 @@
     el.charList.hidden = true;
     el.charToggle.setAttribute('aria-expanded', 'false');
     updateToggleText();
-    el.charInfo.textContent = fullLine(D.CHARACTERS[chosenIndex]);
+    if (chosenIndex === RANDOM_INDEX) {
+      el.charInfo.textContent = RANDOM_DESC;
+    } else {
+      el.charInfo.textContent = fullLine(D.CHARACTERS[chosenIndex]);
+    }
     el.charToggle.focus();
     if (confirm) {
-      say('Selected ' + D.CHARACTERS[chosenIndex].full + '. ' + D.CHARACTERS[chosenIndex].passive);
+      if (chosenIndex === RANDOM_INDEX) {
+        say('Random character selected. The hero will be determined when the battle starts.');
+      } else {
+        say('Selected ' + D.CHARACTERS[chosenIndex].full + '. ' + D.CHARACTERS[chosenIndex].passive);
+      }
     } else {
-      say('Selection cancelled. Keeping ' + D.CHARACTERS[chosenIndex].full + '.');
+      if (chosenIndex === RANDOM_INDEX) {
+        say('Selection cancelled. Keeping the random character.');
+      } else {
+        say('Selection cancelled. Keeping ' + D.CHARACTERS[chosenIndex].full + '.');
+      }
     }
   }
 
@@ -243,6 +262,11 @@
   function setCandidate(index, quiet) {
     candidateIndex = index;
     markCandidate();
+    if (index === RANDOM_INDEX) {
+      el.charInfo.textContent = RANDOM_DESC;
+      if (!quiet) say(RANDOM_DESC);
+      return;
+    }
     var c = D.CHARACTERS[index];
     el.charInfo.textContent = fullLine(c);
     if (!quiet) say(fullLine(c));
@@ -274,6 +298,24 @@
       el.charList.appendChild(btn);
     });
 
+    var rndBtn = document.createElement('button');
+    rndBtn.type = 'button';
+    rndBtn.className = 'char';
+    rndBtn.setAttribute('role', 'radio');
+    rndBtn.setAttribute('aria-checked', 'false');
+    rndBtn.textContent = RANDOM_BUTTON;
+    rndBtn.dataset.index = String(RANDOM_INDEX);
+    rndBtn.addEventListener('click', function () {
+      setCandidate(RANDOM_INDEX, true);
+      closeList(true);
+    });
+    rndBtn.addEventListener('mouseover', function () {
+      if (!listOpen || candidateIndex === RANDOM_INDEX) return;
+      if (document.activeElement !== rndBtn) rndBtn.focus();
+      setCandidate(RANDOM_INDEX);
+    });
+    el.charList.appendChild(rndBtn);
+
     el.charList.hidden = true;
     updateToggleText();
     el.charInfo.textContent = fullLine(D.CHARACTERS[0]);
@@ -285,11 +327,16 @@
 
   function startGame() {
     var idx = selectedIndex();
-    var myChar = D.CHARACTERS[idx];
+    var seed = Math.floor(Math.random() * 1000000);
+    var myChar;
+    if (idx === RANDOM_INDEX) {
+      myChar = D.CHARACTERS[Math.floor(Math.random() * D.CHARACTERS.length)];
+    } else {
+      myChar = D.CHARACTERS[idx];
+    }
 
     
     var others = D.CHARACTERS.filter(function (c) { return c.id !== myChar.id; });
-    var seed = Math.floor(Math.random() * 1000000);
 
     var botsLine = shuffleIds(others, seed).slice(0, 3);
     var seat = Math.floor(Math.random() * 4);
@@ -316,8 +363,20 @@
   
   var drafting = false;
 
+  function currentCharacterDef() {
+    if (state && state.players && state.players[human]) {
+      var cid = state.players[human].charId;
+      for (var ci = 0; ci < D.CHARACTERS.length; ci++) {
+        if (D.CHARACTERS[ci].id === cid) return D.CHARACTERS[ci];
+      }
+    }
+    if (chosenIndex === RANDOM_INDEX) return null;
+    return D.CHARACTERS[chosenIndex] || null;
+  }
+
   function showMyCharacter() {
-    var c = D.CHARACTERS[chosenIndex];
+    var c = currentCharacterDef();
+    if (!c) return;
     var line = document.getElementById('my-character');
     if (!line) return;
     line.textContent = 'You play as ' + c.full + '. Health ' + c.hp + ', normal attack damage ' +
@@ -696,7 +755,8 @@
       parts.push('Neighbors: left ' + state.players[nbS[0]].name + ', right ' + state.players[nbS[1]].name);
     }
     parts.push('A normal attack deals ' + p.dmg + ' damage');
-    parts.push('Your passive: ' + D.CHARACTERS[chosenIndex].passive);
+    var myDef = currentCharacterDef();
+    parts.push('Your passive: ' + (myDef ? myDef.passive : ''));
     parts.push('Abilities in hand: ' + (p.abilities.length ? p.abilities.map(function (a) { return a.name; }).join(', ') : 'empty'));
     parts.push('Abilities by pile: fresh pool ' + p.pool.length + ', old discard ' + p.oldDiscard.length +
       ', new discard ' + p.newDiscard.length + '. Exchange returns from the fresh pool, and when it is empty from the old discard; the new discard cannot be used');
@@ -1605,9 +1665,11 @@
     }
 
     if (key === 'p' && state) {
-      var myCharP = D.CHARACTERS[chosenIndex];
-      say('You play as ' + myCharP.full + '. Passive: ' + myCharP.passive +
-        ' Shield capacity ' + (myCharP.shieldCap || 5) + '.');
+      var myCharP = currentCharacterDef();
+      if (myCharP) {
+        say('You play as ' + myCharP.full + '. Passive: ' + myCharP.passive +
+          ' Shield capacity ' + (myCharP.shieldCap || 5) + '.');
+      }
       return;
     }
 

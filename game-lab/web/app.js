@@ -228,6 +228,9 @@
   var chosenIndex = 0;      /* закреплённый выбор */
   var candidateIndex = 0;   /* тот, что сейчас проговаривается в открытом списке */
   var listOpen = false;
+  var RANDOM_INDEX = D.CHARACTERS.length;
+  var RANDOM_DESC = 'Случайный персонаж. Герой выберется случайно при начале боя.';
+  var RANDOM_BUTTON = 'Случайный персонаж — герой выберется при начале боя.';
 
   function shortLine(c) {
     return c.full + '. ' + c.hp + ' здоровья, урон ' + c.dmg + ', энергия ' + c.mana +
@@ -242,8 +245,12 @@
   }
 
   function updateToggleText() {
-    var c = D.CHARACTERS[chosenIndex];
-    el.charToggle.textContent = 'Персонаж: ' + c.full + '. Нажмите Enter, чтобы сменить.';
+    if (chosenIndex === RANDOM_INDEX) {
+      el.charToggle.textContent = 'Персонаж: случайный. Нажмите Enter, чтобы сменить.';
+    } else {
+      var c = D.CHARACTERS[chosenIndex];
+      el.charToggle.textContent = 'Персонаж: ' + c.full + '. Нажмите Enter, чтобы сменить.';
+    }
     el.charToggle.setAttribute('aria-expanded', listOpen ? 'true' : 'false');
   }
 
@@ -266,12 +273,24 @@
     el.charList.hidden = true;
     el.charToggle.setAttribute('aria-expanded', 'false');
     updateToggleText();
-    el.charInfo.textContent = fullLine(D.CHARACTERS[chosenIndex]);
+    if (chosenIndex === RANDOM_INDEX) {
+      el.charInfo.textContent = RANDOM_DESC;
+    } else {
+      el.charInfo.textContent = fullLine(D.CHARACTERS[chosenIndex]);
+    }
     el.charToggle.focus();
     if (confirm) {
-      say('Выбран ' + D.CHARACTERS[chosenIndex].full + '. ' + D.CHARACTERS[chosenIndex].passive);
+      if (chosenIndex === RANDOM_INDEX) {
+        say('Выбран случайный персонаж. Герой определится при начале боя.');
+      } else {
+        say('Выбран ' + D.CHARACTERS[chosenIndex].full + '. ' + D.CHARACTERS[chosenIndex].passive);
+      }
     } else {
-      say('Выбор отменён. Остаётся ' + D.CHARACTERS[chosenIndex].full + '.');
+      if (chosenIndex === RANDOM_INDEX) {
+        say('Выбор отменён. Остаётся случайный персонаж.');
+      } else {
+        say('Выбор отменён. Остаётся ' + D.CHARACTERS[chosenIndex].full + '.');
+      }
     }
   }
 
@@ -286,6 +305,11 @@
   function setCandidate(index, quiet) {
     candidateIndex = index;
     markCandidate();
+    if (index === RANDOM_INDEX) {
+      el.charInfo.textContent = RANDOM_DESC;
+      if (!quiet) say(RANDOM_DESC);
+      return;
+    }
     var c = D.CHARACTERS[index];
     el.charInfo.textContent = fullLine(c);
     if (!quiet) say(fullLine(c));
@@ -317,6 +341,24 @@
       el.charList.appendChild(btn);
     });
 
+    var rndBtn = document.createElement('button');
+    rndBtn.type = 'button';
+    rndBtn.className = 'char';
+    rndBtn.setAttribute('role', 'radio');
+    rndBtn.setAttribute('aria-checked', 'false');
+    rndBtn.textContent = RANDOM_BUTTON;
+    rndBtn.dataset.index = String(RANDOM_INDEX);
+    rndBtn.addEventListener('click', function () {
+      setCandidate(RANDOM_INDEX, true);
+      closeList(true);
+    });
+    rndBtn.addEventListener('mouseover', function () {
+      if (!listOpen || candidateIndex === RANDOM_INDEX) return;
+      if (document.activeElement !== rndBtn) rndBtn.focus();
+      setCandidate(RANDOM_INDEX);
+    });
+    el.charList.appendChild(rndBtn);
+
     el.charList.hidden = true;
     updateToggleText();
     el.charInfo.textContent = fullLine(D.CHARACTERS[0]);
@@ -328,11 +370,16 @@
 
   function startGame() {
     var idx = selectedIndex();
-    var myChar = D.CHARACTERS[idx];
+    var seed = Math.floor(Math.random() * 1000000);
+    var myChar;
+    if (idx === RANDOM_INDEX) {
+      myChar = D.CHARACTERS[Math.floor(Math.random() * D.CHARACTERS.length)];
+    } else {
+      myChar = D.CHARACTERS[idx];
+    }
 
     /* место за столом случайное: вы не всегда ходите первым */
     var others = D.CHARACTERS.filter(function (c) { return c.id !== myChar.id; });
-    var seed = Math.floor(Math.random() * 1000000);
 
     var botsLine = shuffleIds(others, seed).slice(0, 3);
     var seat = Math.floor(Math.random() * 4);
@@ -359,8 +406,20 @@
   /* ---------- сбор руки ---------- */
   var drafting = false;
 
+  function currentCharacterDef() {
+    if (state && state.players && state.players[human]) {
+      var cid = state.players[human].charId;
+      for (var ci = 0; ci < D.CHARACTERS.length; ci++) {
+        if (D.CHARACTERS[ci].id === cid) return D.CHARACTERS[ci];
+      }
+    }
+    if (chosenIndex === RANDOM_INDEX) return null;
+    return D.CHARACTERS[chosenIndex] || null;
+  }
+
   function showMyCharacter() {
-    var c = D.CHARACTERS[chosenIndex];
+    var c = currentCharacterDef();
+    if (!c) return;
     var line = document.getElementById('my-character');
     if (!line) return;
     line.textContent = 'Вы играете за ' + c.full + '. Здоровье ' + c.hp + ', урон обычной атаки ' +
@@ -739,7 +798,8 @@
       parts.push('Соседи: слева ' + state.players[nbS[0]].name + ', справа ' + state.players[nbS[1]].name);
     }
     parts.push('Обычная атака наносит ' + p.dmg + ' урона');
-    parts.push('Ваша пассивка: ' + D.CHARACTERS[chosenIndex].passive);
+    var myDef = currentCharacterDef();
+    parts.push('Ваша пассивка: ' + (myDef ? myDef.passive : ''));
     parts.push('В руке способности: ' + (p.abilities.length ? p.abilities.map(function (a) { return a.name; }).join(', ') : 'пусто'));
     parts.push('Способности по пулам: свежий пул ' + p.pool.length + ', старый сброс ' + p.oldDiscard.length +
       ', новый сброс ' + p.newDiscard.length + '. Обмен возвращает из свежего пула, а когда он пуст — из старого сброса; из нового сброса нельзя');
@@ -1649,9 +1709,11 @@
     }
 
     if (key === 'p' && state) {
-      var myCharP = D.CHARACTERS[chosenIndex];
-      say('Вы играете за ' + myCharP.full + '. Пассивка: ' + myCharP.passive +
-        ' Ёмкость щита ' + (myCharP.shieldCap || 5) + '.');
+      var myCharP = currentCharacterDef();
+      if (myCharP) {
+        say('Вы играете за ' + myCharP.full + '. Пассивка: ' + myCharP.passive +
+          ' Ёмкость щита ' + (myCharP.shieldCap || 5) + '.');
+      }
       return;
     }
 

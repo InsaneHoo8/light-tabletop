@@ -64,6 +64,7 @@
     game: document.getElementById('game'),
     turnInfo: document.getElementById('turn-info'),
     orderInfo: document.getElementById('order-info'),
+    neighborsInfo: document.getElementById('neighbors-info'),
     turnHeading: document.getElementById('turn-h'),
     actions: document.getElementById('actions'),
     options: document.getElementById('options'),
@@ -542,14 +543,18 @@
   }
 
   function orderInfoText() {
-    var text = orderText();
+    return orderText();
+  }
+
+  function neighborsInfoText() {
     var nb = E.neighbors(state, human);
     if (nb.length === 2) {
-      text += 'Соседи: слева ' + state.players[nb[0]].name + ', справа ' + state.players[nb[1]].name + '.';
-    } else if (nb.length === 1) {
-      text += 'Сосед: ' + state.players[nb[0]].name + '.';
+      return 'Соседи: слева ' + state.players[nb[0]].name + ', справа ' + state.players[nb[1]].name + '.';
     }
-    return text;
+    if (nb.length === 1) {
+      return 'Сосед: ' + state.players[nb[0]].name + '.';
+    }
+    return '';
   }
 
   function render() {
@@ -565,6 +570,16 @@
       } else {
         el.orderInfo.hidden = true;
         el.orderInfo.textContent = '';
+      }
+    }
+
+    if (el.neighborsInfo) {
+      if (state.phase === 'main') {
+        el.neighborsInfo.hidden = false;
+        el.neighborsInfo.textContent = neighborsInfoText();
+      } else {
+        el.neighborsInfo.hidden = true;
+        el.neighborsInfo.textContent = '';
       }
     }
 

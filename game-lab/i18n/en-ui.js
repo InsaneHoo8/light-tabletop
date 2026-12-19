@@ -316,4 +316,9 @@ export default {
   ', здоровье ': ', health ',
   'нельзя обычной атакой бить ': 'cannot attack with a normal attack: ',
   'Бить некого: других соседей нет.': 'No one to hit: no other neighbors.',
+  'нельзя применять артефакты': 'cannot use artifacts',
+  'санкции': 'sanctions',
+  'запретительный указ: нельзя играть способности от ': 'restrictive decree: cannot play abilities costing ',
+  ' и артефакты от ': ' or artifacts costing ',
+  ' стоимости': ' or more',
 };

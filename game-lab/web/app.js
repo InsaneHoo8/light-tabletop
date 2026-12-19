@@ -651,9 +651,15 @@
     if (q.noAttack > 0) list.push('запрет обычной атаки' + (q.noAttackBy ? ' — ' + q.noAttackBy : ''));
     if (q.noAttackAt !== null && q.noAttackAt !== undefined) list.push('нельзя обычной атакой бить ' + state.players[q.noAttackAt].name);
     if (q.noAbilities > 0) list.push('запрет способностей' + (q.noAbilitiesBy ? ' — ' + q.noAbilitiesBy : ''));
-    if (q.noArtifacts > 0) list.push('запрет артефактов' + (q.noArtifactsBy ? ' — ' + q.noArtifactsBy : ''));
-    if (q.noTakeArtifacts > 0) list.push('нельзя брать артефакты из колоды');
+    if (q.noArtifacts > 0 || q.noTakeArtifacts > 0) {
+      var naParts = [];
+      if (q.noArtifacts > 0) naParts.push('нельзя применять артефакты');
+      if (q.noTakeArtifacts > 0) naParts.push('нельзя брать артефакты из колоды');
+      var naSrc = q.noArtifactsBy || q.noTakeArtifactsBy || '';
+      list.push((naSrc || 'санкции') + ': ' + naParts.join(', '));
+    }
     if (q.tax > 0) list.push('карты дороже на ' + q.tax);
+    if (state.forbidAbilityMin || state.forbidArtifactMin) list.push('запретительный указ: нельзя играть способности от ' + (state.forbidAbilityMin || 0) + ' и артефакты от ' + (state.forbidArtifactMin || 0) + ' стоимости');
     if (q.blockNext > 0) list.push('весь следующий полученный урон будет заблокирован до вашего следующего хода');
     if (q.mutated) list.push('мутация: наносит и получает на 2 меньше');
     if (q.smoke) list.push('дымовая шашка: не достать обычной атакой и способностями');

@@ -837,7 +837,10 @@ function applyOps(s, actor, ops, ctx, events) {
         break;
 
       case 'noTakeArtifacts':
-        for (var nta = 0; nta < targets.length; nta++) s.players[targets[nta]].noTakeArtifacts = 1;
+        for (var nta = 0; nta < targets.length; nta++) {
+          s.players[targets[nta]].noTakeArtifacts = 1;
+          s.players[targets[nta]].noTakeArtifactsBy = effectSource(ctx, actor);
+        }
         events.push('Запрет брать артефакты из колоды.');
         break;
 

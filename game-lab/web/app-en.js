@@ -608,9 +608,15 @@
     if (q.noAttack > 0) list.push('basic attacks banned' + (q.noAttackBy ? ' — ' + q.noAttackBy : ''));
     if (q.noAttackAt !== null && q.noAttackAt !== undefined) list.push('cannot attack with a normal attack: ' + state.players[q.noAttackAt].name);
     if (q.noAbilities > 0) list.push('abilities banned' + (q.noAbilitiesBy ? ' — ' + q.noAbilitiesBy : ''));
-    if (q.noArtifacts > 0) list.push('artifacts banned' + (q.noArtifactsBy ? ' — ' + q.noArtifactsBy : ''));
-    if (q.noTakeArtifacts > 0) list.push('cannot take artifacts from the deck');
+    if (q.noArtifacts > 0 || q.noTakeArtifacts > 0) {
+      var naParts = [];
+      if (q.noArtifacts > 0) naParts.push('cannot use artifacts');
+      if (q.noTakeArtifacts > 0) naParts.push('cannot take artifacts from the deck');
+      var naSrc = q.noArtifactsBy || q.noTakeArtifactsBy || '';
+      list.push((naSrc || 'sanctions') + ': ' + naParts.join(', '));
+    }
     if (q.tax > 0) list.push('cards cost more by ' + q.tax);
+    if (state.forbidAbilityMin || state.forbidArtifactMin) list.push('restrictive decree: cannot play abilities costing ' + (state.forbidAbilityMin || 0) + ' or artifacts costing ' + (state.forbidArtifactMin || 0) + ' or more');
     if (q.blockNext > 0) list.push('all of the next incoming damage is blocked until your next turn');
     if (q.mutated) list.push('mutation: deals and takes 2 less');
     if (q.smoke) list.push('smoke bomb: cannot be hit by basic attacks or abilities');

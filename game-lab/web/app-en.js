@@ -663,6 +663,10 @@
       (q.auditOwner !== null && q.auditOwner !== undefined ? state.players[q.auditOwner].name : 'Mirai') + ' +' + q.auditBonus);
     if (q.scanOwner !== null && q.scanOwner !== undefined) list.push('analytical scan (applied by ' + state.players[q.scanOwner].name + ')');
     if (q.scanBonusTarget !== null && q.scanBonusTarget !== undefined) list.push('bonus action against ' + state.players[q.scanBonusTarget].name);
+    if (q.antiPending) list.push('anti-sandwich: a buff can be chosen on your next turn');
+    if (q.antiChoicePending) list.push('anti-sandwich: choose a buff');
+    if (q.antiDamage > 0) list.push('anti-sandwich: damage +' + q.antiDamage + ' this turn');
+    if (q.antiArtifacts) list.push('anti-sandwich: take 2 artifacts, artifacts cost 2 mental less this turn');
     if (q.skipNext > 0) list.push('will skip the next turn');
     if (q.noAttack > 0) list.push('basic attacks banned' + (q.noAttackBy ? ' — ' + q.noAttackBy : ''));
     if (q.noAttackAt !== null && q.noAttackAt !== undefined) list.push('cannot attack with a normal attack: ' + state.players[q.noAttackAt].name);
@@ -937,13 +941,15 @@
       (state.pendingChoice && state.pendingChoice.target === human) ||
       (state.pendingSkip && state.pendingSkip.idx === human) ||
       (state.pendingPsyhoz && state.pendingPsyhoz.actor === human) ||
-      (state.pendingPyanaya && state.pendingPyanaya.actor === human)
+      (state.pendingPyanaya && state.pendingPyanaya.actor === human) ||
+      (state.turn === human && state.players[human].antiChoicePending)
     );
   }
 
   
   function canCancelPending() {
     if (!state || !chainSnapshot) return false;
+    if (state.players[human] && state.players[human].antiChoicePending) return false;
     if (state.pendingAbility && state.pendingAbility.actor === human && state.pendingAbility.chosen > 0) return false;
     if (state.pendingDeck && state.pendingDeck.actor === human && state.pendingDeck.chosen > 0) return false;
     if (state.pendingDiscard && state.pendingDiscard.chosenIndices && state.pendingDiscard.chosenIndices.length > 0) return false;
@@ -1070,6 +1076,10 @@
       var arts = p.hand.map(function (id, i) {
         var art = E.artifactById(id);
         var price = art.world === p.world ? 0 : art.cost;
+        if (state.freeArtifacts) price = 0;
+        if (p.antiArtifacts) price = Math.max(0, price - 2);
+        if (p.charId === 'omnis' && price > 0) price = Math.max(0, price - 1);
+        if (p.charId === 'hrom' && p.shield > 0 && price > 0) price = Math.max(0, price - 1);
         return {
           label: art.name + '. Costs ' + price + ' ' + mentalAcc(price) + (art.desc ? '. ' + digits(art.desc) : ''),
           run: function () { pickArtifactTarget(art, i); }
@@ -1403,6 +1413,16 @@
           run: function () { doApply('releaseSkip', { use: false }); }
         }
       ], 'Your turn is under a skip. Play the card that removes it?', true);
+      return;
+    }
+
+    
+    if (state.turn === human && state.players[human].antiChoicePending && !step) {
+      menu([
+        { label: '+2 damage this turn', run: function () { doApply('antiChoice', { choice: 0 }); } },
+        { label: '-2 incoming damage until your next turn', run: function () { doApply('antiChoice', { choice: 1 }); } },
+        { label: 'Take 2 artifacts and artifacts cost 2 mental less this turn', run: function () { doApply('antiChoice', { choice: 2 }); } }
+      ], 'Anti-sandwich: choose a buff', true);
       return;
     }
 

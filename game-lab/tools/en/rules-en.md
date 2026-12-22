@@ -103,6 +103,16 @@ Shield beyond the capacity is cut off and does not carry over.
 
 Piercing damage goes straight through the shield into health and does not consume the shield.
 
+## Anti-sandwich
+
+If three different heroes in a row deal damage to the same player (damage absorbed by shield also counts), then on their next turn that player chooses one of three buffs:
+
+- **+2 damage** during that turn.
+- **Incoming damage reduced by 2** until their next turn.
+- **Artifacts:** taking an artifact gives 2 artifacts, and artifacts cost 2 mental less during that turn.
+
+If the same player hits several times in a row, it does not count as three heroes. The streak resets at the start of the target's turn.
+
 ## Special mechanics
 
 - **Delayed damage.** A card places a debuff on the target, and the target carries it until their turn. If the target uses any card that restores health during their turn, the debuff is removed and the card goes to the discard pile. If not, at the end of their turn the target takes the debuff damage and the card goes to the discard pile.

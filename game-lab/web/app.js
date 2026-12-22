@@ -706,6 +706,10 @@
       (q.auditOwner !== null && q.auditOwner !== undefined ? state.players[q.auditOwner].name : 'Мирай') + ' +' + q.auditBonus);
     if (q.scanOwner !== null && q.scanOwner !== undefined) list.push('аналитический скан (наложил ' + state.players[q.scanOwner].name + ')');
     if (q.scanBonusTarget !== null && q.scanBonusTarget !== undefined) list.push('бонусное действие по цели ' + state.players[q.scanBonusTarget].name);
+    if (q.antiPending) list.push('анти-бутерброд: на следующем ходу можно выбрать бафф');
+    if (q.antiChoicePending) list.push('анти-бутерброд: выберите бафф');
+    if (q.antiDamage > 0) list.push('анти-бутерброд: урон +' + q.antiDamage + ' в этом ходу');
+    if (q.antiArtifacts) list.push('анти-бутерброд: возьмёте 2 артефакта, артефакты дешевле на 2 менталки в этом ходу');
     if (q.skipNext > 0) list.push('пропустит следующий ход');
     if (q.noAttack > 0) list.push('запрет обычной атаки' + (q.noAttackBy ? ' — ' + q.noAttackBy : ''));
     if (q.noAttackAt !== null && q.noAttackAt !== undefined) list.push('нельзя обычной атакой бить ' + state.players[q.noAttackAt].name);
@@ -980,13 +984,15 @@
       (state.pendingChoice && state.pendingChoice.target === human) ||
       (state.pendingSkip && state.pendingSkip.idx === human) ||
       (state.pendingPsyhoz && state.pendingPsyhoz.actor === human) ||
-      (state.pendingPyanaya && state.pendingPyanaya.actor === human)
+      (state.pendingPyanaya && state.pendingPyanaya.actor === human) ||
+      (state.turn === human && state.players[human].antiChoicePending)
     );
   }
 
   /* пока выбор не начат, его можно отменить целиком */
   function canCancelPending() {
     if (!state || !chainSnapshot) return false;
+    if (state.players[human] && state.players[human].antiChoicePending) return false;
     if (state.pendingAbility && state.pendingAbility.actor === human && state.pendingAbility.chosen > 0) return false;
     if (state.pendingDeck && state.pendingDeck.actor === human && state.pendingDeck.chosen > 0) return false;
     if (state.pendingDiscard && state.pendingDiscard.chosenIndices && state.pendingDiscard.chosenIndices.length > 0) return false;
@@ -1113,6 +1119,10 @@
       var arts = p.hand.map(function (id, i) {
         var art = E.artifactById(id);
         var price = art.world === p.world ? 0 : art.cost;
+        if (state.freeArtifacts) price = 0;
+        if (p.antiArtifacts) price = Math.max(0, price - 2);
+        if (p.charId === 'omnis' && price > 0) price = Math.max(0, price - 1);
+        if (p.charId === 'hrom' && p.shield > 0 && price > 0) price = Math.max(0, price - 1);
         return {
           label: art.name + '. Расходует ' + price + ' ' + mentalAcc(price) + (art.desc ? '. ' + digits(art.desc) : ''),
           run: function () { pickArtifactTarget(art, i); }
@@ -1446,6 +1456,16 @@
           run: function () { doApply('releaseSkip', { use: false }); }
         }
       ], 'Ваш ход под пропуском. Сыграть карту, снимающую пропуск?', true);
+      return;
+    }
+
+    /* анти-бутерброд: выбор баффа в начале хода */
+    if (state.turn === human && state.players[human].antiChoicePending && !step) {
+      menu([
+        { label: '+2 к урону на этот ход', run: function () { doApply('antiChoice', { choice: 0 }); } },
+        { label: '-2 к получаемому урону до следующего хода', run: function () { doApply('antiChoice', { choice: 1 }); } },
+        { label: 'Взять 2 артефакта и артефакты дешевле на 2 менталки на этот ход', run: function () { doApply('antiChoice', { choice: 2 }); } }
+      ], 'Анти-бутерброд: выберите бафф', true);
       return;
     }
 

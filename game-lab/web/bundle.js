@@ -539,6 +539,11 @@ function makePlayer(idx, ch, noArtifactLimit) {
     scanDelay: 0,
     scanBonusUsed: false,
     scanBonusTarget: null,
+    antiChain: [],
+    antiPending: false,
+    antiChoicePending: false,
+    antiDamage: 0,
+    antiArtifacts: false,
     lastHitBy: {},
     lastDamage: 0,
     lastAttacker: null,
@@ -657,6 +662,25 @@ function restoreCancelledHit(p, rec) {
   return { healed: healed, shield: shieldAdded, card: cardBack };
 }
 
+function noteAntiHit(s, t, attackerIdx, events) {
+  if (attackerIdx === null || attackerIdx === undefined || attackerIdx === t.idx) {
+    t.antiChain = [];
+    return;
+  }
+  if (!t.antiChain) t.antiChain = [];
+  var ch = t.antiChain;
+  if (ch.length >= 2 && ch[0] !== ch[1] && ch[0] !== attackerIdx && ch[1] !== attackerIdx) {
+    t.antiChain = [];
+    if (!t.antiPending) {
+      t.antiPending = true;
+      events.push(t.name + ': анти-бутерброд — на следующем ходу можно выбрать бафф.');
+    }
+  } else {
+    ch.push(attackerIdx);
+    if (ch.length > 2) ch.shift();
+  }
+}
+
 function damage(s, targetIdx, amount, events, opts) {
   opts = opts || {};
   var t = s.players[targetIdx];
@@ -704,6 +728,10 @@ function damage(s, targetIdx, amount, events, opts) {
   if (opts && opts.attacker !== undefined && opts.attacker !== null) {
     var atkP = s.players[opts.attacker];
     if (atkP && atkP.buffAll) dmg = dmg + atkP.buffAll;
+    if (atkP && atkP.antiDamage > 0 && opts.attacker !== targetIdx) {
+      dmg = dmg + atkP.antiDamage;
+      events.push('Анти-бутерброд: урон +' + atkP.antiDamage + '.');
+    }
   }
 
   /* Системный аудит: помеченная цель получает от Мирай на 2 больше */
@@ -782,6 +810,10 @@ function damage(s, targetIdx, amount, events, opts) {
       broke: hitShieldBroke,
       cards: hitShieldCards
     };
+  }
+  if (hitShieldLost + hitHpLost > 0) {
+    if (opts && opts.attacker !== undefined && opts.attacker !== null) noteAntiHit(s, t, opts.attacker, events);
+    else t.antiChain = [];
   }
   if (dmg <= 0) return 0;
 
@@ -2215,6 +2247,31 @@ function apply(s, actionId, picks) {
     return { ok: false, text: 'Сначала выберите, кому направить урон.' };
   }
 
+  if (actionId === 'antiChoice') {
+    if (!p.antiChoicePending) return { ok: false, text: 'Сейчас нечего выбирать.' };
+    var antiPick = Number(picks.choice);
+    if (antiPick === 0) {
+      p.antiDamage = 2;
+      events.push(p.name + ' выбирает анти-бутерброд: +2 к урону на этот ход.');
+    } else if (antiPick === 1) {
+      p.reduce = Math.max(p.reduce || 0, 2);
+      p.reduceTurns = Math.max(p.reduceTurns || 0, 1);
+      events.push(p.name + ' выбирает анти-бутерброд: получаемый урон меньше на 2 до следующего хода.');
+    } else if (antiPick === 2) {
+      p.antiArtifacts = true;
+      events.push(p.name + ' выбирает анти-бутерброд: возьмёт 2 артефакта, артефакты дешевле на 2 менталки на этот ход.');
+    } else {
+      return { ok: false, text: 'Нет такого баффа.' };
+    }
+    p.antiChoicePending = false;
+    s.events = events;
+    return { ok: true, text: events.join(' ') };
+  }
+
+  if (p.antiChoicePending && actionId !== 'releaseSkip') {
+    return { ok: false, text: 'Сначала выберите бафф анти-бутерброда.' };
+  }
+
   /* рёв: единственное допустимое действие — удар по обидчику */
   if (p.tauntDamage > 0 && p.forceAttack !== null && p.forceAttack !== undefined && p.forceAttack >= 0) {
     var tauntOwnerP = s.players[p.forceAttack];
@@ -2545,6 +2602,7 @@ function apply(s, actionId, picks) {
     var art = artifactById(cardId);
     var payMental = art.world !== p.world ? art.cost : 0;
     if (s.freeArtifacts) payMental = 0;
+    if (p.antiArtifacts) payMental = Math.max(0, payMental - 2);
     if (p.charId === 'omnis' && payMental > 0) payMental = Math.max(0, payMental - 1);
     if (p.charId === 'hrom' && p.shield > 0 && payMental > 0) payMental = Math.max(0, payMental - 1);
       if (s.forbidArtifactMin && art.cost >= s.forbidArtifactMin) return { ok: false, text: 'Артефакты такой цены запрещены.' };
@@ -2797,7 +2855,7 @@ function apply(s, actionId, picks) {
     if (p.tookArtifact) return { ok: false, text: 'Артефакт уже взят в этом ходу: можно только один.' };
     if (p.hand.length >= p.artifactLimit) return { ok: false, text: 'Рука артефактов полна: ' + p.artifactLimit + '.' };
     if (!s.deck.length) reshuffleDeck(s, events);
-    var takeCount = 1;
+    var takeCount = p.antiArtifacts ? 2 : 1;
     var gotAny = 0;
     for (var tk = 0; tk < takeCount && p.hand.length < p.artifactLimit; tk++) {
       if (!s.deck.length) reshuffleDeck(s, events);
@@ -2988,6 +3046,13 @@ function resetTurnStart(p) {
   p.skipGivenThisTurn = false;
   p.blockNext = 0;
   p.smoke = false;
+  p.antiChain = [];
+  p.antiDamage = 0;
+  p.antiArtifacts = false;
+  if (p.antiPending) {
+    p.antiPending = false;
+    p.antiChoicePending = true;
+  }
   if (p.restrictTarget !== null) p.restrictArmed = true;
   if (p.noAttackAt !== null && p.noAttackAt !== undefined) p.noAttackAtArmed = true;
   if (p.reduceTurns > 0) {
@@ -3038,6 +3103,8 @@ function endTurn(s, events) {
   p.forceAttack = null;
   p.forceNot = null;
   p.scanBonusTarget = null;
+  p.antiDamage = 0;
+  p.antiArtifacts = false;
   p.tauntDamage = 0;
   p.tauntFrom = null;
   /* запреты снимаются в начале следующего хода того, кто их поставил */
@@ -3419,6 +3486,7 @@ function candidates(s, p) {
   for (var k = 0; k < p.hand.length; k++) {
     var art = artifactById(p.hand[k]);
     var pay = art.world !== p.world ? art.cost : 0;
+    if (p.antiArtifacts) pay = Math.max(0, pay - 2);
 
     /* обмен не требует менталки и не заканчивает ход: его стоит рассмотреть всегда */
     var manaGap = p.maxMana - p.mana;
@@ -3612,9 +3680,23 @@ function comboMove(s, p) {
   return null;
 }
 
+function chooseAntiBuff(s, p) {
+  if (p.style === 'hoarder' || p.style === 'hoarder3' || p.style === 'cycle5') return 2;
+  if (p.style === 'aggro') return 0;
+  if (p.style === 'caution') return 1;
+  if (p.style === 'random') return Math.floor(rand(s) * 3) % 3;
+  if (p.hp <= p.maxHp / 2) return 1;
+  if (p.noTakeArtifacts === 0 && (s.deck.length || s.oldDiscard.length || s.newDiscard.length)) return 2;
+  return 0;
+}
+
 function botMove(s, noise) {
   if (s.phase !== 'main') return null;
   var p = me(s);
+
+  if (p.antiChoicePending) {
+    return { action: 'antiChoice', picks: { choice: chooseAntiBuff(s, p) }, score: 100 };
+  }
 
   /* бот всегда берёт бесплатный артефакт перед своим действием */
   var tauntBlocks = p.tauntDamage > 0 && p.forceAttack !== null && p.forceAttack !== undefined &&

@@ -2296,15 +2296,16 @@ function apply(s, actionId, picks) {
 
     /* нужно взять ещё? показываем оставшиеся верхние карты */
     var takenCount = (pdDeck.chosen || 0) + 1;
-    if (takenCount < pdDeck.take) {
+    var remainingCD = s.deck.slice(0, pdDeck.cards.length - 1);
+    if (takenCount < pdDeck.take && remainingCD.length > 0) {
       s.pendingDeck = {
         actor: pdDeck.actor,
-        cards: s.deck.slice(0, pdDeck.cards.length - 1),
+        cards: remainingCD,
         take: pdDeck.take,
         chosen: takenCount,
         name: pdDeck.name
       };
-    } else {
+    } else if (remainingCD.length > 0) {
       events.push('Остальные карты вернулись в колоду.');
     }
   } else if (actionId === 'castChoice') {

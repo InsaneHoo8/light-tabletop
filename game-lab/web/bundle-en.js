@@ -1679,12 +1679,12 @@ var CHARACTERS = [
         "id": "turel",
         "name": "Plasma Turret",
         "cost": 3,
-        "desc": "Deals 3 damage to both neighbours",
+        "desc": "Deals 5 damage to both neighbours",
         "ops": [
           {
             "t": "dmg",
             "who": "neighbors",
-            "n": 3
+            "n": 5
           }
         ]
       },

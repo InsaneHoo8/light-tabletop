@@ -187,7 +187,7 @@ var CHARACTERS = [
       { id: 'peregruzka', name: 'Перегрузка систем', cost: 2, target: true, freeAction: true, desc: 'не расходует действие; цель пропускает свой следующий ход', ops: [{ t: 'skip', who: 'target' }] },
       { id: 'pereliv', name: 'Энергетический перелив', cost: 0, freeAction: true, desc: 'не расходует действие; две менталки в три энергии или две энергии в три менталки', modes: [{ label: 'менталка в энергию', cost: 0, ops: [{ t: 'mental', who: 'self', n: -2 }, { t: 'energy', who: 'self', n: 3 }] }, { label: 'энергия в менталку', cost: 0, ops: [{ t: 'energy', who: 'self', n: -2 }, { t: 'mental', who: 'self', n: 3 }] }] },
       { id: 'fazovyi', name: 'Фазовый сдвиг', cost: 2, reaction: true, manual: true, target: true, cancelLast: true, freeAction: true, desc: 'не расходует действие; при смертельном уроне срабатывает само и отменяет его, а в свой ход можно применить вручную: выбирает игрока, который наносил вам урон, и отменяет его последний урон: восстанавливает здоровье и щит, потраченные этим уроном (и карту щита, если щит был разрушен)', ops: [{ t: 'cancelLast' }] },
-      { id: 'turel', name: 'Плазменная турель', cost: 3, desc: 'по три урона обоим соседям', ops: [{ t: 'dmg', who: 'neighbors', n: 3 }] },
+      { id: 'turel', name: 'Плазменная турель', cost: 3, desc: 'по пять урона обоим соседям', ops: [{ t: 'dmg', who: 'neighbors', n: 5 }] },
       { id: 'veroyatnosti', name: 'Вычисление вероятностей', cost: 1, freeAction: true, desc: 'не расходует действие; смотрит три верхние карты колоды артефактов и берёт две, третья остаётся в колоде', ops: [{ t: 'chooseFromDeck', n: 3, take: 2 }] }
     ]
   },

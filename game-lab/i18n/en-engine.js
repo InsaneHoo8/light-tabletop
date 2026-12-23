@@ -6,6 +6,7 @@
 
 export default {
   rules: [
+    [/^Хмельный барьер срабатывает\.$/, 'Drunken Barrier triggers.'],
     [/^(.+) забирает (\d+) здоровья у (.+)\.$/, '$1 drains $2 health from $3.'],
     [/^(.+) восстанавливает (\d+) здоровья\.$/, '$1 restores $2 health.'],
 

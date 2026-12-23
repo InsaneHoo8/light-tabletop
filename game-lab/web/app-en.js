@@ -652,6 +652,7 @@
     var list = [];
 
     if (q.shield > 0) list.push('shield ' + q.shield + ' of ' + q.shieldCap);
+    if (q.retal > 0) list.push('drunken barrier: a directed attack against you deals ' + q.retal + ' damage');
     if (q.buff > 0) list.push('damage +' + q.buff);
     if (q.buffAll > 0) list.push('damage +' + q.buffAll + ' to everyone');
     if (q.reduce > 0) list.push('incoming damage reduced by ' + q.reduce);

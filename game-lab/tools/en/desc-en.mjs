@@ -79,6 +79,9 @@ function opText(op) {
       return `steals up to ${NUM(n)} mental from the target`;
 
     case 'shield':
+      if (op.retal) {
+        return 'gives ' + NUM(n) + ' shield until broken; while it holds, a directed attack against you deals ' + NUM(op.retal) + ' damage to the attacker (area damage does not trigger it)';
+      }
       if (op.lessIfFewArtifacts !== undefined) {
         const need = op.richAt || 1;
         return `gives ${NUM(n)} shield if holding ${NUM(need)} ${ART(need)} or more, otherwise ${NUM(op.lessIfFewArtifacts)}`;

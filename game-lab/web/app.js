@@ -695,6 +695,7 @@
     var list = [];
 
     if (q.shield > 0) list.push('щит ' + q.shield + ' из ' + q.shieldCap);
+    if (q.retal > 0) list.push('хмельной барьер: направленная атака по вам наносит атакующему ' + q.retal + ' урона');
     if (q.buff > 0) list.push('урон +' + q.buff);
     if (q.buffAll > 0) list.push('урон +' + q.buffAll + ' всем');
     if (q.reduce > 0) list.push('получаемый урон уменьшен на ' + q.reduce);

@@ -84,7 +84,7 @@ var CHARACTERS = [
     text: 'Боря Заливной — маг-самоучка из грязных переулков, открывший тайны высшей магии на дне дешевых бутылок. Законы физики и здравого смысла бессильны перед его заплетающимися ногами и взрывоопасным дыханием.',
     abilities: [
       { id: 'peregar', name: 'Огненный перегар', cost: 2, target: true, desc: 'наносит 3 урона цели, а в начале её следующего хода наносит ещё 2 урона', ops: [{ t: 'dmg', who: 'target', n: 3 }, { t: 'dot', who: 'target', n: 2 }] },
-      { id: 'barrier', name: 'Хмельной барьер', cost: 2, desc: 'пять щита; пока он держится, при получении урона любая цель получает один урон', ops: [{ t: 'shield', n: 5, retal: 1 }] },
+      { id: 'barrier', name: 'Хмельной барьер', cost: 2, desc: 'пять щита; пока щит держится, каждый, кто направленно атакует Борю обычной атакой, способностью или артефактом, получает 1 урона; аое-урон не действует', ops: [{ t: 'shield', n: 5, retal: 1 }] },
       { id: 'zakuska', name: 'Закуска', cost: 1, needArtifacts: 2, chooseDiscard: true, chooseDiscardCount: 2, freeAction: true, desc: 'не расходует действие; выберите и сбросьте 2 артефакта: лечит 5 здоровья и 2 менталки', ops: [{ t: 'discardArtifact', who: 'self', n: 2 }, { t: 'heal', who: 'self', n: 5 }, { t: 'mental', who: 'self', n: 2 }] },
       { id: 'pyanaya', name: 'Пьяная траектория', cost: 2, reaction: true, manual: true, target: true, reflectLast: true, freeAction: true, desc: 'не расходует действие; при смертельном уроне срабатывает само и отменяет его, а в свой ход можно применить вручную: выбирает, чей последний урон вернуть, восстанавливает здоровье и щит, потраченные этим уроном (и карту щита, если щит был разрушен), и направляет весь урон в выбранную цель, кроме автора урона', ops: [{ t: 'reflectLast' }] },
       { id: 'tost', name: 'Тост за здравие', cost: 2, target: true, desc: 'четыре здоровья себе и два выбранному игроку', ops: [{ t: 'heal', who: 'self', n: 4 }, { t: 'heal', who: 'target', n: 2 }] },
@@ -511,6 +511,7 @@ function makePlayer(idx, ch, noArtifactLimit) {
     shieldForever: false,
     shieldPunish: 0,
     shieldAllPunish: 0,
+    retal: 0,
     reduce: 0,
     reduceTurns: 0,
     reduceFromShield: false,
@@ -769,6 +770,9 @@ function damage(s, targetIdx, amount, events, opts) {
   var hitShieldLost = 0;
   var hitShieldBroke = false;
   var hitShieldCards = [];
+  var barrierArmed = !!(opts && opts.directed === true && opts.attacker !== undefined && opts.attacker !== null &&
+    opts.attacker !== targetIdx && !opts.noRetal && t.retal > 0 && t.shield > 0);
+  var barrierAmount = t.retal || 0;
   if (!opts.pierce && dmg > 0) {
     if (t.shield > 0) {
       var absorbed = Math.min(t.shield, dmg);
@@ -783,6 +787,7 @@ function damage(s, targetIdx, amount, events, opts) {
           t.shieldCards = [];
           events.push('Щит ' + t.gen + ' разрушен, карта уходит в сброс.');
         }
+        t.retal = 0;
       }
 
       if (t.shield <= 0 && t.reduceFromShield) {
@@ -821,7 +826,14 @@ function damage(s, targetIdx, amount, events, opts) {
   }
   if (hitShieldLost + hitHpLost > 0) {
     if (opts && opts.attacker !== undefined && opts.attacker !== null) noteAntiHit(s, t, opts.attacker, events);
-    else t.antiChain = [];
+    else if (!opts || !opts.noAnti) t.antiChain = [];
+  }
+  if (barrierArmed && (hitShieldLost + hitHpLost) > 0) {
+    var barrierTarget = s.players[opts.attacker];
+    if (barrierTarget && barrierTarget.alive) {
+      events.push('Хмельный барьер срабатывает.');
+      damage(s, opts.attacker, barrierAmount, events, { directed: true, noAnti: true, noRetal: true });
+    }
   }
   if (dmg <= 0) return 0;
 
@@ -1013,7 +1025,7 @@ function applyOps(s, actor, ops, ctx, events) {
         var buffMissing = useBuff();
         for (var m = 0; m < targets.length; m++) {
           var missVal = op.base + ownBonus + buffMissing;
-          damage(s, targets[m], missVal, events, { attacker: actor.idx });
+          damage(s, targets[m], missVal, events, { attacker: actor.idx, directed: op.who === 'target' });
         }
         break;
 
@@ -1023,7 +1035,7 @@ function applyOps(s, actor, ops, ctx, events) {
           var tm = s.players[targets[mm]];
           var lack = Math.max(0, tm.maxMental - tm.mental);
           var val = Math.min(op.max, lack + op.bonus) + buffMental;
-          damage(s, targets[mm], val, events, { attacker: actor.idx });
+          damage(s, targets[mm], val, events, { attacker: actor.idx, directed: op.who === 'target' });
         }
         break;
 
@@ -1033,7 +1045,7 @@ function applyOps(s, actor, ops, ctx, events) {
           var td = s.players[targets[dd]];
           var diff = td.hp - actor.hp;
           if (diff > 0) {
-            damage(s, targets[dd], Math.min(op.max, diff) + buffDiff, events, { attacker: actor.idx });
+            damage(s, targets[dd], Math.min(op.max, diff) + buffDiff, events, { attacker: actor.idx, directed: op.who === 'target' });
           }
         }
         break;
@@ -1045,7 +1057,7 @@ function applyOps(s, actor, ops, ctx, events) {
           var dbaT = s.players[targets[dba]];
           var dbaBonus = dbaT.hand.length >= op.need ? op.bonus : 0;
           events.push(dbaT.name + ': артефактов ' + dbaT.hand.length + ', урон ' + (op.base + dbaBonus) + '.');
-          damage(s, targets[dba], op.base + dbaBonus + buffArtBonus, events, { attacker: actor.idx });
+          damage(s, targets[dba], op.base + dbaBonus + buffArtBonus, events, { attacker: actor.idx, directed: op.who === 'target' });
         }
         break;
 
@@ -1055,7 +1067,7 @@ function applyOps(s, actor, ops, ctx, events) {
         for (var da = 0; da < targets.length; da++) {
           var daTarget = s.players[targets[da]];
           if (daTarget.hand.length >= op.need) {
-            damage(s, targets[da], amount + buffArt, events, { attacker: actor.idx });
+            damage(s, targets[da], amount + buffArt, events, { attacker: actor.idx, directed: op.who === 'target' });
             events.push(daTarget.name + ': артефактов ' + daTarget.hand.length + ', урона больше.');
           }
         }
@@ -1067,12 +1079,12 @@ function applyOps(s, actor, ops, ctx, events) {
           var tsb = s.players[targets[sb]];
           var breakBonus = buffBreaker;
           if (tsb.shield > 0) {
-            damage(s, targets[sb], op.through + breakBonus, events, { attacker: actor.idx, pierce: true });
+            damage(s, targets[sb], op.through + breakBonus, events, { attacker: actor.idx, pierce: true, directed: op.who === 'target' });
             tsb.shield = Math.max(0, tsb.shield - op.toShield);
             events.push('Щит ' + tsb.gen + ' срезан на ' + op.toShield + '.');
             clearShieldIfBroken(s, tsb, events, actor.idx);
           } else {
-            damage(s, targets[sb], op.plain + breakBonus, events, { attacker: actor.idx });
+            damage(s, targets[sb], op.plain + breakBonus, events, { attacker: actor.idx, directed: op.who === 'target' });
           }
         }
         break;
@@ -1099,7 +1111,7 @@ function applyOps(s, actor, ops, ctx, events) {
         for (var dh = 0; dh < targets.length; dh++) {
           var lost = Math.min(s.players[targets[dh]].hp, op.n);
           var drainHealBefore = actor.hp;
-          damage(s, targets[dh], lost, events, { attacker: actor.idx, pierce: true, drain: true });
+          damage(s, targets[dh], lost, events, { attacker: actor.idx, pierce: true, drain: true, directed: op.who === 'target' });
           actor.hp = Math.min(actor.maxHp, actor.hp + lost);
           if (actor.hp > drainHealBefore) events.push(actor.name + ' восстанавливает ' + (actor.hp - drainHealBefore) + ' здоровья.');
         }
@@ -1130,6 +1142,7 @@ function applyOps(s, actor, ops, ctx, events) {
           if (last.value === 0) cards.pop();
         }
         actor.shieldForever = true;
+        if (op.retal) actor.retal = op.retal;
         if (op.punish) actor.shieldPunish = op.punish;
         if (op.punishAll) actor.shieldAllPunish = op.punishAll;
         if (op.reduce) {
@@ -1321,7 +1334,7 @@ function applyOps(s, actor, ops, ctx, events) {
             hadSomething = true;
           }
           if (!hadSomething) {
-            damage(s, targets[dod], op.n, events, { attacker: actor.idx });
+            damage(s, targets[dod], op.n, events, { attacker: actor.idx, directed: op.who === 'target' });
           }
         }
         break;
@@ -1664,7 +1677,7 @@ function applyOps(s, actor, ops, ctx, events) {
           : pickWeakest(s, actor.idx, targets[0]);
         if (victim !== null) {
           events.push(s.players[targets[0]].name + ' бьёт ' + s.players[victim].name + '.');
-          damage(s, victim, s.players[targets[0]].dmg + (op.bonus || 0), events, { attacker: targets[0] });
+          damage(s, victim, s.players[targets[0]].dmg + (op.bonus || 0), events, { attacker: targets[0], directed: true });
         }
         break;
 
@@ -2013,6 +2026,7 @@ function clearShieldIfBroken(s, t, events, attackerIdx) {
     t.shieldCards = [];
     events.push('Щит ' + t.gen + ' разрушен, карта уходит в сброс.');
   }
+  t.retal = 0;
   if (t.reduceFromShield) {
     t.reduce = 0;
     t.reduceTurns = 0;

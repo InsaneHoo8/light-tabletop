@@ -532,7 +532,7 @@ var CHARACTERS = [
         "id": "barrier",
         "name": "Boozy Barrier",
         "cost": 2,
-        "desc": "Gives 5 shield until broken",
+        "desc": "Gives 5 shield until broken; while it holds, a directed attack against you deals 1 damage to the attacker (area damage does not trigger it)",
         "ops": [
           {
             "t": "shield",

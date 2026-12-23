@@ -63,6 +63,9 @@ function opText(op) {
     case 'stealMental':
       return `крадёт у цели до ${ACC(n)} менталки`;
     case 'shield':
+      if (op.retal) {
+        return 'даёт ' + NUM(n) + ' щита до разрушения; пока щит держится, направленная атака по вам наносит атакующему ' + NUM(op.retal) + ' урона (аое-урон не действует)';
+      }
       if (op.lessIfFewArtifacts !== undefined) {
         const need = op.richAt || 1;
         return `даёт ${NUM(n)} щита, если в руке ${NUM(need)} ${ART(need)} или больше, иначе ${NUM(op.lessIfFewArtifacts)}`;

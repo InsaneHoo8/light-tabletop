@@ -336,4 +336,5 @@ export default {
   ' в этом ходу': ' this turn',
   'анти-бутерброд: возьмёте 2 артефакта, артефакты дешевле на 2 менталки в этом ходу': 'anti-sandwich: take 2 artifacts, artifacts cost 2 mental less this turn',
   'Анти-бутерброд: урон +': 'Anti-sandwich: damage +',
+  'хмельной барьер: направленная атака по вам наносит атакующему ': 'drunken barrier: a directed attack against you deals ',
 };

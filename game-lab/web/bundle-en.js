@@ -1714,8 +1714,8 @@ var CHARACTERS = [
     "world": "space",
     "hp": 27,
     "dmg": 1,
-    "mental": 4,
-    "mana": 4,
+    "mental": 5,
+    "mana": 5,
     "handLimit": 4,
     "artifactLimit": 999,
     "passive": "Stacks up to two shield cards, up to ten points in total.",
@@ -1751,6 +1751,7 @@ var CHARACTERS = [
         "id": "protivooskol",
         "name": "Anti-Shrapnel Protocol",
         "cost": 2,
+        "freeAction": true,
         "desc": "Reduces incoming damage by 4 for 2 turn",
         "ops": [
           {
@@ -1794,7 +1795,7 @@ var CHARACTERS = [
         "id": "peregruppirovka",
         "name": "Tactical Regroup",
         "cost": 1,
-        "desc": "Clears negative effects and skips, restores 4 health",
+        "desc": "Clears negative effects and skips, restores 5 health",
         "ops": [
           {
             "t": "purge"
@@ -1802,7 +1803,7 @@ var CHARACTERS = [
           {
             "t": "heal",
             "who": "self",
-            "n": 4
+            "n": 5
           }
         ]
       },
@@ -1823,6 +1824,7 @@ var CHARACTERS = [
         "id": "reaktor",
         "name": "Dreadnought Backup Reactor",
         "cost": 0,
+        "freeAction": true,
         "desc": "Gives 3 mental, gives 3 energy",
         "ops": [
           {

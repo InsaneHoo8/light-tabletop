@@ -6,6 +6,9 @@
 
 export default {
   rules: [
+    [/^(.+) забирает (\d+) здоровья у (.+)\.$/, '$1 drains $2 health from $3.'],
+    [/^(.+) восстанавливает (\d+) здоровья\.$/, '$1 restores $2 health.'],
+
     [/^(.+): анти-бутерброд — на следующем ходу можно выбрать бафф\.$/, '$1: anti-sandwich — a buff can be chosen on their next turn.'],
     [/^(.+) выбирает анти-бутерброд: \+2 к урону на этот ход\.$/, '$1 chooses anti-sandwich: +2 damage this turn.'],
     [/^(.+) выбирает анти-бутерброд: получаемый урон меньше на 2 до следующего хода\.$/, '$1 chooses anti-sandwich: incoming damage reduced by 2 until their next turn.'],

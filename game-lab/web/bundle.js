@@ -818,7 +818,12 @@ function damage(s, targetIdx, amount, events, opts) {
   if (dmg <= 0) return 0;
 
   t.hp -= dmg;
-  events.push(t.name + ' получает ' + dmg + '. Осталось ' + Math.max(0, t.hp) + ' из ' + t.maxHp + '.');
+  if (opts && opts.drain) {
+    var drainName = s.players[opts.attacker] ? s.players[opts.attacker].name : '';
+    events.push(drainName + ' забирает ' + dmg + ' здоровья у ' + t.gen + '. Осталось ' + Math.max(0, t.hp) + ' из ' + t.maxHp + '.');
+  } else {
+    events.push(t.name + ' получает ' + dmg + '. Осталось ' + Math.max(0, t.hp) + ' из ' + t.maxHp + '.');
+  }
 
   t.lastDamage = dmg;
   t.lastAttacker = opts && opts.attacker !== undefined ? opts.attacker : null;
@@ -1085,8 +1090,10 @@ function applyOps(s, actor, ops, ctx, events) {
       case 'drainHp':
         for (var dh = 0; dh < targets.length; dh++) {
           var lost = Math.min(s.players[targets[dh]].hp, op.n);
-          damage(s, targets[dh], lost, events, { attacker: actor.idx, pierce: true });
+          var drainHealBefore = actor.hp;
+          damage(s, targets[dh], lost, events, { attacker: actor.idx, pierce: true, drain: true });
           actor.hp = Math.min(actor.maxHp, actor.hp + lost);
+          if (actor.hp > drainHealBefore) events.push(actor.name + ' восстанавливает ' + (actor.hp - drainHealBefore) + ' здоровья.');
         }
         break;
 

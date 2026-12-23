@@ -337,4 +337,11 @@ export default {
   'анти-бутерброд: возьмёте 2 артефакта, артефакты дешевле на 2 менталки в этом ходу': 'anti-sandwich: take 2 artifacts, artifacts cost 2 mental less this turn',
   'Анти-бутерброд: урон +': 'Anti-sandwich: damage +',
   'хмельной барьер: направленная атака по вам наносит атакующему ': 'drunken barrier: a directed attack against you deals ',
+  'Игроков за столом': 'Players at the table',
+  '3 игрока': '3 players',
+  '4 игрока': '4 players',
+  '5 игроков': '5 players',
+  '6 игроков': '6 players',
+  '. Игроков за столом: ': '. Players at the table: ',
+  '. Клавиша S — состояние стола, H — помощь.': '. Key S — table state, H — help.',
 };

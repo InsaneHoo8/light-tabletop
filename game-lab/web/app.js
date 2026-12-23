@@ -182,7 +182,8 @@
     var data = loadSave();
     if (!data) { say('Сохранённой партии нет.'); return; }
 
-    state = E.newGame({ count: 4, seed: data.seed, chars: data.chars, fairBots: true, humanIdx: data.seat === undefined ? 0 : data.seat });
+    var savedCount = data.chars && data.chars.length ? data.chars.length : 4;
+    state = E.newGame({ count: savedCount, seed: data.seed, chars: data.chars, fairBots: true, humanIdx: data.seat === undefined ? 0 : data.seat });
     human = data.seat === undefined ? 0 : data.seat;
 
     seedUsed = data.seed;
@@ -224,6 +225,13 @@
   }
 
   /* ---------- старт ---------- */
+
+  function selectedPlayerCount() {
+    var checked = document.querySelector('input[name="player-count"]:checked');
+    var count = checked ? Number(checked.value) : 4;
+    if (!count || count < 3 || count > 6) count = 4;
+    return count;
+  }
 
   var chosenIndex = 0;      /* закреплённый выбор */
   var candidateIndex = 0;   /* тот, что сейчас проговаривается в открытом списке */
@@ -370,6 +378,7 @@
 
   function startGame() {
     var idx = selectedIndex();
+    var count = selectedPlayerCount();
     var seed = Math.floor(Math.random() * 1000000);
     var myChar;
     if (idx === RANDOM_INDEX) {
@@ -381,12 +390,12 @@
     /* место за столом случайное: вы не всегда ходите первым */
     var others = D.CHARACTERS.filter(function (c) { return c.id !== myChar.id; });
 
-    var botsLine = shuffleIds(others, seed).slice(0, 3);
-    var seat = Math.floor(Math.random() * 4);
+    var botsLine = shuffleIds(others, seed).slice(0, count - 1);
+    var seat = Math.floor(Math.random() * count);
     var lineup = botsLine.slice();
     lineup.splice(seat, 0, myChar.id);
 
-    state = E.newGame({ count: 4, seed: seed, chars: lineup, fairBots: true, humanIdx: seat });
+    state = E.newGame({ count: count, seed: seed, chars: lineup, fairBots: true, humanIdx: seat });
     human = seat;
     seedUsed = seed;
     charsUsed = lineup;
@@ -399,7 +408,7 @@
     el.log.innerHTML = '';
     step = null;
     saidOver = false;
-    say('Сбор руки. Вы играете за ' + myChar.full + '. Против вас трое. Клавиша S — состояние стола, H — помощь.');
+    say('Сбор руки. Вы играете за ' + myChar.full + '. Игроков за столом: ' + count + '. Клавиша S — состояние стола, H — помощь.');
     beginDraft();
   }
 
@@ -429,7 +438,8 @@
 
   /* кто ходит первым, зависит от зерна партии: при восстановлении порядок тот же */
   function startSeat() {
-    return Math.abs(seedUsed || 0) % 4;
+    var cnt = state && state.players ? state.players.length : 4;
+    return Math.abs(seedUsed || 0) % cnt;
   }
 
   function applyStartSeat() {
@@ -518,7 +528,7 @@
     var removed = E.abilityById(removedId);
 
     /* пересобираем партию с тем же зерном и повторяем все выборы, кроме последнего */
-    var fresh = E.newGame({ count: 4, seed: seedUsed, chars: charsUsed, fairBots: true, humanIdx: human });
+    var fresh = E.newGame({ count: charsUsed && charsUsed.length ? charsUsed.length : 4, seed: seedUsed, chars: charsUsed, fairBots: true, humanIdx: human });
     var xi = 0;
     var guard = 0;
     while (fresh.phase === 'pick' && guard++ < 300) {

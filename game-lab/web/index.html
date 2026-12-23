@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Война за Сосиску — браузерная игра</title>
-<link rel="stylesheet" href="style.css?v=my07df72">
+<link rel="stylesheet" href="style.css?v=my09r4b1">
 </head>
 <body>
 <header>
@@ -40,6 +40,16 @@
     </fieldset>
 
     <p id="char-info" class="info" role="status" aria-live="polite"></p>
+
+    <fieldset class="opts player-count">
+      <legend>Игроков за столом</legend>
+      <p>
+        <label><input type="radio" name="player-count" value="3"> 3 игрока</label>
+        <label><input type="radio" name="player-count" value="4" checked> 4 игрока</label>
+        <label><input type="radio" name="player-count" value="5"> 5 игроков</label>
+        <label><input type="radio" name="player-count" value="6"> 6 игроков</label>
+      </p>
+    </fieldset>
 
     <fieldset class="opts">
       <legend>Настройки</legend>
@@ -131,13 +141,13 @@
     </ul>
   </section>
 
-  <script src="pages-nav.js?v=my07df72"></script>
+  <script src="pages-nav.js?v=my09r4b1"></script>
 <p id="announce" role="status" aria-live="polite" aria-atomic="true" class="visually-hidden"></p>
 </main>
 
 <noscript><p>Для игры нужен JavaScript.</p></noscript>
 
-<script src="bundle.js?v=my07df72"></script>
-<script src="app.js?v=my07df72"></script>
+<script src="bundle.js?v=my09r4b1"></script>
+<script src="app.js?v=my09r4b1"></script>
 </body>
 </html>

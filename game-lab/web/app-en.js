@@ -816,7 +816,7 @@
       });
     }
 
-    if (p.charId === 'glyuk' && !p.abilities.length && !p.passiveUsed.restore) {
+    if (p.charId === 'glyuk' && !p.abilities.some(function (ab) { return !ab.stolen; }) && !p.passiveUsed.restore) {
       list.push({
         id: 'restore',
         label: 'Return two abilities (passive, does not end your turn)',
@@ -1303,7 +1303,8 @@
       return;
     }
 
-    var handFull = p.abilities.length >= p.handLimit;
+    var nativeHand = p.abilities.filter(function (ab) { return !ab.stolen; }).length;
+    var handFull = nativeHand >= p.handLimit;
     var nextCard = p.pool.length ? p.pool[p.pool.length - 1] : (p.oldDiscard.length ? p.oldDiscard[p.oldDiscard.length - 1] : null);
     var nextFrom = p.pool.length ? 'fresh pool' : (p.oldDiscard.length ? 'old discard' : '');
 

@@ -2556,6 +2556,14 @@ function artifactById(id) {
   return null;
 }
 
+function nativeHandCount(p) {
+  var count = 0;
+  for (var nh = 0; nh < p.abilities.length; nh++) {
+    if (!p.abilities[nh].stolen) count++;
+  }
+  return count;
+}
+
 function abilityById(id) {
   for (var i = 0; i < D.CHARACTERS.length; i++) {
     var list = D.CHARACTERS[i].abilities;
@@ -2761,7 +2769,7 @@ function pickAbility(s, abilityId) {
   var idx = -1;
   for (var i = 0; i < p.pool.length; i++) if (p.pool[i].id === abilityId) { idx = i; break; }
   if (idx < 0) return { ok: false, text: 'Такой способности нет в вашем пуле.' };
-  if (p.abilities.length >= p.handLimit) return { ok: false, text: 'Рука заполнена.' };
+  if (nativeHandCount(p) >= p.handLimit) return { ok: false, text: 'Рука заполнена.' };
   var ab = p.pool.splice(idx, 1)[0];
   p.abilities.push(ab);
   s.pickIndex++;
@@ -3545,7 +3553,7 @@ function applyOps(s, actor, ops, ctx, events) {
       case 'returnAbility':
         for (var ra = 0; ra < op.n; ra++) {
           if (!actor.oldDiscard.length) break;
-          if (actor.abilities.length >= actor.handLimit) {
+          if (nativeHandCount(actor) >= actor.handLimit) {
             events.push('Рука заполнена: способности сверх лимита не возвращаются.');
             break;
           }
@@ -3557,7 +3565,7 @@ function applyOps(s, actor, ops, ctx, events) {
 
       case 'chooseAbility': {
         var cands = abilityCandidates(actor);
-        var freeSlots = actor.handLimit - actor.abilities.length;
+        var freeSlots = actor.handLimit - nativeHandCount(actor);
         var wantCount = Math.min(op.n || 1, Math.max(0, freeSlots));
 
         if (!cands.length) {
@@ -4352,7 +4360,7 @@ function nextStep(s, actionId, picks) {
         })
       };
     }
-    var canRestore = nextExchangeCard(p) !== null && p.abilities.length < p.handLimit;
+    var canRestore = nextExchangeCard(p) !== null && nativeHandCount(p) < p.handLimit;
     if (canRestore && (picks.mode === undefined || picks.mode === null)) {
       return {
         kind: 'mode',
@@ -4520,7 +4528,11 @@ function apply(s, actionId, picks) {
   }
 
   if (actionId === 'attack') {
-    if (p.noAttack > 0) return { ok: false, text: 'Обычная атака запрещена.' };
+    if (p.noAttack > 0) {
+      var forcedTauntAttack = p.tauntDamage > 0 && p.forceAttack !== null && p.forceAttack !== undefined && p.forceAttack >= 0 &&
+        picks.target !== undefined && picks.target !== null && Number(picks.target) === p.forceAttack;
+      if (!forcedTauntAttack) return { ok: false, text: 'Обычная атака запрещена.' };
+    }
     if (picks.steal) {
       if (p.charId !== 'zhulien') return { ok: false, text: 'Только Жюльен умеет красть вместо удара.' };
       var st = picks.target === undefined || picks.target === null ? null : s.players[picks.target];
@@ -4984,7 +4996,7 @@ function apply(s, actionId, picks) {
     events.push(p.name + ' берёт «' + paPick.card.name + '» из ' + paPick.sourceName + '.');
 
     pa.chosen++;
-    if (pa.chosen >= pa.take || p.abilities.length >= p.handLimit || !abilityCandidates(p, pa.excludeId).length) {
+    if (pa.chosen >= pa.take || nativeHandCount(p) >= p.handLimit || !abilityCandidates(p, pa.excludeId).length) {
       s.pendingAbility = null;
     }
   } else if (actionId === 'targetChoice') {
@@ -5025,7 +5037,7 @@ function apply(s, actionId, picks) {
     return { ok: true, text: events.join(' ') };
   } else if (actionId === 'restore') {
     if (p.charId !== 'glyuk') return { ok: false, text: 'Только Глюк умеет это.' };
-    if (p.abilities.length) return { ok: false, text: 'Рука не пуста.' };
+    if (nativeHandCount(p) > 0) return { ok: false, text: 'Рука не пуста.' };
     if (p.passiveUsed.restore) return { ok: false, text: 'Раз за ход.' };
     var got2 = 0;
     for (var r2 = 0; r2 < 2; r2++) {
@@ -5074,7 +5086,7 @@ function apply(s, actionId, picks) {
       var gainedMana = p.mana - beforeMana;
 
       var magCard = '';
-      if (p.abilities.length < p.handLimit) {
+      if (nativeHandCount(p) < p.handLimit) {
         if (p.pool.length > 0) {
           var fromPool = p.pool.pop();
           p.abilities.push(fromPool);
@@ -5094,7 +5106,7 @@ function apply(s, actionId, picks) {
     var wantAbility = picks.mode === 1;
 
     if (wantAbility) {
-      if (p.abilities.length >= p.handLimit) {
+      if (nativeHandCount(p) >= p.handLimit) {
         return { ok: false, text: 'Рука заполнена: сначала сыграйте способность, потом возвращайте.' };
       }
       var taken = null;
@@ -5697,7 +5709,7 @@ function candidates(s, p) {
       });
     }
     var nextCard = nextExchangeCard(p);
-    if (nextCard && p.abilities.length < p.handLimit) {
+    if (nextCard && nativeHandCount(p) < p.handLimit) {
       var cv = scoreOps(nextCard.ops || [], s, p, weak) / Math.sqrt(Math.max(1, nextCard.cost));
       out.push({ action: 'exchange', picks: { artifact: k, mode: 1 }, score: cv * 0.85 + (p.abilities.length === 0 ? 2.0 : 0) });
     }
@@ -5741,7 +5753,7 @@ function candidates(s, p) {
       out.push({ action: 'trade', picks: { target: mi }, score: 2.2 });
     }
   }
-  if (p.charId === 'glyuk' && !p.abilities.length && !p.passiveUsed.restore && (p.pool.length || p.oldDiscard.length)) {
+  if (p.charId === 'glyuk' && nativeHandCount(p) === 0 && !p.passiveUsed.restore && (p.pool.length || p.oldDiscard.length)) {
     out.push({ action: 'restore', picks: {}, score: 3.5 });
   }
   if (!p.tookArtifact && !p.noTakeArtifacts && (s.deck.length || s.oldDiscard.length || s.newDiscard.length) && p.hand.length < p.artifactLimit) {

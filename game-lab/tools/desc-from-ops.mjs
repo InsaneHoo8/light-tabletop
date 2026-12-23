@@ -34,7 +34,7 @@ function opText(op) {
       if (w === 'othersNotTarget') return `наносит по ${NUM(n)} урона всем противникам, кроме цели`;
       if (w === 'neighbors') return `наносит по ${NUM(n)} урона обоим соседям`;
       if (w === 'self') return `при этом получает ${n === 1 ? 'один урон' : NUM(n) + ' урона'}`;
-      return `наносит ${n === 1 ? 'один урон' : NUM(n) + ' урона'} выбранной цели`;
+      return `наносит ${n === 1 ? 'один урон' : NUM(n) + ' урона'} выбранной цели` + (op.leech ? ', лечит на нанесённый урон' : '');
     case 'dmgMissing':
       return `наносит ${NUM(op.base)} урона цели плюс ${NUM(1)} за каждые ${NUM(op.per)} недостающие единицы здоровья`;
     case 'dmgMissingMental':

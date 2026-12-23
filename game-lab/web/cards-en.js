@@ -1495,17 +1495,13 @@ var CHARACTERS = [
         "name": "Noble Robbery",
         "cost": 3,
         "target": true,
-        "desc": "Deals 3 damage to the chosen target, drains 3 health from the target and restores the same amount to itself, steals up to 3 mental from the target, steals up to 3 energy from the target",
+        "desc": "Deals 3 damage to the chosen target, heals for the damage dealt, steals up to 3 mental from the target, steals up to 3 energy from the target",
         "ops": [
           {
             "t": "dmg",
             "who": "target",
-            "n": 3
-          },
-          {
-            "t": "drainHp",
-            "who": "target",
-            "n": 3
+            "n": 3,
+            "leech": true
           },
           {
             "t": "stealMental",

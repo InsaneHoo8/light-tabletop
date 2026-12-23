@@ -660,7 +660,7 @@ function applyOps(s, actor, ops, ctx, events) {
           }
           if (op.leech && dealt > 0) {
             actor.hp = Math.min(actor.maxHp, actor.hp + dealt);
-            events.push(actor.name + ' восстанавливает ' + dealt + '.');
+            events.push(actor.name + ' восстанавливает ' + dealt + ' здоровья.');
           }
         }
         break;

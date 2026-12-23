@@ -344,4 +344,5 @@ export default {
   '6 игроков': '6 players',
   '. Игроков за столом: ': '. Players at the table: ',
   '. Клавиша S — состояние стола, H — помощь.': '. Key S — table state, H — help.',
+  'Выбор игроков за столом': 'Player selection at the table',
 };

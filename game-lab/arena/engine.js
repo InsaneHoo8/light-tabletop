@@ -2121,7 +2121,7 @@ function apply(s, actionId, picks) {
     if (p.charId === 'etkora' && ab.stolen) totalCost = Math.max(0, totalCost - 1);
       if (p.mana < totalCost) return { ok: false, text: 'Не хватает энергии: нужно ' + totalCost + ', есть ' + p.mana + '.' };
 
-    if (ab.choosePuppet && s.humanIdx === p.idx) {
+    if (ab.choosePuppet && s.humanIdx === p.idx && (def.ops || []).some(function (o) { return o.t === 'puppet'; })) {
       var victimsForChoice = s.players.filter(function (q) {
         return q.alive && q.idx !== p.idx && q.idx !== picks.target;
       });

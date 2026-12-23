@@ -39,7 +39,7 @@ function opText(op) {
       if (w === 'others') return `deals ${NUM(n)} damage to all opponents`;
       if (w === 'othersNotTarget') return `deals ${NUM(n)} damage to all opponents except the target`;
       if (w === 'neighbors') return `deals ${NUM(n)} damage to both neighbours`;
-      if (w === 'self') return `takes ${NUM(n)} damage itself`;
+      if (w === 'self') return `deals ${NUM(n)} damage to itself`;
       return `deals ${NUM(n)} damage to the chosen target` + (op.leech ? ', heals for the damage dealt' : '');
 
     case 'dmgMissing':

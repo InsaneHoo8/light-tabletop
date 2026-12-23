@@ -33,7 +33,7 @@ function opText(op) {
       if (w === 'others') return `наносит по ${NUM(n)} урона всем противникам`;
       if (w === 'othersNotTarget') return `наносит по ${NUM(n)} урона всем противникам, кроме цели`;
       if (w === 'neighbors') return `наносит по ${NUM(n)} урона обоим соседям`;
-      if (w === 'self') return `при этом получает ${n === 1 ? 'один урон' : NUM(n) + ' урона'}`;
+      if (w === 'self') return `наносит ${NUM(n)} урона себе`;
       return `наносит ${n === 1 ? 'один урон' : NUM(n) + ' урона'} выбранной цели` + (op.leech ? ', лечит на нанесённый урон' : '');
     case 'dmgMissing':
       return `наносит ${NUM(op.base)} урона цели плюс ${NUM(1)} за каждые ${NUM(op.per)} недостающие единицы здоровья`;
@@ -106,7 +106,7 @@ function opText(op) {
     case 'discardAllArtifacts':
       return 'цель сбрасывает все артефакты';
     case 'discardOrDamage':
-      return `цель сбрасывает способность и артефакт, а если их нет — получает ${NUM(n)} урона`;
+      return `цель сбрасывает способность и артефакт, а если их нет — наносит ${NUM(n)} урона`;
     case 'drawArtifact':
       return `берёт ${NUM(n)} ${ART(n)} из колоды`;
     case 'drawAbility':
@@ -133,7 +133,7 @@ function opText(op) {
     case 'dmgReduce':
       return `снижает получаемый урон на ${ACC(n)} на ${NUM(op.turns || 1)} хода`;
     case 'taunt':
-      return `цель обязана ударить вас и получает ${NUM(n)} урона`;
+      return `цель обязана ударить вас; во время удара вы наносите ей ${NUM(n)} урона`;
     case 'puppet':
       return `выбранный игрок бьёт другого на ${NUM(op.bonus || 0)} больше`;
     case 'forceAttack':

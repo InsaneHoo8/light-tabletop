@@ -196,7 +196,7 @@ var CHARACTERS = [
             ]
           },
           {
-            "label": "the target takes six damage",
+            "label": "deals 6 damage",
             "cost": 4,
             "target": true,
             "ops": [
@@ -623,7 +623,7 @@ var CHARACTERS = [
         "id": "draka",
         "name": "Brawl with a Pole",
         "cost": 2,
-        "desc": "Deals 5 damage to both neighbours, takes 2 damage itself",
+        "desc": "Deals 5 damage to both neighbours, deals 2 damage to itself",
         "ops": [
           {
             "t": "dmg",
@@ -1036,7 +1036,7 @@ var CHARACTERS = [
         "name": "Abyss Flash",
         "cost": 2,
         "target": true,
-        "desc": "Deals 5 damage to the chosen target, takes 2 damage itself",
+        "desc": "Deals 5 damage to the chosen target, deals 2 damage to itself",
         "ops": [
           {
             "t": "dmg",
@@ -1058,7 +1058,7 @@ var CHARACTERS = [
         "desc": "Choose one: deals 3 damage to all opponents; or restores 5 health; or gives 3 energy",
         "modes": [
           {
-            "label": "three damage to all opponents",
+            "label": "deals 3 damage to all opponents",
             "cost": 2,
             "ops": [
               {
@@ -1200,7 +1200,7 @@ var CHARACTERS = [
         "name": "Singularity Overload",
         "cost": 4,
         "target": true,
-        "desc": "Deals 7 damage to the chosen target, deals 2 damage to all opponents except the target, takes 2 damage itself",
+        "desc": "Deals 7 damage to the chosen target, deals 2 damage to all opponents except the target, deals 2 damage to itself",
         "ops": [
           {
             "t": "dmg",
@@ -1259,7 +1259,7 @@ var CHARACTERS = [
         "id": "krovavaya",
         "name": "Blood Frenzy",
         "cost": 1,
-        "desc": "Takes 2 damage itself, adds 3 to the damage of its next attack",
+        "desc": "Deals 2 damage to itself, adds 3 to the damage of its next attack",
         "ops": [
           {
             "t": "dmg",
@@ -1961,7 +1961,7 @@ var CHARACTERS = [
             ]
           },
           {
-            "label": "damage and theft",
+            "label": "deals 3 damage and steals an ability with an artifact",
             "cost": 3,
             "target": true,
             "ops": [
@@ -2116,7 +2116,7 @@ var ARTIFACTS = [
     "world": "fantasy",
     "cost": 3,
     "trade": 3,
-    "desc": "Takes 5 damage itself, gives 5 energy, grants 3 extra action",
+    "desc": "Deals 5 damage to itself, gives 5 energy, grants 3 extra action",
     "ops": [
       {
         "t": "dmg",

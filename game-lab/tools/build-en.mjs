@@ -51,6 +51,9 @@ function translateAbilities(list) {
 }
 
 const MODE_LABELS = {
+  'наносит 6 урона': 'deals 6 damage',
+  'наносит 3 урона всем противникам': 'deals 3 damage to all opponents',
+  'наносит 3 урона и крадёт способность с артефактом': 'deals 3 damage and steals an ability with an artifact',
   'на себя': 'on yourself',
   'на цель': 'on a target',
   'цель отдаёт ресурсы': 'the target gives up resources',

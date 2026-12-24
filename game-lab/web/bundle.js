@@ -1080,8 +1080,12 @@ function applyOps(s, actor, ops, ctx, events) {
           var breakBonus = buffBreaker;
           if (tsb.shield > 0) {
             damage(s, targets[sb], op.through + breakBonus, events, { attacker: actor.idx, pierce: true, directed: op.who === 'target' });
-            tsb.shield = Math.max(0, tsb.shield - op.toShield);
-            events.push('Щит ' + tsb.gen + ' срезан на ' + op.toShield + '.');
+            var shieldBonus = breakBonus + (actor.buffAll || 0);
+            if (actor.antiDamage > 0 && actor.idx !== targets[sb]) shieldBonus += actor.antiDamage;
+            if (tsb.auditBonus > 0 && tsb.auditOwner === actor.idx) shieldBonus += tsb.auditBonus;
+            var shieldCut = Math.min(tsb.shield, op.toShield + shieldBonus);
+            tsb.shield = Math.max(0, tsb.shield - op.toShield - shieldBonus);
+            events.push('Щит ' + tsb.gen + ' срезан на ' + shieldCut + '.');
             clearShieldIfBroken(s, tsb, events, actor.idx);
           } else {
             damage(s, targets[sb], op.plain + breakBonus, events, { attacker: actor.idx, directed: op.who === 'target' });

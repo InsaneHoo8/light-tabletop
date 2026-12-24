@@ -103,6 +103,8 @@ Shield beyond the capacity is cut off and does not carry over.
 
 Piercing damage goes straight through the shield into health and does not consume the shield.
 
+When an ability deals damage both through the shield and to the shield, any bonus to damage increases both values.
+
 ## Anti-sandwich
 
 If three different heroes in a row deal damage to the same player (damage absorbed by shield also counts), then on their next turn that player chooses one of three buffs:

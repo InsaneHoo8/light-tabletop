@@ -1409,7 +1409,7 @@ var CHARACTERS = [
         "name": "Sneak Attack",
         "cost": 3,
         "target": true,
-        "desc": "Pierces the shield for 3, cuts 2 shield, and deals 5 damage without a shield",
+        "desc": "Deals 3 damage through the shield and 2 damage to the shield. If the target has no shield, deals 5 damage to it",
         "ops": [
           {
             "t": "shieldBreaker",
@@ -1776,14 +1776,14 @@ var CHARACTERS = [
         "name": "Energy Ram",
         "cost": 2,
         "target": true,
-        "desc": "Pierces the shield for 2, cuts 4 shield, and deals 2 damage without a shield",
+        "desc": "Deals 2 damage through the shield and 3 damage to the shield. If the target has no shield, deals 3 damage to it",
         "ops": [
           {
             "t": "shieldBreaker",
             "who": "target",
             "through": 2,
-            "toShield": 4,
-            "plain": 2
+            "toShield": 3,
+            "plain": 3
           }
         ]
       },

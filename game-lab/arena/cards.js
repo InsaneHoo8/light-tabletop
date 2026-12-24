@@ -183,7 +183,7 @@ var CHARACTERS = [
       { id: 'perenapravlenie', name: 'Перенаправление щитов', cost: 2, desc: 'семь единиц щита', ops: [{ t: 'shield', n: 7 }] },
       { id: 'protivooskol', name: 'Противоосколочный протокол', cost: 2, freeAction: true, desc: 'не расходует действие; снижает любой получаемый урон на 4 на 2 хода', ops: [{ t: 'dmgReduce', n: 4, turns: 2 }] },
       { id: 'perehvatchik', name: 'Бортовой перехватчик', cost: 1, target: true, freeAction: true, desc: 'не расходует действие; цель не может атаковать вас обычной атакой на своём следующем ходу', ops: [{ t: 'noAttackAt', who: 'target' }] },
-      { id: 'taran', name: 'Энергетический таран', cost: 2, target: true, desc: 'наносит 2 урона сквозь щит и 4 урона по щиту; без щита наносит 2 урона', ops: [{ t: 'shieldBreaker', who: 'target', through: 2, toShield: 4, plain: 2 }] },
+      { id: 'taran', name: 'Энергетический таран', cost: 2, target: true, desc: 'наносит 2 урона сквозь щит и 3 урона по щиту. Если у цели нет щита наносит ей 3 урона', ops: [{ t: 'shieldBreaker', who: 'target', through: 2, toShield: 3, plain: 3 }] },
       { id: 'peregruppirovka', name: 'Тактическая перегруппировка', cost: 1, desc: 'снимает все негативные эффекты, включая пропуск хода, и лечит пять здоровья', ops: [{ t: 'purge' }, { t: 'heal', who: 'self', n: 5 }] },
       { id: 'veer', name: 'Веерный залп турелей', cost: 2, desc: 'наносит по 3 урона обоим соседям', ops: [{ t: 'dmg', who: 'neighbors', n: 3 }] },
       { id: 'reaktor', name: 'Резервный реактор дредноута', cost: 0, freeAction: true, desc: 'не расходует действие; даёт три менталки и три энергии', ops: [{ t: 'mental', who: 'self', n: 3 }, { t: 'energy', who: 'self', n: 3 }] }

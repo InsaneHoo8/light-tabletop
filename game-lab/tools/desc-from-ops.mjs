@@ -44,7 +44,7 @@ function opText(op) {
     case 'dmgIfArtifacts':
       return `наносит ${NUM(n)} урона, если у цели ${NUM(op.need)} артефакта и больше`;
     case 'shieldBreaker':
-      return `пробивает щит на ${NUM(op.through)}, срезает ${NUM(op.toShield)} щита, а без щита наносит ${NUM(op.plain)} урона`;
+      return `наносит ${NUM(op.through)} урона сквозь щит и ${NUM(op.toShield)} урона по щиту. Если у цели нет щита наносит ей ${NUM(op.plain)} урона`;
     case 'heal':
       if (w === 'others') return `восстанавливает по ${NUM(n)} здоровья всем противникам`;
       if (w === 'self') {

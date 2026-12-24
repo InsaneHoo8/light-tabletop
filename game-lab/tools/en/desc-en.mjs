@@ -55,7 +55,7 @@ function opText(op) {
       return `deals ${NUM(n)} damage if the target holds ${NUM(op.need)} artifacts or more`;
 
     case 'shieldBreaker':
-      return `pierces the shield for ${NUM(op.through)}, cuts ${NUM(op.toShield)} shield, and deals ${NUM(op.plain)} damage without a shield`;
+      return `deals ${NUM(op.through)} damage through the shield and ${NUM(op.toShield)} damage to the shield. If the target has no shield, deals ${NUM(op.plain)} damage to it`;
 
     case 'heal':
       if (w === 'others') return `restores ${NUM(n)} health to all opponents`;

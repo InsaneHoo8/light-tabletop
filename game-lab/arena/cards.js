@@ -36,7 +36,7 @@ var CHARACTERS = [
     abilities: [
       { id: 'overdrive', name: 'Овердрайв', cost: 1, desc: 'на следующем ходу добавляет 2 единицы к урону обычной атаки и своих способностей; на артефакты, кроме киберпанка, не действует', ops: [{ t: 'buff', n: 2 }] },
       { id: 'samovosstanovlenie', name: 'Система самовосстановления', cost: 1, desc: 'восстанавливает четыре здоровья', ops: [{ t: 'heal', who: 'self', n: 4 }] },
-      { id: 'titan', name: 'Титановое покрытие', cost: 2, desc: 'пять единиц щита, держится до разрушения', ops: [{ t: 'shield', n: 5, forever: true }] },
+      { id: 'titan', name: 'Титановое покрытие', cost: 2, desc: 'пять единиц щита', ops: [{ t: 'shield', n: 5, forever: true }] },
       { id: 'zalp', name: 'Залп микрометчиков', cost: 2, desc: 'наносит 3 урона всем противникам', ops: [{ t: 'dmg', who: 'others', n: 3 }] },
       { id: 'shoker', name: 'Встроенный шокер', cost: 2, target: true, desc: 'наносит 3 урона цели и отнимает 2 энергии; если у цели 0 энергии — наносит 4 урона', ops: [{ t: 'dmgNoEnergy', who: 'target', n: 3, zeroN: 4 }, { t: 'energy', who: 'target', n: -2 }] },
       { id: 'stena', name: 'Защитный протокол «Стена»', cost: 2, freeAction: true, desc: 'не расходует действие; получаемый урон снижен на 3 до следующего хода Хрома', ops: [{ t: 'dmgReduce', n: 3 }] },
@@ -180,7 +180,7 @@ var CHARACTERS = [
     text: 'Когда звёздные колонии рухнули, Варс Хейл остался один на борту полуработающего дредноута «Клятва». Его корабль теперь — продолжение его воли, его броня — обломки погибших флотов.',
     abilities: [
       { id: 'orbital', name: 'Орбитальный залп', cost: 4, desc: 'наносит 6 урона всем противникам', ops: [{ t: 'dmg', who: 'others', n: 6 }] },
-      { id: 'perenapravlenie', name: 'Перенаправление щитов', cost: 2, desc: 'семь единиц щита до разрушения', ops: [{ t: 'shield', n: 7 }] },
+      { id: 'perenapravlenie', name: 'Перенаправление щитов', cost: 2, desc: 'семь единиц щита', ops: [{ t: 'shield', n: 7 }] },
       { id: 'protivooskol', name: 'Противоосколочный протокол', cost: 2, freeAction: true, desc: 'не расходует действие; снижает любой получаемый урон на 4 на 2 хода', ops: [{ t: 'dmgReduce', n: 4, turns: 2 }] },
       { id: 'perehvatchik', name: 'Бортовой перехватчик', cost: 1, target: true, freeAction: true, desc: 'не расходует действие; цель не может атаковать вас обычной атакой на своём следующем ходу', ops: [{ t: 'noAttackAt', who: 'target' }] },
       { id: 'taran', name: 'Энергетический таран', cost: 2, target: true, desc: 'наносит 2 урона сквозь щит и 4 урона по щиту; без щита наносит 2 урона', ops: [{ t: 'shieldBreaker', who: 'target', through: 2, toShield: 4, plain: 2 }] },
@@ -218,7 +218,7 @@ function art(id, name, world, cost, desc, ops, opts) {
 var ARTIFACTS = [
   /* Фэнтези */
   art('klinok', 'Клинок Рассвета', 'fantasy', 2, 'наносит 4 урона цели', [{ t: 'dmg', who: 'target', n: 4 }], { target: true }),
-  art('shchit_drevnih', 'Щит Древних', 'fantasy', 2, 'пять единиц щита до разрушения', [{ t: 'shield', n: 5, forever: true }]),
+  art('shchit_drevnih', 'Щит Древних', 'fantasy', 2, 'пять единиц щита', [{ t: 'shield', n: 5, forever: true }]),
   art('eliksir', 'Эликсир Бездны', 'fantasy', 2, 'восстанавливает пять здоровья', [{ t: 'heal', who: 'self', n: 5 }]),
   art('berserk', 'Зелье берсерка', 'fantasy', 2, 'на следующем ходу плюс 2 к урону', [{ t: 'buff', n: 2 }]),
   art('svitok', 'Свиток очищения', 'fantasy', 1, 'снимает негативные эффекты, пропуски и запреты', [{ t: 'purge' }]),

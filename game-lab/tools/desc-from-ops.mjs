@@ -64,7 +64,7 @@ function opText(op) {
       return `крадёт у цели до ${ACC(n)} менталки`;
     case 'shield':
       if (op.retal) {
-        return 'даёт ' + NUM(n) + ' щита до разрушения; пока щит держится, направленная атака по вам наносит атакующему ' + NUM(op.retal) + ' урона (аое-урон не действует)';
+        return 'даёт ' + NUM(n) + ' щита; пока щит держится, направленная атака по вам наносит атакующему ' + NUM(op.retal) + ' урона (аое-урон не действует)';
       }
       if (op.lessIfFewArtifacts !== undefined) {
         const need = op.richAt || 1;
@@ -73,7 +73,7 @@ function opText(op) {
       if (op.lessIfNoArtifact !== undefined) {
         return `даёт ${NUM(n)} щита, если в руке есть артефакт, иначе ${NUM(op.lessIfNoArtifact)}`;
       }
-      return `даёт ${NUM(n)} щита до разрушения`;
+      return `даёт ${NUM(n)} щита`;
     case 'shieldDown':
       return `снимает у цели ${NUM(n)} щита`;
     case 'energy':

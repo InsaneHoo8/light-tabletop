@@ -242,7 +242,7 @@ var CHARACTERS = [
         "id": "titan",
         "name": "Titanium Plating",
         "cost": 2,
-        "desc": "Gives 5 shield until broken",
+        "desc": "Gives 5 shield",
         "ops": [
           {
             "t": "shield",
@@ -372,7 +372,7 @@ var CHARACTERS = [
         "id": "faervol",
         "name": "Firewall",
         "cost": 2,
-        "desc": "Gives 3 shield until broken",
+        "desc": "Gives 3 shield",
         "ops": [
           {
             "t": "shield",
@@ -532,7 +532,7 @@ var CHARACTERS = [
         "id": "barrier",
         "name": "Boozy Barrier",
         "cost": 2,
-        "desc": "Gives 5 shield until broken; while it holds, a directed attack against you deals 1 damage to the attacker (area damage does not trigger it)",
+        "desc": "Gives 5 shield; while it holds, a directed attack against you deals 1 damage to the attacker (area damage does not trigger it)",
         "ops": [
           {
             "t": "shield",
@@ -1080,7 +1080,7 @@ var CHARACTERS = [
         "id": "illyuzii",
         "name": "Summon Illusions",
         "cost": 1,
-        "desc": "Gives 4 shield until broken",
+        "desc": "Gives 4 shield",
         "ops": [
           {
             "t": "shield",
@@ -1138,7 +1138,7 @@ var CHARACTERS = [
         "id": "proryv",
         "name": "Scientific Breakthrough",
         "cost": 0,
-        "desc": "Gives 3 shield until broken, gives 2 energy, gives 2 mental, grants 1 extra action",
+        "desc": "Gives 3 shield, gives 2 energy, gives 2 mental, grants 1 extra action",
         "ops": [
           {
             "t": "shield",
@@ -1262,7 +1262,7 @@ var CHARACTERS = [
         "id": "okamenenie",
         "name": "Stone Skin",
         "cost": 1,
-        "desc": "Gives 5 shield until broken",
+        "desc": "Gives 5 shield",
         "ops": [
           {
             "t": "shield",
@@ -1561,7 +1561,7 @@ var CHARACTERS = [
         "id": "pole",
         "name": "Force Field",
         "cost": 2,
-        "desc": "Gives 5 shield until broken",
+        "desc": "Gives 5 shield",
         "ops": [
           {
             "t": "shield",
@@ -1719,7 +1719,7 @@ var CHARACTERS = [
         "id": "perenapravlenie",
         "name": "Shield Redirection",
         "cost": 2,
-        "desc": "Gives 7 shield until broken",
+        "desc": "Gives 7 shield",
         "ops": [
           {
             "t": "shield",
@@ -1973,7 +1973,7 @@ var CHARACTERS = [
         "id": "bronya",
         "name": "Psychic Armor",
         "cost": 1,
-        "desc": "Gives 4 shield until broken",
+        "desc": "Gives 4 shield",
         "ops": [
           {
             "t": "shield",
@@ -2043,7 +2043,7 @@ var ARTIFACTS = [
     "world": "fantasy",
     "cost": 2,
     "trade": 2,
-    "desc": "Gives 5 shield until broken",
+    "desc": "Gives 5 shield",
     "ops": [
       {
         "t": "shield",

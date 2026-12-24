@@ -80,7 +80,7 @@ function opText(op) {
 
     case 'shield':
       if (op.retal) {
-        return 'gives ' + NUM(n) + ' shield until broken; while it holds, a directed attack against you deals ' + NUM(op.retal) + ' damage to the attacker (area damage does not trigger it)';
+        return 'gives ' + NUM(n) + ' shield; while it holds, a directed attack against you deals ' + NUM(op.retal) + ' damage to the attacker (area damage does not trigger it)';
       }
       if (op.lessIfFewArtifacts !== undefined) {
         const need = op.richAt || 1;
@@ -89,7 +89,7 @@ function opText(op) {
       if (op.lessIfNoArtifact !== undefined) {
         return `gives ${NUM(n)} shield if holding an artifact, otherwise ${NUM(op.lessIfNoArtifact)}`;
       }
-      return `gives ${NUM(n)} shield until broken`;
+      return `gives ${NUM(n)} shield`;
 
     case 'shieldDown':
       return `removes ${NUM(n)} shield from the target`;

@@ -30,6 +30,12 @@ while (!E.isOver(s) && guard++ < 400) {
   }
 
   const p = s.players[0];
+  if (p.antiChoicePending) {
+    const r = E.apply(s, 'antiChoice', { choice: 0 });
+    if (!r.ok) problems.push('анти-бутерброд: ' + r.text);
+    else moves++;
+    continue;
+  }
   const nb = E.neighbors(s, 0);
   let done = false;
 
@@ -39,6 +45,8 @@ while (!E.isOver(s) && guard++ < 400) {
     if (ab.reaction || ab.modes) continue;
     const cost = ab.cost + (p.tax || 0);
     if (p.mana < cost) continue;
+    if (ab.requireArtifacts && p.hand.length < ab.requireArtifacts) continue;
+    if (ab.needArtifacts && p.hand.length < ab.needArtifacts) continue;
     const picks = { ability: i };
     if (ab.target) picks.target = E.playerTargets(s, p)[0] ? E.playerTargets(s, p)[0].index : null;
     if (ab.target && picks.target === null) continue;

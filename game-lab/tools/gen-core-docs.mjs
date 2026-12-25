@@ -96,7 +96,7 @@ for (const world of Object.keys(D.WORLDS)) {
   art.push(`### ${D.WORLDS[world]}`);
   art.push('');
   for (const a of D.ARTIFACTS.filter((x) => x.world === world)) {
-    art.push(`- **${a.name}** — цена ${f(a.cost)}, обмен ${f(a.trade)}. ${a.desc}.`);
+    art.push(`- **${a.name}** — цена ${f(a.cost)}, обмен ${f(a.trade)}. ${a.detail || a.desc}.`);
   }
   art.push('');
 }

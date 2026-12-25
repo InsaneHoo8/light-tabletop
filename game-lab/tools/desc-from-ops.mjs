@@ -172,7 +172,7 @@ function opText(op) {
 export function describe(ability) {
   const defs = ability.modes ? ability.modes : [ability];
   if (ability.reaction) {
-    const base = String(ability.desc || '').replace(/^\s*реакция\s*:\s*/i, '');
+    const base = String(ability.detail || ability.desc || '').replace(/^\s*реакция\s*:\s*/i, '');
     return 'реакция: ' + base;
   }
   if (ability.modes) {

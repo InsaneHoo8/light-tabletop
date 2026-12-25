@@ -222,7 +222,7 @@ function charactersBody(lang) {
     out.push('<ul class="pages-list">');
     for (const a of c.abilities) {
       const an = lang === 'en' ? (enCards.abilities[a.id] || a.name) : a.name;
-      const ad = lang === 'en' ? (describe(a, enCards) || a.desc) : a.desc;
+      const ad = lang === 'en' ? (describe(a, enCards) || a.desc) : (a.detail || a.desc);
       const costWord = function (n) {
         const abs = Math.abs(n) % 100;
         const last = abs % 10;
@@ -265,7 +265,7 @@ function artifactsBody(lang) {
 
     for (const a of D.ARTIFACTS.filter(function (x) { return x.world === worldId; })) {
       const an = lang === 'en' ? (enCards.artifacts[a.id] || a.name) : a.name;
-      const ad = lang === 'en' ? (describeArtifact(a) || a.desc) : a.desc;
+      const ad = lang === 'en' ? (describeArtifact(a) || a.desc) : (a.detail || a.desc);
       out.push('<tr><th scope="row">' + esc(an) + '</th><td>' + esc(String(a.cost)) + '</td><td>' + esc(ad) + '</td></tr>');
     }
 

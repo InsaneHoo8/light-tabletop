@@ -58,14 +58,22 @@ function statsLine(c) {
   return `Здоровье ${ED(c.hp)}, урон обычной атаки ${ED(c.dmg)}, менталка ${ED(c.mental)}, энергия ${ED(c.mana)}. Лимит руки ${ABIL(c.handLimit)}. Ёмкость щита ${ED(c.shieldCap || 5)}.`;
 }
 
+function abilityDetail(a) {
+  if (a.detail) {
+    if (a.reaction) return 'реакция: ' + String(a.detail).replace(/^\s*реакция\s*:\s*/i, '');
+    return a.detail;
+  }
+  return describe(a);
+}
+
 function abilityLine(a, index, ordinal) {
   const costWord = a.cost === 1 ? 'единица' : (a.cost >= 2 && a.cost <= 4 ? 'единицы' : 'единиц');
   const cost = a.cost === 0 ? 'бесплатно' : `${f(a.cost)} ${costWord} энергии`;
   const target = a.target || (a.ops && a.ops.some((o) => o.who === 'target')) ? ' Нужна цель.' : '';
   if (a.modes) {
-    return `Пункт ${ordinal}. ${a.name} — ${cost}. ${cap(describe(a))}.${target}`;
+    return `Пункт ${ordinal}. ${a.name} — ${cost}. ${cap(abilityDetail(a))}.${target}`;
   }
-  return `Пункт ${ordinal}. ${a.name} — ${cost}. ${cap(describe(a))}.${target}`;
+  return `Пункт ${ordinal}. ${a.name} — ${cost}. ${cap(abilityDetail(a))}.${target}`;
 }
 
 const ORDINALS = ['один', 'два', 'три', 'четыре', 'пять', 'шесть', 'семь', 'восемь', 'девять', 'десять'];
@@ -129,7 +137,7 @@ for (const world of Object.keys(WORLD_ART)) {
     const target = a.target ? ' Нужна цель.' : '';
     lines.push(`## Карта ${ART_ORDINALS[i] || i + 1}. ${a.name}`);
     lines.push('');
-    lines.push(`Цена ${f(a.cost)}, обмен ${f(a.trade)}. ${a.desc}.${target}`);
+    lines.push(`Цена ${f(a.cost)}, обмен ${f(a.trade)}. ${a.detail || a.desc}.${target}`);
     lines.push('');
   });
   fs.writeFileSync(path.join(DOCS, 'Артефакты', `${WORLD_ART[world]}.md`), lines.join('\n'), 'utf8');
@@ -171,7 +179,7 @@ for (const world of Object.keys(WORLD_ART)) {
   aLines.push('');
   arts.forEach((a, i) => {
     const target = a.target ? ' Нужна цель.' : '';
-    aLines.push(`**Карта ${ART_ORDINALS[i] || i + 1}. ${a.name} — цена ${f(a.cost)}, обмен ${f(a.trade)}.** ${a.desc}.${target}`);
+    aLines.push(`**Карта ${ART_ORDINALS[i] || i + 1}. ${a.name} — цена ${f(a.cost)}, обмен ${f(a.trade)}.** ${a.detail || a.desc}.${target}`);
     aLines.push('');
   });
 }

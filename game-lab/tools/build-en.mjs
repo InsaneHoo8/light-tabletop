@@ -37,6 +37,7 @@ function translateAbilities(list) {
     copy.name = name || ab.name;
 
     copy.desc = capitalize(describe(ab, enCards));
+    delete copy.detail;
 
     if (copy.modes) {
       copy.modes.forEach(function (m, i) {
@@ -103,6 +104,7 @@ const artifacts = ru.ARTIFACTS.map(function (a) {
   const copy = JSON.parse(JSON.stringify(a));
   copy.name = enCards.artifacts[a.id] || a.name;
   copy.desc = capitalize(describeArtifact(a));
+  delete copy.detail;
   return copy;
 });
 

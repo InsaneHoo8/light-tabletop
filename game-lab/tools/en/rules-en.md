@@ -135,7 +135,7 @@ In the game, cards have short texts; full wording and edge cases are in Characte
 - **Artifact requirement.** If a card requires artifacts in hand (for example Unboxing on Stream or Snack), it cannot be used without the required number of artifacts.
 - **Numeric limits.** You cannot steal, discard, or remove more than the target has; damage, healing, energy, and mental never go below zero or above the cap. If the shield is smaller than the amount a card cuts, the whole shield is cut.
 - **Free cards.** "Does not spend an action" and "does not spend a turn" mean the card does not end the turn.
-- **Directed damage and area damage.** A basic attack and a card with a chosen target are directed damage. Damage to all opponents or neighbours is area damage; it does not count as directed (for example, it does not trigger the Drunken Barrier's retaliation).
+- **Directed damage and area damage.** A basic attack and a card with a chosen target are directed damage. Damage to all opponents or neighbours is area damage; it does not count as directed (for example, it does not trigger the Drunken Barrier's retaliation and is not blocked by Gravity Trap).
 - **Reactions.** Parry with a Rapier, Drunken Trajectory, and Phase Shift trigger automatically only on lethal damage; on their own turn they can be used manually if a suitable last hit exists. Golden Parachute triggers automatically at low health. A reaction does not spend an action.
 - **Scan.** Analytical Scan lasts until the end of your next turn; while it is active, area damage from an ability or artifact grants an extra action that can only be spent on the scanned target.
 

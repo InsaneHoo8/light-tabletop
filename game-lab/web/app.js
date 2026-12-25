@@ -753,7 +753,7 @@
     }
 
     if (q.noTargetIdx !== null && q.noTargetIdx !== undefined) {
-      list.push('не может наносить урон ' + state.players[q.noTargetIdx].name + ' (гравитационная ловушка)');
+      list.push('не может направленно наносить урон ' + state.players[q.noTargetIdx].name + ' (гравитационная ловушка)');
     }
 
     return list.length ? list : ['нет эффектов'];
@@ -1180,6 +1180,15 @@
     return !!card.target;
   }
 
+  function dealsDirectedDamage(def) {
+    var types = {
+      dmg: 1, dmgNoEnergy: 1, dmgMissing: 1, dmgMissingMental: 1, dmgDiff: 1,
+      dmgBonusArtifacts: 1, dmgIfArtifacts: 1, shieldBreaker: 1, discardOrDamage: 1,
+      drainHp: 1, dot: 1, taunt: 1
+    };
+    return (def.ops || []).some(function (o) { return types[o.t] && o.who === 'target'; });
+  }
+
   function pickAbilityTarget(ab, index) {
     var p = state.players[human];
 
@@ -1208,7 +1217,7 @@
         return rec.total !== undefined && rec.total !== null ? rec.total : ((rec.hp || 0) + (rec.shield || 0));
       };
       var targets = E.playerTargets(state, p).filter(function (t) {
-        if (p.noTargetIdx !== null && p.noTargetIdx !== undefined && t.index === p.noTargetIdx) return false;
+        if (p.noTargetIdx !== null && p.noTargetIdx !== undefined && t.index === p.noTargetIdx && dealsDirectedDamage(ab)) return false;
         if (hitsMode) return lastHitTotal(p.lastHitBy && p.lastHitBy[t.index]) > 0;
         return true;
       }).map(function (t) {
@@ -1280,7 +1289,10 @@
     var m = ab.modes[mi];
     var p = state.players[human];
     if (m.target) {
-      var targets = E.playerTargets(state, p).map(function (t) {
+      var targets = E.playerTargets(state, p).filter(function (t) {
+        if (p.noTargetIdx !== null && p.noTargetIdx !== undefined && t.index === p.noTargetIdx && dealsDirectedDamage(m)) return false;
+        return true;
+      }).map(function (t) {
         return {
           label: t.label + ', ' + state.players[t.index].hp + ' ' + healthWord(state.players[t.index].hp),
           run: function () {
@@ -1307,7 +1319,10 @@
         if (op.t === 'dmgBonusArtifacts') bonusOp = op;
       });
 
-      var targets = E.playerTargets(state, p).map(function (t) {
+      var targets = E.playerTargets(state, p).filter(function (t) {
+        if (p.noTargetIdx !== null && p.noTargetIdx !== undefined && t.index === p.noTargetIdx && dealsDirectedDamage(art)) return false;
+        return true;
+      }).map(function (t) {
         var q = state.players[t.index];
         var note = '';
         if (bonusOp) {

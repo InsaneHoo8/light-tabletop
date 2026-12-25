@@ -253,7 +253,7 @@ var ARTIFACTS = [
   art('railgun', 'Рельсотрон', 'space', 2, 'наносит 4 урона сквозь щит', [{ t: 'dmg', who: 'target', n: 4, pierce: true }], { target: true }),
   art('life', 'Система жизнеобеспечения', 'space', 2, 'три здоровья и две энергии', [{ t: 'heal', who: 'self', n: 3 }, { t: 'energy', who: 'self', n: 2 }]),
   art('emp', 'Импульс ЭМИ', 'space', 2, 'не тратит ход; все противники теряют по 2 энергии', [{ t: 'energy', who: 'others', n: -2 }], { freeAction: true }),
-  art('gravitaciya', 'Гравитационная ловушка', 'space', 3, 'наносит по 2 урона соседям; до своего хода они не могут наносить вам урон ни атакой, ни картами', [{ t: 'dmg', who: 'neighbors', n: 2 }, { t: 'noAttackNeighbors' }]),
+  art('gravitaciya', 'Гравитационная ловушка', 'space', 3, 'наносит по 2 урона соседям; до своего хода они не могут выбирать вас целью направленных атак, способностей и артефактов, наносящих урон; аое-урон по вам разрешён', [{ t: 'dmg', who: 'neighbors', n: 2 }, { t: 'noAttackNeighbors' }]),
   art('foton', 'Фотонный барьер', 'space', 1, 'не тратит ход; блокирует весь следующий получаемый урон до вашего следующего хода', [{ t: 'blockNext' }], { freeAction: true }),
   art('skaner', 'Орбитальный сканер', 'space', 1, 'не тратит ход; смотрит три верхние карты колоды артефактов и берёт одну, остальные остаются в колоде', [{ t: 'chooseFromDeck', n: 3, take: 1 }], { freeAction: true }),
 
@@ -328,7 +328,7 @@ var SHORT_DESCS = {
   "Пожирание мысли": "наносит 4 урона, лечит 3 здоровья себе и крадёт 2 способности",
   "Массовый психоз": "подчиняет всех противников: каждый по вашему выбору бьёт обычной атакой на 1 больше или способностью",
   "Бэкдор": "не тратит ход; возвращает до 2 способностей из сброса",
-  "Гравитационная ловушка": "наносит по 2 урона соседям; до своего хода они не могут наносить вам урон",
+  "Гравитационная ловушка": "наносит по 2 урона соседям; до своего хода они не могут выбирать вас целью урона",
   "Фотонный барьер": "не тратит ход; блокирует следующий получаемый урон до вашего следующего хода",
   "Орбитальный сканер": "не тратит ход; смотрит 3 верхние карты колоды и берёт 1",
   "Токсичный отзыв": "не тратит ход; цель теряет 2 менталки и 2 энергии; если у неё нет ни менталки, ни энергии — сбрасывает 2 случайных артефакта"
@@ -2030,14 +2030,8 @@ function trapBlocksTarget(s, p, picks) {
 
   var forbidden = p.noTargetIdx;
 
-  if (picks.target === forbidden) {
-    return { ok: false, text: 'Гравитационная ловушка: наносить урон ' + s.players[forbidden].dat + ' нельзя.' };
-  }
-
-  /* массовые карты тоже задевают владельца */
   var isArtifact = picks.ability === undefined;
   var def = null;
-
   if (isArtifact) {
     if (picks.artifact === undefined) return null;
     def = artifactById(p.hand[Number(picks.artifact)]);
@@ -2052,13 +2046,17 @@ function trapBlocksTarget(s, p, picks) {
     if (!def) return null;
   }
 
-  var ops = def.ops || [];
-  var hitsEveryone = ops.some(function (o) {
-    return o.t === 'dmg' && (o.who === 'others' || o.who === 'all' || o.who === 'neighbors');
+  var targetDamageTypes = {
+    dmg: 1, dmgNoEnergy: 1, dmgMissing: 1, dmgMissingMental: 1, dmgDiff: 1,
+    dmgBonusArtifacts: 1, dmgIfArtifacts: 1, shieldBreaker: 1, discardOrDamage: 1,
+    drainHp: 1, dot: 1, taunt: 1
+  };
+  var dealsDirectedDamage = (def.ops || []).some(function (o) {
+    return targetDamageTypes[o.t] && o.who === 'target';
   });
 
-  if (hitsEveryone) {
-    return { ok: false, text: 'Гравитационная ловушка: это заденет ' + s.players[forbidden].acc + ', а наносить ему урон нельзя.' };
+  if (dealsDirectedDamage && picks.target === forbidden) {
+    return { ok: false, text: 'Гравитационная ловушка: наносить урон ' + s.players[forbidden].dat + ' нельзя.' };
   }
 
   return null;

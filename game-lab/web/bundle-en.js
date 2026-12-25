@@ -4135,14 +4135,8 @@ function trapBlocksTarget(s, p, picks) {
 
   var forbidden = p.noTargetIdx;
 
-  if (picks.target === forbidden) {
-    return { ok: false, text: 'Гравитационная ловушка: наносить урон ' + s.players[forbidden].dat + ' нельзя.' };
-  }
-
-  /* массовые карты тоже задевают владельца */
   var isArtifact = picks.ability === undefined;
   var def = null;
-
   if (isArtifact) {
     if (picks.artifact === undefined) return null;
     def = artifactById(p.hand[Number(picks.artifact)]);
@@ -4157,13 +4151,17 @@ function trapBlocksTarget(s, p, picks) {
     if (!def) return null;
   }
 
-  var ops = def.ops || [];
-  var hitsEveryone = ops.some(function (o) {
-    return o.t === 'dmg' && (o.who === 'others' || o.who === 'all' || o.who === 'neighbors');
+  var targetDamageTypes = {
+    dmg: 1, dmgNoEnergy: 1, dmgMissing: 1, dmgMissingMental: 1, dmgDiff: 1,
+    dmgBonusArtifacts: 1, dmgIfArtifacts: 1, shieldBreaker: 1, discardOrDamage: 1,
+    drainHp: 1, dot: 1, taunt: 1
+  };
+  var dealsDirectedDamage = (def.ops || []).some(function (o) {
+    return targetDamageTypes[o.t] && o.who === 'target';
   });
 
-  if (hitsEveryone) {
-    return { ok: false, text: 'Гравитационная ловушка: это заденет ' + s.players[forbidden].acc + ', а наносить ему урон нельзя.' };
+  if (dealsDirectedDamage && picks.target === forbidden) {
+    return { ok: false, text: 'Гравитационная ловушка: наносить урон ' + s.players[forbidden].dat + ' нельзя.' };
   }
 
   return null;

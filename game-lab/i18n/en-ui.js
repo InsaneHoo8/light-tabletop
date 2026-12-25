@@ -345,4 +345,5 @@ export default {
   '. Игроков за столом: ': '. Players at the table: ',
   '. Клавиша S — состояние стола, H — помощь.': '. Key S — table state, H — help.',
   'Выбор игроков за столом': 'Player selection at the table',
+  'не может направленно наносить урон ': 'cannot deal directed damage to ',
 };

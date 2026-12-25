@@ -2733,7 +2733,6 @@ function makePlayer(idx, ch, noArtifactLimit) {
     scanDelay: 0,
     scanBonusUsed: false,
     scanBonusTarget: null,
-    scanAoeHit: null,
     antiChain: [],
     antiPending: false,
     antiChoicePending: false,
@@ -3000,9 +2999,6 @@ function damage(s, targetIdx, amount, events, opts) {
   }
 
   var hitHpLost = dmg > 0 ? dmg : 0;
-  if (opts && opts.aoe && opts.attacker !== undefined && opts.attacker !== null && t.scanOwner === opts.attacker && (hitShieldLost + hitHpLost) > 0) {
-    s.players[opts.attacker].scanAoeHit = targetIdx;
-  }
   if (opts && opts.attacker !== undefined && opts.attacker !== null && (hitShieldLost > 0 || hitHpLost > 0)) {
     if (!t.lastHitBy) t.lastHitBy = {};
     t.lastHitBy[opts.attacker] = {
@@ -3761,8 +3757,12 @@ function applyOps(s, actor, ops, ctx, events) {
           var smkT = s.players[targets[smk]];
           smkT.scanOwner = actor.idx;
           smkT.scanDelay = 1;
-          smkT.scanBonusUsed = false;
+          smkT.scanBonusUsed = true;
+          actor.extraActions += 1;
+          actor.grantedThisAction = true;
+          actor.scanBonusTarget = smkT.idx;
           events.push(smkT.name + ': аналитический скан (наложил ' + actor.name + ').');
+          events.push('Аналитический скан: ' + actor.name + ' получает дополнительное действие по цели ' + smkT.name + '.');
         }
         break;
       }
@@ -4440,7 +4440,6 @@ function apply(s, actionId, picks) {
   var p = me(s);
   var events = [];
   var freeAction = false;
-  p.scanAoeHit = null;
 
   if (s.phase === 'over') return { ok: false, text: 'Партия окончена.' };
 
@@ -4516,18 +4515,6 @@ function apply(s, actionId, picks) {
   if (s.phase !== 'main') return { ok: false, text: 'Сейчас не ваш ход.' };
 
   var scanActionTargetIdx = scanActionTarget(p, actionId, picks);
-  var scanAoeNow = false;
-  if (actionId === 'ability') {
-    var scanAbAoe = p.abilities[Number(picks.ability)];
-    if (scanAbAoe) {
-      var scanDefAoe = scanAbAoe;
-      if (scanAbAoe.modes) scanDefAoe = scanAbAoe.modes[picks.mode];
-      if (scanDefAoe) scanAoeNow = hasAoeDamageOps(scanDefAoe.ops || []);
-    }
-  } else if (actionId === 'useArtifact') {
-    var scanArtAoe = artifactById(p.hand[Number(picks.artifact)]);
-    if (scanArtAoe) scanAoeNow = hasAoeDamageOps(scanArtAoe.ops || []);
-  }
   var scanBonusAtStart = p.scanBonusTarget !== null && p.scanBonusTarget !== undefined ? p.scanBonusTarget : null;
   if (p.scanBonusTarget !== null && p.scanBonusTarget !== undefined) {
     var scanBonusP = s.players[p.scanBonusTarget];
@@ -5214,18 +5201,6 @@ function apply(s, actionId, picks) {
     if (s.phase === 'over') return { ok: true, text: events.join(' ') };
     endTurn(s, events);
     return { ok: true, text: events.join(' ') };
-  }
-
-  /* аналитический скан: аое-урон при наличии отсканированной цели даёт дополнительное действие по ней */
-  if (p.alive && !freeAction && scanAoeNow) {
-    var scanP = p.scanAoeHit !== null && p.scanAoeHit !== undefined ? s.players[p.scanAoeHit] : null;
-    if (scanP && scanP.alive && scanP.scanOwner === p.idx && !scanP.scanBonusUsed) {
-      scanP.scanBonusUsed = true;
-      p.extraActions += 1;
-      p.grantedThisAction = true;
-      p.scanBonusTarget = scanP.idx;
-      events.push('Аналитический скан: ' + p.name + ' получает дополнительное действие по цели ' + scanP.name + '.');
-    }
   }
 
   /* бонусное действие израсходовано */

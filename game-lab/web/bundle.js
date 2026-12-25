@@ -181,7 +181,7 @@ var CHARACTERS = [
     world: 'space', hp: 25, dmg: 1, mental: 6, mana: 6, handLimit: 5, artifactLimit: 999, passive: 'Артефакты чужих миров стоят на одну менталку меньше.', shieldCap: 5,
     text: 'Омнис — автономный боевой суперкомпьютер Звездного Консорциума, помещенный в парящую титановую сферу. Он не ведает эмоций, страха или усталости, а бой воспринимает как математическую задачу с неизбежным решением.',
     abilities: [
-      { id: 'scan', name: 'Аналитический скан', cost: 1, target: true, desc: 'тратит действие; цель теряет две менталки; вы видите её артефакты и способности; до конца вашего следующего хода на ней остаётся скан: аое-урон по ней способностью или артефактом даёт вам дополнительное действие, которое можно потратить только на направленное действие (атаку, способность или артефакт) по этой цели; аое-способности для этого действия не подходят', ops: [{ t: 'mental', who: 'target', n: -2 }, { t: 'look', who: 'target' }, { t: 'scanMark', who: 'target' }] },
+      { id: 'scan', name: 'Аналитический скан', cost: 1, target: true, desc: 'тратит действие; цель теряет две менталки; вы видите её артефакты и способности; вы получаете дополнительное действие в этот ход, которое можно потратить только на направленное действие (атаку, способность или артефакт) по этой цели', ops: [{ t: 'mental', who: 'target', n: -2 }, { t: 'look', who: 'target' }, { t: 'scanMark', who: 'target' }] },
       { id: 'pole', name: 'Силовое поле', cost: 2, desc: 'пять единиц щита', ops: [{ t: 'shield', n: 5 }] },
       { id: 'deinteg', name: 'Дезинтеграция', cost: 4, target: true, desc: 'наносит 6 урона сквозь щит', ops: [{ t: 'dmg', who: 'target', n: 6, pierce: true }] },
       { id: 'peregruzka', name: 'Перегрузка систем', cost: 2, target: true, freeAction: true, desc: 'не расходует действие; цель пропускает свой следующий ход', ops: [{ t: 'skip', who: 'target' }] },
@@ -315,7 +315,7 @@ var SHORT_DESCS = {
   "Отравленная игла": "наносит 2 урона сразу, а в конце следующего хода цели наносит ещё 3 урона, если не вылечится",
   "Подмена карманов": "не тратит действие; сбрасывает ваш артефакт и крадёт 2 артефакта у цели",
   "Благородный грабеж": "наносит 3 урона и лечится на нанесённый урон, крадёт до 3 менталки и до 3 энергии",
-  "Аналитический скан": "цель теряет 2 менталки; вы видите её руку; до конца вашего следующего хода аое-урон по ней даёт дополнительное действие только для направленного действия по ней",
+  "Аналитический скан": "цель теряет 2 менталки; вы видите её руку; вы получаете дополнительное действие в этот ход, которое можно потратить только на направленное действие по этой цели",
   "Энергетический перелив": "не тратит действие; 2 менталки в 3 энергии или 2 энергии в 3 менталки",
   "Фазовый сдвиг": "реакция: при смертельном уроне отменяет его и восстанавливает здоровье и щит; в свой ход можно отменить последний урон",
   "Вычисление вероятностей": "не тратит действие; смотрит 3 верхние карты колоды и берёт 2",
@@ -628,7 +628,6 @@ function makePlayer(idx, ch, noArtifactLimit) {
     scanDelay: 0,
     scanBonusUsed: false,
     scanBonusTarget: null,
-    scanAoeHit: null,
     antiChain: [],
     antiPending: false,
     antiChoicePending: false,
@@ -895,9 +894,6 @@ function damage(s, targetIdx, amount, events, opts) {
   }
 
   var hitHpLost = dmg > 0 ? dmg : 0;
-  if (opts && opts.aoe && opts.attacker !== undefined && opts.attacker !== null && t.scanOwner === opts.attacker && (hitShieldLost + hitHpLost) > 0) {
-    s.players[opts.attacker].scanAoeHit = targetIdx;
-  }
   if (opts && opts.attacker !== undefined && opts.attacker !== null && (hitShieldLost > 0 || hitHpLost > 0)) {
     if (!t.lastHitBy) t.lastHitBy = {};
     t.lastHitBy[opts.attacker] = {
@@ -1656,8 +1652,12 @@ function applyOps(s, actor, ops, ctx, events) {
           var smkT = s.players[targets[smk]];
           smkT.scanOwner = actor.idx;
           smkT.scanDelay = 1;
-          smkT.scanBonusUsed = false;
+          smkT.scanBonusUsed = true;
+          actor.extraActions += 1;
+          actor.grantedThisAction = true;
+          actor.scanBonusTarget = smkT.idx;
           events.push(smkT.name + ': аналитический скан (наложил ' + actor.name + ').');
+          events.push('Аналитический скан: ' + actor.name + ' получает дополнительное действие по цели ' + smkT.name + '.');
         }
         break;
       }
@@ -2335,7 +2335,6 @@ function apply(s, actionId, picks) {
   var p = me(s);
   var events = [];
   var freeAction = false;
-  p.scanAoeHit = null;
 
   if (s.phase === 'over') return { ok: false, text: 'Партия окончена.' };
 
@@ -2411,18 +2410,6 @@ function apply(s, actionId, picks) {
   if (s.phase !== 'main') return { ok: false, text: 'Сейчас не ваш ход.' };
 
   var scanActionTargetIdx = scanActionTarget(p, actionId, picks);
-  var scanAoeNow = false;
-  if (actionId === 'ability') {
-    var scanAbAoe = p.abilities[Number(picks.ability)];
-    if (scanAbAoe) {
-      var scanDefAoe = scanAbAoe;
-      if (scanAbAoe.modes) scanDefAoe = scanAbAoe.modes[picks.mode];
-      if (scanDefAoe) scanAoeNow = hasAoeDamageOps(scanDefAoe.ops || []);
-    }
-  } else if (actionId === 'useArtifact') {
-    var scanArtAoe = artifactById(p.hand[Number(picks.artifact)]);
-    if (scanArtAoe) scanAoeNow = hasAoeDamageOps(scanArtAoe.ops || []);
-  }
   var scanBonusAtStart = p.scanBonusTarget !== null && p.scanBonusTarget !== undefined ? p.scanBonusTarget : null;
   if (p.scanBonusTarget !== null && p.scanBonusTarget !== undefined) {
     var scanBonusP = s.players[p.scanBonusTarget];
@@ -3109,18 +3096,6 @@ function apply(s, actionId, picks) {
     if (s.phase === 'over') return { ok: true, text: events.join(' ') };
     endTurn(s, events);
     return { ok: true, text: events.join(' ') };
-  }
-
-  /* аналитический скан: аое-урон при наличии отсканированной цели даёт дополнительное действие по ней */
-  if (p.alive && !freeAction && scanAoeNow) {
-    var scanP = p.scanAoeHit !== null && p.scanAoeHit !== undefined ? s.players[p.scanAoeHit] : null;
-    if (scanP && scanP.alive && scanP.scanOwner === p.idx && !scanP.scanBonusUsed) {
-      scanP.scanBonusUsed = true;
-      p.extraActions += 1;
-      p.grantedThisAction = true;
-      p.scanBonusTarget = scanP.idx;
-      events.push('Аналитический скан: ' + p.name + ' получает дополнительное действие по цели ' + scanP.name + '.');
-    }
   }
 
   /* бонусное действие израсходовано */

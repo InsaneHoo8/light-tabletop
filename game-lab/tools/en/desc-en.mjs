@@ -245,7 +245,8 @@ export function describe(ability, dict) {
   }
 
   const body = opsText(ability.ops);
-  return body;
+  const req = ability.requireArtifacts ? '; requires at least ' + ability.requireArtifacts + (ability.requireArtifacts === 1 ? ' artifact' : ' artifacts') + ' in hand' : '';
+  return body + req;
 }
 
 export function describeArtifact(artifact) {

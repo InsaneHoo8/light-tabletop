@@ -180,5 +180,6 @@ export function describe(ability) {
     return 'на выбор: ' + parts.join('; либо ');
   }
   const body = (ability.ops || []).map(opText).filter(Boolean).join(', ');
-  return body || ability.desc || '';
+  const req = ability.requireArtifacts ? '; нужно минимум ' + ability.requireArtifacts + ' артефакта в руке' : '';
+  return (body || ability.desc || '') + req;
 }

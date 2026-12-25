@@ -788,7 +788,8 @@ var CHARACTERS = [
         "name": "Stream Unboxing",
         "cost": 1,
         "freeAction": true,
-        "desc": "Discards 1 artifact, draws 2 artifacts from the deck",
+        "requireArtifacts": 1,
+        "desc": "Discards 1 artifact, draws 2 artifacts from the deck; requires at least 1 artifact in hand",
         "ops": [
           {
             "t": "discardArtifact",
@@ -1479,7 +1480,7 @@ var CHARACTERS = [
         "requireArtifacts": 1,
         "chooseDiscard": true,
         "freeAction": true,
-        "desc": "Discards 1 artifact, steals 2 artifacts",
+        "desc": "Discards 1 artifact, steals 2 artifacts; requires at least 1 artifact in hand",
         "ops": [
           {
             "t": "discardArtifact",

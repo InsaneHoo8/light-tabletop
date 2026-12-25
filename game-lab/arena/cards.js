@@ -86,7 +86,7 @@ var CHARACTERS = [
       { id: 'donat', name: 'Донатный щит', cost: 2, desc: 'шесть щита при 4 артефактах в руке, иначе три', ops: [{ t: 'shield', n: 6, lessIfFewArtifacts: 3, richAt: 4 }] },
       { id: 'klikbeyt', name: 'Кликбейт', cost: 1, target: true, desc: 'выбранный сосед обязан на своём ходу атаковать любого соседа, но не вас', ops: [{ t: 'attackNeighbor', who: 'target' }] },
       { id: 'toksich', name: 'Токсичный коммент', cost: 2, target: true, desc: 'наносит 1 урона, отнимает 1 менталку и 1 энергию у цели', ops: [{ t: 'dmg', who: 'target', n: 1 }, { t: 'mental', who: 'target', n: -1 }, { t: 'energy', who: 'target', n: -1 }] },
-      { id: 'raspakovka', name: 'Распаковка на стриме', cost: 1, freeAction: true, desc: 'не расходует действие; сбрасывает артефакт и берёт два новых из колоды', ops: [{ t: 'discardArtifact', who: 'self' }, { t: 'drawArtifact', n: 2 }] },
+      { id: 'raspakovka', name: 'Распаковка на стриме', cost: 1, freeAction: true, requireArtifacts: 1, desc: 'не расходует действие; сбрасывает артефакт и берёт два новых из колоды; нужен артефакт в руке', ops: [{ t: 'discardArtifact', who: 'self' }, { t: 'drawArtifact', n: 2 }] },
       { id: 'ohota', name: 'Охота за лайками', cost: 2, desc: 'наносит 1 урона всем противникам и восстанавливает 1 здоровье за каждую задетую цель', ops: [{ t: 'dmg', who: 'others', n: 1, leechPerTarget: 1 }] },
       { id: 'otmena', name: 'Отмена в прямом эфире', cost: 4, target: true, desc: 'наносит 4 урона, цель теряет всю менталку и сбрасывает половину артефактов', ops: [{ t: 'dmg', who: 'target', n: 4 }, { t: 'mental', who: 'target', n: -99 }, { t: 'discardHalfArtifacts', who: 'target' }] }
     ]

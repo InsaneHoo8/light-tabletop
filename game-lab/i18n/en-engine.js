@@ -6,6 +6,7 @@
 
 export default {
   rules: [
+    [/^Бонусное действие скана можно потратить только на направленное действие по отсканированной цели\.$/, 'The scan bonus action can only be spent on a directed action against the scanned target.'],
     [/^Хмельный барьер срабатывает\.$/, 'Drunken Barrier triggers.'],
     [/^(.+) забирает (\d+) здоровья у (.+)\.$/, '$1 drains $2 health from $3.'],
     [/^(.+) восстанавливает (\d+) здоровья\.$/, '$1 restores $2 health.'],

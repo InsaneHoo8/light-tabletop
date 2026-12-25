@@ -181,7 +181,7 @@ var CHARACTERS = [
     world: 'space', hp: 25, dmg: 1, mental: 6, mana: 6, handLimit: 5, artifactLimit: 999, passive: 'Артефакты чужих миров стоят на одну менталку меньше.', shieldCap: 5,
     text: 'Омнис — автономный боевой суперкомпьютер Звездного Консорциума, помещенный в парящую титановую сферу. Он не ведает эмоций, страха или усталости, а бой воспринимает как математическую задачу с неизбежным решением.',
     abilities: [
-      { id: 'scan', name: 'Аналитический скан', cost: 1, target: true, desc: 'тратит действие; цель теряет две менталки; вы видите её артефакты и способности; на цели остаётся скан до конца вашего следующего хода: если в свой ход вы нанесёте аое-урон способностью или артефактом, то получите дополнительное действие, которое можно потратить только на отсканированную цель', ops: [{ t: 'mental', who: 'target', n: -2 }, { t: 'look', who: 'target' }, { t: 'scanMark', who: 'target' }] },
+      { id: 'scan', name: 'Аналитический скан', cost: 1, target: true, desc: 'тратит действие; цель теряет две менталки; вы видите её артефакты и способности; до конца вашего следующего хода на ней остаётся скан: аое-урон по ней способностью или артефактом даёт вам дополнительное действие, которое можно потратить только на направленное действие (атаку, способность или артефакт) по этой цели; аое-способности для этого действия не подходят', ops: [{ t: 'mental', who: 'target', n: -2 }, { t: 'look', who: 'target' }, { t: 'scanMark', who: 'target' }] },
       { id: 'pole', name: 'Силовое поле', cost: 2, desc: 'пять единиц щита', ops: [{ t: 'shield', n: 5 }] },
       { id: 'deinteg', name: 'Дезинтеграция', cost: 4, target: true, desc: 'наносит 6 урона сквозь щит', ops: [{ t: 'dmg', who: 'target', n: 6, pierce: true }] },
       { id: 'peregruzka', name: 'Перегрузка систем', cost: 2, target: true, freeAction: true, desc: 'не расходует действие; цель пропускает свой следующий ход', ops: [{ t: 'skip', who: 'target' }] },
@@ -315,7 +315,7 @@ var SHORT_DESCS = {
   "Отравленная игла": "наносит 2 урона сразу, а в конце следующего хода цели наносит ещё 3 урона, если не вылечится",
   "Подмена карманов": "не тратит действие; сбрасывает ваш артефакт и крадёт 2 артефакта у цели",
   "Благородный грабеж": "наносит 3 урона и лечится на нанесённый урон, крадёт до 3 менталки и до 3 энергии",
-  "Аналитический скан": "цель теряет 2 менталки; вы видите её руку; аое-урон даёт дополнительное действие против неё до конца вашего следующего хода",
+  "Аналитический скан": "цель теряет 2 менталки; вы видите её руку; до конца вашего следующего хода аое-урон по ней даёт дополнительное действие только для направленного действия по ней",
   "Энергетический перелив": "не тратит действие; 2 менталки в 3 энергии или 2 энергии в 3 менталки",
   "Фазовый сдвиг": "реакция: при смертельном уроне отменяет его и восстанавливает здоровье и щит; в свой ход можно отменить последний урон",
   "Вычисление вероятностей": "не тратит действие; смотрит 3 верхние карты колоды и берёт 2",
@@ -628,6 +628,7 @@ function makePlayer(idx, ch, noArtifactLimit) {
     scanDelay: 0,
     scanBonusUsed: false,
     scanBonusTarget: null,
+    scanAoeHit: null,
     antiChain: [],
     antiPending: false,
     antiChoicePending: false,
@@ -894,6 +895,9 @@ function damage(s, targetIdx, amount, events, opts) {
   }
 
   var hitHpLost = dmg > 0 ? dmg : 0;
+  if (opts && opts.aoe && opts.attacker !== undefined && opts.attacker !== null && t.scanOwner === opts.attacker && (hitShieldLost + hitHpLost) > 0) {
+    s.players[opts.attacker].scanAoeHit = targetIdx;
+  }
   if (opts && opts.attacker !== undefined && opts.attacker !== null && (hitShieldLost > 0 || hitHpLost > 0)) {
     if (!t.lastHitBy) t.lastHitBy = {};
     t.lastHitBy[opts.attacker] = {
@@ -1065,7 +1069,7 @@ function applyOps(s, actor, ops, ctx, events) {
         for (var ne = 0; ne < targets.length; ne++) {
           var tne = s.players[targets[ne]];
           var baseNE = tne.mana === 0 ? (op.zeroN || op.n) : op.n;
-          damage(s, targets[ne], baseNE + opBonusNE, events, { attacker: actor.idx, directed: op.who === 'target' });
+          damage(s, targets[ne], baseNE + opBonusNE, events, { attacker: actor.idx, directed: op.who === 'target', aoe: op.who === 'others' || op.who === 'neighbors' || op.who === 'othersNotTarget' });
         }
         break;
       }
@@ -1076,7 +1080,7 @@ function applyOps(s, actor, ops, ctx, events) {
         if (actionBuff > 0 && op.who !== 'self') opBonus = useBuff();
         for (var d = 0; d < targets.length; d++) {
           var amountNow = amount + opBonus;
-          var dealt = damage(s, targets[d], amountNow, events, { attacker: actor.idx, pierce: op.pierce, directed: op.who === 'target' });
+          var dealt = damage(s, targets[d], amountNow, events, { attacker: actor.idx, pierce: op.pierce, directed: op.who === 'target', aoe: op.who === 'others' || op.who === 'neighbors' || op.who === 'othersNotTarget' });
           if (actor.charId === 'lyusya' && targets.length > 1 && dealt > 0) {
             if (actor.hand.length < actor.artifactLimit) {
               if (!s.deck.length) reshuffleDeck(s, events);
@@ -1105,7 +1109,7 @@ function applyOps(s, actor, ops, ctx, events) {
         var buffMissing = useBuff();
         for (var m = 0; m < targets.length; m++) {
           var missVal = op.base + ownBonus + buffMissing;
-          damage(s, targets[m], missVal, events, { attacker: actor.idx, directed: op.who === 'target' });
+          damage(s, targets[m], missVal, events, { attacker: actor.idx, directed: op.who === 'target', aoe: op.who === 'others' || op.who === 'neighbors' || op.who === 'othersNotTarget' });
         }
         break;
 
@@ -1115,7 +1119,7 @@ function applyOps(s, actor, ops, ctx, events) {
           var tm = s.players[targets[mm]];
           var lack = Math.max(0, tm.maxMental - tm.mental);
           var val = Math.min(op.max, lack + op.bonus) + buffMental;
-          damage(s, targets[mm], val, events, { attacker: actor.idx, directed: op.who === 'target' });
+          damage(s, targets[mm], val, events, { attacker: actor.idx, directed: op.who === 'target', aoe: op.who === 'others' || op.who === 'neighbors' || op.who === 'othersNotTarget' });
         }
         break;
 
@@ -1125,7 +1129,7 @@ function applyOps(s, actor, ops, ctx, events) {
           var td = s.players[targets[dd]];
           var diff = td.hp - actor.hp;
           if (diff > 0) {
-            damage(s, targets[dd], Math.min(op.max, diff) + buffDiff, events, { attacker: actor.idx, directed: op.who === 'target' });
+            damage(s, targets[dd], Math.min(op.max, diff) + buffDiff, events, { attacker: actor.idx, directed: op.who === 'target', aoe: op.who === 'others' || op.who === 'neighbors' || op.who === 'othersNotTarget' });
           }
         }
         break;
@@ -1137,7 +1141,7 @@ function applyOps(s, actor, ops, ctx, events) {
           var dbaT = s.players[targets[dba]];
           var dbaBonus = dbaT.hand.length >= op.need ? op.bonus : 0;
           events.push(dbaT.name + ': артефактов ' + dbaT.hand.length + ', урон ' + (op.base + dbaBonus) + '.');
-          damage(s, targets[dba], op.base + dbaBonus + buffArtBonus, events, { attacker: actor.idx, directed: op.who === 'target' });
+          damage(s, targets[dba], op.base + dbaBonus + buffArtBonus, events, { attacker: actor.idx, directed: op.who === 'target', aoe: op.who === 'others' || op.who === 'neighbors' || op.who === 'othersNotTarget' });
         }
         break;
 
@@ -1147,7 +1151,7 @@ function applyOps(s, actor, ops, ctx, events) {
         for (var da = 0; da < targets.length; da++) {
           var daTarget = s.players[targets[da]];
           if (daTarget.hand.length >= op.need) {
-            damage(s, targets[da], amount + buffArt, events, { attacker: actor.idx, directed: op.who === 'target' });
+            damage(s, targets[da], amount + buffArt, events, { attacker: actor.idx, directed: op.who === 'target', aoe: op.who === 'others' || op.who === 'neighbors' || op.who === 'othersNotTarget' });
             events.push(daTarget.name + ': артефактов ' + daTarget.hand.length + ', урона больше.');
           }
         }
@@ -1159,7 +1163,7 @@ function applyOps(s, actor, ops, ctx, events) {
           var tsb = s.players[targets[sb]];
           var breakBonus = buffBreaker;
           if (tsb.shield > 0) {
-            damage(s, targets[sb], op.through + breakBonus, events, { attacker: actor.idx, pierce: true, directed: op.who === 'target' });
+            damage(s, targets[sb], op.through + breakBonus, events, { attacker: actor.idx, pierce: true, directed: op.who === 'target', aoe: op.who === 'others' || op.who === 'neighbors' || op.who === 'othersNotTarget' });
             var shieldBonus = breakBonus + (actor.buffAll || 0);
             if (actor.antiDamage > 0 && actor.idx !== targets[sb]) shieldBonus += actor.antiDamage;
             if (tsb.auditBonus > 0 && tsb.auditOwner === actor.idx) shieldBonus += tsb.auditBonus;
@@ -1168,7 +1172,7 @@ function applyOps(s, actor, ops, ctx, events) {
             events.push('Щит ' + tsb.gen + ' срезан на ' + shieldCut + '.');
             clearShieldIfBroken(s, tsb, events, actor.idx);
           } else {
-            damage(s, targets[sb], op.plain + breakBonus, events, { attacker: actor.idx, directed: op.who === 'target' });
+            damage(s, targets[sb], op.plain + breakBonus, events, { attacker: actor.idx, directed: op.who === 'target', aoe: op.who === 'others' || op.who === 'neighbors' || op.who === 'othersNotTarget' });
           }
         }
         break;
@@ -1195,7 +1199,7 @@ function applyOps(s, actor, ops, ctx, events) {
         for (var dh = 0; dh < targets.length; dh++) {
           var lost = Math.min(s.players[targets[dh]].hp, op.n);
           var drainHealBefore = actor.hp;
-          damage(s, targets[dh], lost, events, { attacker: actor.idx, pierce: true, drain: true, directed: op.who === 'target' });
+          damage(s, targets[dh], lost, events, { attacker: actor.idx, pierce: true, drain: true, directed: op.who === 'target', aoe: op.who === 'others' || op.who === 'neighbors' || op.who === 'othersNotTarget' });
           actor.hp = Math.min(actor.maxHp, actor.hp + lost);
           if (actor.hp > drainHealBefore) events.push(actor.name + ' восстанавливает ' + (actor.hp - drainHealBefore) + ' здоровья.');
         }
@@ -1418,7 +1422,7 @@ function applyOps(s, actor, ops, ctx, events) {
             hadSomething = true;
           }
           if (!hadSomething) {
-            damage(s, targets[dod], op.n, events, { attacker: actor.idx, directed: op.who === 'target' });
+            damage(s, targets[dod], op.n, events, { attacker: actor.idx, directed: op.who === 'target', aoe: op.who === 'others' || op.who === 'neighbors' || op.who === 'othersNotTarget' });
           }
         }
         break;
@@ -2331,6 +2335,7 @@ function apply(s, actionId, picks) {
   var p = me(s);
   var events = [];
   var freeAction = false;
+  p.scanAoeHit = null;
 
   if (s.phase === 'over') return { ok: false, text: 'Партия окончена.' };
 
@@ -2423,7 +2428,7 @@ function apply(s, actionId, picks) {
     var scanBonusP = s.players[p.scanBonusTarget];
     if (!scanBonusP || !scanBonusP.alive) {
       p.scanBonusTarget = null;
-    } else if (s.humanIdx === p.idx && (actionId === 'attack' || actionId === 'ability' || actionId === 'useArtifact' || actionId === 'trade')) {
+    } else if (actionId === 'attack' || actionId === 'ability' || actionId === 'useArtifact') {
       var scanFreeAct = false;
       if (actionId === 'ability') {
         var scanAbB = p.abilities[Number(picks.ability)];
@@ -2434,7 +2439,7 @@ function apply(s, actionId, picks) {
         if (scanArtB && scanArtB.freeAction) scanFreeAct = true;
       }
       if (!scanFreeAct && scanActionTargetIdx !== p.scanBonusTarget) {
-        return { ok: false, text: 'Бонусное действие можно потратить только на отсканированную цель.' };
+        return { ok: false, text: 'Бонусное действие скана можно потратить только на направленное действие по отсканированной цели.' };
       }
     }
   }
@@ -3108,12 +3113,8 @@ function apply(s, actionId, picks) {
 
   /* аналитический скан: аое-урон при наличии отсканированной цели даёт дополнительное действие по ней */
   if (p.alive && !freeAction && scanAoeNow) {
-    var scanP = null;
-    for (var scanI = 0; scanI < s.players.length; scanI++) {
-      var scanQ = s.players[scanI];
-      if (scanI !== p.idx && scanQ.alive && scanQ.scanOwner === p.idx && !scanQ.scanBonusUsed) { scanP = scanQ; break; }
-    }
-    if (scanP) {
+    var scanP = p.scanAoeHit !== null && p.scanAoeHit !== undefined ? s.players[p.scanAoeHit] : null;
+    if (scanP && scanP.alive && scanP.scanOwner === p.idx && !scanP.scanBonusUsed) {
       scanP.scanBonusUsed = true;
       p.extraActions += 1;
       p.grantedThisAction = true;
@@ -3696,6 +3697,25 @@ function candidates(s, p) {
     }
     return true;
   });
+
+  /* скан: бонусное действие только по отсканированной цели */
+  if (p.scanBonusTarget !== null && p.scanBonusTarget !== undefined) {
+    out = out.filter(function (c) {
+      if (c.action === 'attack') return c.picks && Number(c.picks.target) === p.scanBonusTarget;
+      if (c.action === 'ability') {
+        var scanBotAb = p.abilities[Number(c.picks.ability)];
+        if (scanBotAb && scanBotAb.freeAction) return true;
+        return c.picks && c.picks.target !== undefined && c.picks.target !== null && Number(c.picks.target) === p.scanBonusTarget;
+      }
+      if (c.action === 'useArtifact') {
+        var scanBotArt = artifactById(p.hand[Number(c.picks.artifact)]);
+        if (scanBotArt && scanBotArt.freeAction) return true;
+        return c.picks && c.picks.target !== undefined && c.picks.target !== null && Number(c.picks.target) === p.scanBonusTarget;
+      }
+      return true;
+    });
+    if (!out.length) out.push({ action: 'pass', picks: {}, score: 1 });
+  }
 
   /* ловушка: бот не выбирает действия, которые вредят её владельцу */
   if (p.noTargetIdx !== null && p.noTargetIdx !== undefined) {

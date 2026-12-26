@@ -83,7 +83,7 @@ export default {
     vzlom: 'Protocol Hack',
     faervol: 'Firewall',
     peregruzka: 'Overload',
-    virus: 'Virus Injection',
+    virus: 'Digital Infection',
     ddos: 'DDoS Attack',
     podmena: 'Swap',
     perezagruzka: 'Emergency Reboot',

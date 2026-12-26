@@ -418,7 +418,7 @@ var CHARACTERS = [
       },
       {
         "id": "virus",
-        "name": "Virus Injection",
+        "name": "Digital Infection",
         "cost": 2,
         "target": true,
         "freeAction": true,

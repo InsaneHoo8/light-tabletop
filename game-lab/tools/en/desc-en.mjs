@@ -153,7 +153,7 @@ function opText(op) {
       return `draws ${NUM(n)} ${ABIL(n)} from its pool`;
 
     case 'returnAbility':
-      return `returns ${NUM(n)} ${ABIL(n)} from the discard pile`;
+      return `returns ${NUM(n)} ${ABIL(n)} from the old discard pile`;
 
     case 'extraAction':
       return `grants ${NUM(op.n || 1)} extra action`;

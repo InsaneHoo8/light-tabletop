@@ -115,7 +115,7 @@ function opText(op) {
     case 'drawAbility':
       return `берёт ${NUM(n)} ${ABIL(n)} из своего пула`;
     case 'returnAbility':
-      return `возвращает ${NUM(n)} ${ABIL(n)} из сброса в руку`;
+      return `возвращает ${NUM(n)} ${ABIL(n)} из старого сброса в руку`;
     case 'extraAction':
       return `даёт ${NUM(op.n || 1)} дополнительное действие`;
     case 'buff':

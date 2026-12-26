@@ -2197,7 +2197,7 @@ var ARTIFACTS = [
     "world": "cyber",
     "cost": 2,
     "trade": 2,
-    "desc": "Returns 2 abilities from the discard pile",
+    "desc": "Returns 2 abilities from the old discard pile",
     "ops": [
       {
         "t": "returnAbility",

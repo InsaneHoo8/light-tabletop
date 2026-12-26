@@ -2157,11 +2157,12 @@ function takeBuff(actor, events) {
   return value;
 }
 
-/* когда в новом сбросе собраны все способности персонажа, они возвращаются в старый сброс */
+/* когда в новом сбросе собраны все доступные способности персонажа, они возвращаются в старый сброс */
 function moveNewDiscardToOld(p, events) {
   var ch = charById(p.charId);
   var total = ch && ch.abilities ? ch.abilities.length : 8;
-  if (p.newDiscard.length >= total && total > 0) {
+  var allOtherZonesEmpty = nativeHandCount(p) === 0 && p.pool.length === 0 && p.oldDiscard.length === 0;
+  if (total > 0 && (p.newDiscard.length >= total || (p.newDiscard.length > 0 && allOtherZonesEmpty))) {
     var moved = p.newDiscard.length;
     while (p.newDiscard.length) p.oldDiscard.push(p.newDiscard.shift());
     events.push(p.name + ': в новом сбросе собраны все ' + moved + ' способностей — они перешли в старый сброс.');
@@ -2336,6 +2337,7 @@ function apply(s, actionId, picks) {
   var p = me(s);
   var events = [];
   var freeAction = false;
+  moveNewDiscardToOld(p, events);
 
   if (s.phase === 'over') return { ok: false, text: 'Партия окончена.' };
 

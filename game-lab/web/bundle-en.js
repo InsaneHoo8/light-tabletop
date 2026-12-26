@@ -2921,8 +2921,8 @@ function damage(s, targetIdx, amount, events, opts) {
   /* Маг: усиление всех своих эффектов на два хода */
   if (opts && opts.attacker !== undefined && opts.attacker !== null) {
     var atkP = s.players[opts.attacker];
-    if (atkP && atkP.buffAll) dmg = dmg + atkP.buffAll;
-    if (atkP && atkP.antiDamage > 0 && opts.attacker !== targetIdx) {
+    if (atkP && atkP.buffAll && (opts.attacker !== targetIdx || opts.selfBuff)) dmg = dmg + atkP.buffAll;
+    if (atkP && atkP.antiDamage > 0 && (opts.attacker !== targetIdx || opts.selfBuff)) {
       dmg = dmg + atkP.antiDamage;
       events.push('Анти-бутерброд: урон +' + atkP.antiDamage + '.');
     }
@@ -3148,6 +3148,7 @@ function selfDamageWouldKill(p, ops) {
 function applyOps(s, actor, ops, ctx, events) {
   /* прибавка к урону одна на всё действие: срабатывает на каждый урон, кроме своего */
   var buffAllowed = !(actor.charId === 'hrom' && ctx && ctx.sourceKind === 'artifact' && ctx.sourceWorld !== 'cyber');
+  var selfBuffAllowed = actor.charId === 'mag' && !(ctx && ctx.sourceKind === 'artifact');
   var actionBuff = actor.buff > 0 && buffAllowed ? actor.buff : 0;
   var buffUsed = false;
 
@@ -3166,11 +3167,11 @@ function applyOps(s, actor, ops, ctx, events) {
       case 'dmgNoEnergy': {
         /* урон 3, но 4 если у цели нет энергии (проверяем до списания) */
         var opBonusNE = 0;
-        if (actionBuff > 0 && op.who !== 'self') opBonusNE = useBuff();
+        if (actionBuff > 0 && (op.who !== 'self' || selfBuffAllowed)) opBonusNE = useBuff();
         for (var ne = 0; ne < targets.length; ne++) {
           var tne = s.players[targets[ne]];
           var baseNE = tne.mana === 0 ? (op.zeroN || op.n) : op.n;
-          damage(s, targets[ne], baseNE + opBonusNE, events, { attacker: actor.idx, directed: op.who === 'target', aoe: op.who === 'others' || op.who === 'neighbors' || op.who === 'othersNotTarget' });
+          damage(s, targets[ne], baseNE + opBonusNE, events, { attacker: actor.idx, directed: op.who === 'target', aoe: op.who === 'others' || op.who === 'neighbors' || op.who === 'othersNotTarget', selfBuff: selfBuffAllowed && op.who === 'self' });
         }
         break;
       }
@@ -3178,10 +3179,10 @@ function applyOps(s, actor, ops, ctx, events) {
       case 'dmg':
         /* прибавка к урону работает от любого источника: атака, способность, артефакт */
         var opBonus = 0;
-        if (actionBuff > 0 && op.who !== 'self') opBonus = useBuff();
+        if (actionBuff > 0 && (op.who !== 'self' || selfBuffAllowed)) opBonus = useBuff();
         for (var d = 0; d < targets.length; d++) {
           var amountNow = amount + opBonus;
-          var dealt = damage(s, targets[d], amountNow, events, { attacker: actor.idx, pierce: op.pierce, directed: op.who === 'target', aoe: op.who === 'others' || op.who === 'neighbors' || op.who === 'othersNotTarget' });
+          var dealt = damage(s, targets[d], amountNow, events, { attacker: actor.idx, pierce: op.pierce, directed: op.who === 'target', aoe: op.who === 'others' || op.who === 'neighbors' || op.who === 'othersNotTarget', selfBuff: selfBuffAllowed && op.who === 'self' });
           if (actor.charId === 'lyusya' && targets.length > 1 && dealt > 0) {
             if (actor.hand.length < actor.artifactLimit) {
               if (!s.deck.length) reshuffleDeck(s, events);

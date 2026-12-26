@@ -138,6 +138,7 @@ In the game, cards have short texts; full wording and edge cases are in Characte
 - **Directed damage and area damage.** A basic attack and a card with a chosen target are directed damage. Damage to all opponents or neighbours is area damage; it does not count as directed (for example, it does not trigger the Drunken Barrier's retaliation and is not blocked by Gravity Trap).
 - **Reactions.** Parry with a Rapier, Drunken Trajectory, and Phase Shift trigger automatically only on lethal damage; on their own turn they can be used manually if a suitable last hit exists. Golden Parachute triggers automatically at low health. A reaction does not spend an action.
 - **Scan.** Analytical Scan gives you an extra action this turn that can only be spent on a directed action (attack, ability, or artifact) against the chosen target.
+- **Mad Mage.** Any damage bonuses (buffs, anti-sandwich) also increase the self-damage of his abilities that hit him.
 
 ## Resolution order
 

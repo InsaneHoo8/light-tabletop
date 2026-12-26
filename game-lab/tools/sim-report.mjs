@@ -15,6 +15,8 @@ const COUNT = Number(process.argv[3] || 4);
 const MD_DIR = 'game-lab/docs/Симуляция игр ботяр';
 const GAME_DIR = process.argv[4] || 'C:\\Users\\InsaneHoo8\\Desktop\\Лайтовая настолка';
 const EXPERIMENT = process.argv[5] || '';
+const BOT_NOISE = process.env.BOT_NOISE !== undefined ? Number(process.env.BOT_NOISE) : 1;
+const FAIR_BOTS = process.env.FAIR_BOTS === '1';
 
 const PATCHES = JSON.parse(fs.readFileSync('game-lab/patches.json', 'utf8'));
 const PATCH = PATCHES.current;
@@ -64,7 +66,7 @@ let firstPlays = 0;
 let draws = 0;
 
 for (let i = 0; i < N; i++) {
-  const s = E.newGame({ count: COUNT, seed: 800000 + i, aggression: process.env.AGGRO === '1' ? 1 : 0, caution: process.env.CAUTION === '1' ? 1 : 0, mixed: process.env.MIXED === '1', styles: process.env.STYLES
+  const s = E.newGame({ count: COUNT, seed: 800000 + i, fairBots: FAIR_BOTS, aggression: process.env.AGGRO === '1' ? 1 : 0, caution: process.env.CAUTION === '1' ? 1 : 0, mixed: process.env.MIXED === '1', styles: process.env.STYLES
     ? process.env.STYLES.split(',')
     : (process.env.AGGRO === '1' || process.env.CAUTION === '1' || process.env.MIXED === '1' || process.env.PRIORITY === '1'
         ? null
@@ -78,7 +80,7 @@ for (let i = 0; i < N; i++) {
   let guard = 0;
   while (!E.isOver(s) && guard++ < 2000) {
     const p = E.me(s);
-    const mv = E.botMove(s, 1);
+    const mv = E.botMove(s, BOT_NOISE);
     if (!mv) break;
 
     let card = null;

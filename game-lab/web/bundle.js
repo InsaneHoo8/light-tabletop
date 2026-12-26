@@ -236,7 +236,7 @@ var ARTIFACTS = [
   /* Фэнтези */
   art('klinok', 'Клинок Рассвета', 'fantasy', 2, 'наносит 4 урона цели', [{ t: 'dmg', who: 'target', n: 4 }], { target: true }),
   art('shchit_drevnih', 'Щит Древних', 'fantasy', 2, 'пять единиц щита', [{ t: 'shield', n: 5, forever: true }]),
-  art('eliksir', 'Эликсир Бездны', 'fantasy', 2, 'восстанавливает пять здоровья', [{ t: 'heal', who: 'self', n: 5 }]),
+  art('eliksir', 'Лечебный эликсир', 'fantasy', 2, 'восстанавливает пять здоровья', [{ t: 'heal', who: 'self', n: 5 }]),
   art('berserk', 'Зелье берсерка', 'fantasy', 2, 'на следующем ходу плюс 2 к урону', [{ t: 'buff', n: 2 }]),
   art('svitok', 'Свиток очищения', 'fantasy', 1, 'снимает негативные эффекты, пропуски и запреты', [{ t: 'purge' }]),
   art('altar', 'Жертвенный алтарь', 'fantasy', 3, 'наносит 5 урона вам, даёт 5 энергии и 3 действия', [{ t: 'dmg', who: 'self', n: 5, pierce: true }, { t: 'energy', who: 'self', n: 5 }, { t: 'extraAction', n: 3 }]),

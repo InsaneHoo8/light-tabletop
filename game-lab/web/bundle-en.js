@@ -2068,7 +2068,7 @@ var ARTIFACTS = [
   },
   {
     "id": "eliksir",
-    "name": "Abyss Elixir",
+    "name": "Healing Elixir",
     "world": "fantasy",
     "cost": 2,
     "trade": 2,

@@ -171,7 +171,7 @@ export default {
   artifacts: {
     klinok: 'Blade of Dawn',
     shchit_drevnih: 'Shield of the Ancients',
-    eliksir: 'Abyss Elixir',
+    eliksir: 'Healing Elixir',
     berserk: 'Berserker Potion',
     svitok: 'Scroll of Cleansing',
     altar: 'Sacrificial Altar',

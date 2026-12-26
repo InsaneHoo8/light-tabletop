@@ -484,6 +484,7 @@ function newGame(opts) {
     priority: !!opts.priority,
     counterAware: !!opts.counterAware,
     fairBots: !!opts.fairBots,
+    randomTargets: !!opts.randomTargets,
     aggression: opts.aggression || 0,
     caution: opts.caution || 0,
     seed: seed,
@@ -2086,6 +2087,8 @@ function pickWeakest(s, excludeIdx, excludeIdx2) {
   }
   if (!alive.length) return null;
 
+  if (s.randomTargets) return alive[Math.floor(rand(s) * alive.length)];
+
   /* мягкий режим для игры против живого человека: иногда бот бьёт случайного,
      иначе трое сваливаются на одного и человек не успевает ходить */
   if (s.fairBots && alive.length > 1 && rand(s) < 0.5) {
@@ -3534,12 +3537,15 @@ function candidates(s, p) {
       if (p.restrictArmed && p.restrictTarget !== null && nb[i] === p.restrictTarget) continue;
       if (p.noAttackAtArmed && p.noAttackAt !== null && nb[i] === p.noAttackAt) continue;
       var t = s.players[nb[i]];
-      var eff = Math.min(t.hp, p.dmg + p.buff);
+      var eff = s.randomTargets ? (p.dmg + p.buff) : Math.min(t.hp, p.dmg + p.buff);
       var forcedBonus = 0;
       if (p.forceNot !== null && nb[i] === p.forceNot) continue;
       if (p.forceAttack === nb[i]) forcedBonus = 100;
       else if (p.forceAttack !== null && p.forceAttack !== undefined && p.forceAttack !== -1 && p.forceAttack !== nb[i]) continue;
-      out.push({ action: 'attack', picks: { target: nb[i] }, score: forcedBonus + 0.8 + eff * 1.3 + (t.hp <= 4 ? 2 : 0) + (s.round > 30 ? 3 : 0) });
+      var attackScore = forcedBonus + 0.8 + eff * 1.3;
+      if (s.randomTargets) attackScore += rand(s) * 0.01;
+      else attackScore += (t.hp <= 4 ? 2 : 0) + (s.round > 30 ? 3 : 0);
+      out.push({ action: 'attack', picks: { target: nb[i] }, score: attackScore });
     }
   }
 

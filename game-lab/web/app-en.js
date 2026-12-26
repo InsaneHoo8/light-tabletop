@@ -1325,7 +1325,19 @@
 
     
     if (p.charId === 'mag') {
-      doApply('exchange', { artifact: index });
+      var magArt = E.artifactById(p.hand[index]);
+      var magNext = p.pool.length ? p.pool[p.pool.length - 1] : (p.oldDiscard.length ? p.oldDiscard[p.oldDiscard.length - 1] : null);
+      var magSource = p.pool.length ? 'fresh pool' : (p.oldDiscard.length ? 'old discard' : '');
+      var magHandFull = p.abilities.filter(function (ab) { return !ab.stolen; }).length >= p.handLimit;
+      var magLabel;
+      if (!magHandFull && magNext) {
+        magLabel = 'Exchange "' + magArt.name + '": Mad Mage will get energy and the ability "' + magNext.name + '" (' + magSource + ')';
+      } else if (magHandFull) {
+        magLabel = 'Exchange "' + magArt.name + '": Mad Mage will get only energy: ability hand is full';
+      } else {
+        magLabel = 'Exchange "' + magArt.name + '": Mad Mage will get only energy: nothing to return';
+      }
+      menu([{ label: magLabel, run: function () { doApply('exchange', { artifact: index }); } }], 'What to get for the artifact?');
       return;
     }
 

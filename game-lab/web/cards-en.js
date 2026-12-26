@@ -1140,12 +1140,8 @@ var CHARACTERS = [
         "name": "Scientific Breakthrough",
         "cost": 0,
         "freeAction": true,
-        "desc": "Gives 3 shield, gives 2 energy, gives 2 mental",
+        "desc": "Gives 2 energy, gives 2 mental",
         "ops": [
-          {
-            "t": "shield",
-            "n": 3
-          },
           {
             "t": "energy",
             "who": "self",

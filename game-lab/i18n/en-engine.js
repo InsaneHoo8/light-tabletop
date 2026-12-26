@@ -6,6 +6,7 @@
 
 export default {
   rules: [
+    [/^Анти-бутерброд: урон \+(\d+)\.$/, 'Anti-sandwich: +$1 damage.'],
     [/^Пьяная траектория: смертельный урон отменён\.$/, 'Drunk trajectory: lethal damage cancelled.'],
     [/^Бонусное действие скана можно потратить только на направленное действие по отсканированной цели\.$/, 'The scan bonus action can only be spent on a directed action against the scanned target.'],
     [/^Хмельный барьер срабатывает\.$/, 'Drunken Barrier triggers.'],

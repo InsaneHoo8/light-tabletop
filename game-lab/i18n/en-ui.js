@@ -351,4 +351,7 @@ export default {
   '» (': '" (',
   '»: Маг получит только энергию: рука способностей полна': '": Mad Mage will get only energy: ability hand is full',
   '»: Маг получит только энергию: возвращать нечего': '": Mad Mage will get only energy: nothing to return',
+  'Менталка ': 'Mental ',
+  'Энергия ': 'Energy ',
+  'Q — здоровье, W — менталка, E — энергия.': 'Q — health, W — mental, E — energy.',
 };

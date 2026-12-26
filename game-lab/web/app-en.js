@@ -1643,7 +1643,7 @@
     if (/^Numpad[0-9]$/.test(code)) return code.slice(6);
 
     var letters = {
-      KeyH: 'h', KeyS: 's', KeyR: 'r', KeyN: 'n', KeyC: 'c', KeyM: 'm', KeyP: 'p'
+      KeyH: 'h', KeyS: 's', KeyR: 'r', KeyN: 'n', KeyC: 'c', KeyM: 'm', KeyP: 'p', KeyQ: 'q', KeyW: 'w', KeyE: 'e'
     };
     if (letters[code]) return letters[code];
     if (code === 'Space') return ' ';
@@ -1733,6 +1733,13 @@
     }
 
     if (key === 'h') { document.getElementById('help').scrollIntoView(); say('Help opened.'); return; }
+    if ((key === 'q' || key === 'w' || key === 'e') && state) {
+      var statP = state.players[human];
+      if (key === 'q') say('Health ' + statP.hp + ' of ' + statP.maxHp + '.');
+      else if (key === 'w') say('Mental ' + statP.mental + ' of ' + statP.maxMental + '.');
+      else say('Energy ' + statP.mana + ' of ' + statP.maxMana + '.');
+      return;
+    }
     if (key === 's' && state) { statusSummary(); return; }
     if (key === 'r') { repeat(); return; }
     if (key === 'c' && !state) {

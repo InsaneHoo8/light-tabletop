@@ -2320,12 +2320,12 @@ var ARTIFACTS = [
     "world": "earth404",
     "cost": 3,
     "trade": 3,
-    "desc": "Deals 3 damage to the chosen target, removes 3 energy",
+    "desc": "Deals 4 damage to the chosen target, removes 3 energy",
     "ops": [
       {
         "t": "dmg",
         "who": "target",
-        "n": 3
+        "n": 4
       },
       {
         "t": "energy",

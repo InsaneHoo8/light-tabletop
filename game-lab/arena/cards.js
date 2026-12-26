@@ -241,7 +241,7 @@ var ARTIFACTS = [
   art('skaner', 'Орбитальный сканер', 'space', 1, 'не тратит ход; смотрит три верхние карты колоды артефактов и берёт одну, остальные остаются в колоде', [{ t: 'chooseFromDeck', n: 3, take: 1 }], { freeAction: true }),
 
   /* Земля 404 */
-  art('uvolnenie', 'Увольнение', 'earth404', 3, 'наносит 3 урона и отнимает 3 энергии', [{ t: 'dmg', who: 'target', n: 3 }, { t: 'energy', who: 'target', n: -3 }], { target: true }),
+  art('uvolnenie', 'Увольнение', 'earth404', 3, 'наносит 4 урона и отнимает 3 энергии', [{ t: 'dmg', who: 'target', n: 4 }, { t: 'energy', who: 'target', n: -3 }], { target: true }),
   art('autsors', 'Аутсорсинг здоровья', 'earth404', 2, 'восстанавливает пять здоровья', [{ t: 'heal', who: 'self', n: 5 }]),
   art('sozvon', 'Бесконечный созвон', 'earth404', 2, 'не тратит ход; пропуск хода и минус две энергии', [{ t: 'skip', who: 'target' }, { t: 'energy', who: 'target', n: -2 }], { target: true, freeAction: true }),
   art('dedlayn', 'Горящий дедлайн', 'earth404', 2, 'наносит 3 урона, а если у цели 4 артефакта и больше — наносит 5 урона', [{ t: 'dmgBonusArtifacts', who: 'target', base: 3, bonus: 2, need: 4 }], { target: true }),

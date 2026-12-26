@@ -949,6 +949,23 @@ function damage(s, targetIdx, amount, events, opts) {
     }
     t.shield = 0;
     t.shieldCards = [];
+    /* сканы, наложенные выбывшим, снимаются; скан на самом выбывшем тоже */
+    for (var scanDeadI = 0; scanDeadI < s.players.length; scanDeadI++) {
+      var scanDeadQ = s.players[scanDeadI];
+      if (scanDeadQ.scanOwner === t.idx) {
+        scanDeadQ.scanOwner = null;
+        scanDeadQ.scanDelay = 0;
+        scanDeadQ.scanBonusUsed = false;
+        if (t.scanBonusTarget === scanDeadI) t.scanBonusTarget = null;
+      }
+    }
+    if (t.scanOwner !== null && t.scanOwner !== undefined) {
+      var scanDeadOwner = s.players[t.scanOwner];
+      if (scanDeadOwner && scanDeadOwner.scanBonusTarget === t.idx) scanDeadOwner.scanBonusTarget = null;
+      t.scanOwner = null;
+      t.scanDelay = 0;
+      t.scanBonusUsed = false;
+    }
   }
   return dmg;
 }

@@ -137,7 +137,7 @@ In the game, cards have short texts; full wording and edge cases are in Characte
 - **Free cards.** "Does not spend an action" and "does not spend a turn" mean the card does not end the turn.
 - **Directed damage and area damage.** A basic attack and a card with a chosen target are directed damage. Damage to all opponents or neighbours is area damage; it does not count as directed (for example, it does not trigger the Drunken Barrier's retaliation and is not blocked by Gravity Trap).
 - **Reactions.** Parry with a Rapier, Drunken Trajectory, and Phase Shift trigger automatically only on lethal damage; on their own turn they can be used manually if a suitable last hit exists. Golden Parachute triggers automatically at low health. A reaction does not spend an action.
-- **Scan.** Analytical Scan gives you an extra action this turn that can only be spent on a directed action (attack, ability, or artifact) against the chosen target.
+- **Scan.** Analytical Scan gives you an extra action this turn that can only be spent on a directed action (attack, ability, or artifact) against the chosen target. If the player who applied the scan is eliminated, the scan is removed from the target.
 - **Mad Mage.** Any damage bonuses (buffs, anti-sandwich) also increase the self-damage of his abilities that hit him.
 
 ## Resolution order

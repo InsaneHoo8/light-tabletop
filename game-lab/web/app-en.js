@@ -672,7 +672,7 @@
       (q.markOwner !== null && q.markOwner !== undefined ? ' (applied by ' + state.players[q.markOwner].name + ')' : ''));
     if (q.auditBonus > 0) list.push('system audit: damage from ' +
       (q.auditOwner !== null && q.auditOwner !== undefined ? state.players[q.auditOwner].name : 'Mirai') + ' +' + q.auditBonus);
-    if (q.scanOwner !== null && q.scanOwner !== undefined) list.push('analytical scan (applied by ' + state.players[q.scanOwner].name + ')');
+    if (q.scanOwner !== null && q.scanOwner !== undefined && state.players[q.scanOwner] && state.players[q.scanOwner].alive) list.push('analytical scan (applied by ' + state.players[q.scanOwner].name + ')');
     if (q.scanBonusTarget !== null && q.scanBonusTarget !== undefined) list.push('bonus action against ' + state.players[q.scanBonusTarget].name);
     if (q.antiPending) list.push('anti-sandwich: a buff can be chosen on your next turn');
     if (q.antiChoicePending) list.push('anti-sandwich: choose a buff');

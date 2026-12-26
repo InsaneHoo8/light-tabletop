@@ -715,7 +715,7 @@
       (q.markOwner !== null && q.markOwner !== undefined ? ' (наложил ' + state.players[q.markOwner].name + ')' : ''));
     if (q.auditBonus > 0) list.push('системный аудит: урон от ' +
       (q.auditOwner !== null && q.auditOwner !== undefined ? state.players[q.auditOwner].name : 'Мирай') + ' +' + q.auditBonus);
-    if (q.scanOwner !== null && q.scanOwner !== undefined) list.push('аналитический скан (наложил ' + state.players[q.scanOwner].name + ')');
+    if (q.scanOwner !== null && q.scanOwner !== undefined && state.players[q.scanOwner] && state.players[q.scanOwner].alive) list.push('аналитический скан (наложил ' + state.players[q.scanOwner].name + ')');
     if (q.scanBonusTarget !== null && q.scanBonusTarget !== undefined) list.push('бонусное действие по цели ' + state.players[q.scanBonusTarget].name);
     if (q.antiPending) list.push('анти-бутерброд: на следующем ходу можно выбрать бафф');
     if (q.antiChoicePending) list.push('анти-бутерброд: выберите бафф');

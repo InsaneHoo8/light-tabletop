@@ -1155,7 +1155,8 @@ var CHARACTERS = [
         "id": "proryv",
         "name": "Scientific Breakthrough",
         "cost": 0,
-        "desc": "Gives 3 shield, gives 2 energy, gives 2 mental, grants 1 extra action",
+        "freeAction": true,
+        "desc": "Gives 3 shield, gives 2 energy, gives 2 mental",
         "ops": [
           {
             "t": "shield",
@@ -1170,10 +1171,6 @@ var CHARACTERS = [
             "t": "mental",
             "who": "self",
             "n": 2
-          },
-          {
-            "t": "extraAction",
-            "n": 1
           }
         ]
       },

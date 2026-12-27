@@ -1002,7 +1002,7 @@ function playOneGame(seed, chars, startSeat, policySeed, logGame) {
     }
     break;
   }
-  const draw = !E.isOver(s);
+  const draw = !E.isOver(s) || s.winner === null;
   if (draw && process.env.DEBUG_STATE === '1') {
     console.log('STATE ' + s.players.map(p => ({
       id: p.charId, alive: p.alive, hp: p.hp, mana: p.mana, mental: p.mental,
@@ -1053,9 +1053,13 @@ function computeStats(games) {
       drawGames++;
       const survivors = s.players.filter(p => p.alive).map(p => p.idx);
       const n = survivors.length;
-      const avgSurvivor = n ? (1 + n) / 2 : 0;
-      for (const idx of survivors) placements[idx] = avgSurvivor;
-      for (let i = 0; i < deathOrder.length; i++) placements[deathOrder[i]] = 4 - i;
+      if (n === 0) {
+        for (const p of s.players) placements[p.idx] = 2.5;
+      } else {
+        const avgSurvivor = (1 + n) / 2;
+        for (const idx of survivors) placements[idx] = avgSurvivor;
+        for (let i = 0; i < deathOrder.length; i++) placements[deathOrder[i]] = 4 - i;
+      }
     } else {
       decisive++;
       totalRounds += s.round;

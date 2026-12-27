@@ -36,9 +36,9 @@ function opText(op) {
       return '';
 
     case 'dmg':
-      if (w === 'others') return `deals ${NUM(n)} damage to all opponents`;
-      if (w === 'othersNotTarget') return `deals ${NUM(n)} damage to all opponents except the target`;
-      if (w === 'neighbors') return `deals ${NUM(n)} damage to both neighbours`;
+      if (w === 'others') return `deals ${NUM(n)} damage to all opponents` + (op.leech ? ', heals for the damage dealt' : '');
+      if (w === 'othersNotTarget') return `deals ${NUM(n)} damage to all opponents except the target` + (op.leech ? ', heals for the damage dealt' : '');
+      if (w === 'neighbors') return `deals ${NUM(n)} damage to both neighbours` + (op.leech ? ', heals for the damage dealt' : '');
       if (w === 'self') return `deals ${NUM(n)} damage to itself`;
       return `deals ${NUM(n)} damage to the chosen target` + (op.leech ? ', heals for the damage dealt' : '');
 
@@ -147,7 +147,7 @@ function opText(op) {
       return `the target discards an ability and an artifact, or takes ${NUM(n)} damage if it has none`;
 
     case 'drawArtifact':
-      return `draws ${NUM(n)} ${ART(n)} from the deck`;
+      return `draws ${NUM(n)} ${ART(n)} from the top of the deck`;
 
     case 'drawAbility':
       return `draws ${NUM(n)} ${ABIL(n)} from its pool`;
@@ -237,6 +237,10 @@ export function describe(ability, dict) {
     const known = reactionDescs[ability.id];
     if (known) return 'reaction: ' + known;
     return 'reaction';
+  }
+
+  if (ability.id === 'shantazh') {
+    return 'the target chooses: give Mirai up to 4 mental and 1 artifact — Mirai deals 2 damage — or take 6 damage; giving is possible only if the target has at least 1 mental and 1 artifact';
   }
 
   if (ability.modes) {

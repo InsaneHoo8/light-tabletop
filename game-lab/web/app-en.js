@@ -1535,6 +1535,14 @@
       var pdTaken = pd.chosenIndices || [];
       var pdLeft = (pd.take || 1) - pdTaken.length;
 
+      var pdPrompt = pd.take && pd.take > 1
+        ? 'Which artifact to discard? Left to choose: ' + pdLeft
+        : (pd.pickFrom !== undefined && pd.pickFrom !== null
+          ? 'Which artifact to discard from ' + pdOwner.gen + ' hit?'
+          : 'Which artifact to discard?');
+      if (pd.name === 'Stream Unboxing') {
+        pdPrompt = 'Which artifact to discard? You will take 3 new ones from the top of the deck.';
+      }
       menu(pdOwner.hand.map(function (id, i) {
         if (pdTaken.indexOf(i) >= 0) return null;
         var art = E.artifactById(id);
@@ -1542,21 +1550,39 @@
           label: 'Discard: ' + art.name,
           run: function () { doApply('castChoice', { artifact: i }); }
         };
-      }).filter(Boolean), (pd.take && pd.take > 1
-        ? 'Which artifact to discard? Left to choose: ' + pdLeft
-        : (pd.pickFrom !== undefined && pd.pickFrom !== null
-          ? 'Which artifact to discard from ' + pdOwner.gen + ' hit?'
-          : 'Which artifact to discard?')), true);
+      }).filter(Boolean), pdPrompt, true);
       return;
     }
 
     
     if (state.pendingChoice && !step && state.pendingChoice.target === human) {
-      menu(state.pendingChoice.modes.map(function (m, i) {
-        return { label: m.label, run: function () { doApply('targetChoice', { choice: i }); } };
+      var pc = state.pendingChoice;
+      var pcTarget = state.players[human];
+      var pcGiveAvailable = pc.modes.some(function (m, i) {
+        var can = !pc.available || pc.available[i];
+        return can && m.ops && m.ops.some(function (o) { return o.t === 'stealMental'; });
+      });
+      menu(pc.modes.map(function (m, i) {
+        var label = m.label;
+        var resourceOps = m.ops &&
+          m.ops.some(function (o) { return o.t === 'stealMental'; }) &&
+          m.ops.some(function (o) { return o.t === 'stealArtifact'; });
+        if (resourceOps) {
+          var sm = m.ops.filter(function (o) { return o.t === 'stealMental'; })[0];
+          var mental = Math.min(sm ? (sm.n || 1) : 4, pcTarget.mental);
+          label = 'Give resources: Mirai will take ' + mental + ' ' +
+            (mental === 1 ? 'mental' : 'mental') +
+            ' and 1 artifact, then deals 2 damage';
+        } else if (m.ops && m.ops.some(function (o) { return o.t === 'dmg'; })) {
+          label = 'Take 6 damage';
+        }
+        return { label: label, run: function () { doApply('targetChoice', { choice: i }); } };
       }).filter(function (opt, i) {
-        return !state.pendingChoice.available || state.pendingChoice.available[i];
-      }), 'You are being blackmailed: hand over resources or take six damage?', true);
+        return !pc.available || pc.available[i];
+      }), pcGiveAvailable
+        ? 'You are being blackmailed: choose to hand over resources or take 6 damage.'
+        : 'You are being blackmailed: you have nothing to hand over, take 6 damage.',
+        true);
       return;
     }
 

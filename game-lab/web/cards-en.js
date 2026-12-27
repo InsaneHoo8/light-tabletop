@@ -155,7 +155,7 @@ var CHARACTERS = [
         "cost": 4,
         "target": true,
         "byTarget": true,
-        "desc": "Choose one: steals up to 4 mental from the target, steals 1 artifact, deals 2 damage to the chosen target; or deals 6 damage to the chosen target",
+        "desc": "The target chooses: give Mirai up to 4 mental and 1 artifact — Mirai deals 2 damage — or take 6 damage; giving is possible only if the target has at least 1 mental and 1 artifact",
         "modes": [
           {
             "label": "the target gives up resources",
@@ -703,12 +703,12 @@ var CHARACTERS = [
         "name": "Hype Explosion",
         "cost": 3,
         "target": true,
-        "desc": "Deals 3 damage to the chosen target, the target cannot attack",
+        "desc": "Deals 4 damage to the chosen target, the target cannot attack",
         "ops": [
           {
             "t": "dmg",
             "who": "target",
-            "n": 3
+            "n": 4
           },
           {
             "t": "noAttack",
@@ -748,22 +748,22 @@ var CHARACTERS = [
         "name": "Toxic Comment",
         "cost": 2,
         "target": true,
-        "desc": "Deals 1 damage to the chosen target, removes 1 mental, removes 1 energy",
+        "desc": "Deals 2 damage to the chosen target, removes 2 mental, removes 2 energy",
         "ops": [
           {
             "t": "dmg",
             "who": "target",
-            "n": 1
+            "n": 2
           },
           {
             "t": "mental",
             "who": "target",
-            "n": -1
+            "n": -2
           },
           {
             "t": "energy",
             "who": "target",
-            "n": -1
+            "n": -2
           }
         ]
       },
@@ -773,7 +773,8 @@ var CHARACTERS = [
         "cost": 1,
         "freeAction": true,
         "requireArtifacts": 1,
-        "desc": "Discards 1 artifact, draws 2 artifacts from the deck; requires at least 1 artifact in hand",
+        "chooseDiscard": true,
+        "desc": "Discards 1 artifact, draws 3 artifacts from the top of the deck; requires at least 1 artifact in hand",
         "ops": [
           {
             "t": "discardArtifact",
@@ -781,7 +782,7 @@ var CHARACTERS = [
           },
           {
             "t": "drawArtifact",
-            "n": 2
+            "n": 3
           }
         ]
       },
@@ -789,13 +790,13 @@ var CHARACTERS = [
         "id": "ohota",
         "name": "Like Hunt",
         "cost": 2,
-        "desc": "Deals 1 damage to all opponents",
+        "desc": "Deals 2 damage to all opponents, heals for the damage dealt",
         "ops": [
           {
             "t": "dmg",
             "who": "others",
-            "n": 1,
-            "leechPerTarget": 1
+            "n": 2,
+            "leech": true
           }
         ]
       },
@@ -804,12 +805,12 @@ var CHARACTERS = [
         "name": "Live Cancellation",
         "cost": 4,
         "target": true,
-        "desc": "Deals 4 damage to the chosen target, sets the target mental to zero, the target discards half of its artifacts, rounded up",
+        "desc": "Deals 5 damage to the chosen target, sets the target mental to zero, the target discards half of its artifacts, rounded up",
         "ops": [
           {
             "t": "dmg",
             "who": "target",
-            "n": 4
+            "n": 5
           },
           {
             "t": "mental",

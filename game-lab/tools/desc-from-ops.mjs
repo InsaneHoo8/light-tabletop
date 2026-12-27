@@ -30,9 +30,9 @@ function opText(op) {
   const n = op.n;
   switch (op.t) {
     case 'dmg':
-      if (w === 'others') return `наносит по ${NUM(n)} урона всем противникам`;
-      if (w === 'othersNotTarget') return `наносит по ${NUM(n)} урона всем противникам, кроме цели`;
-      if (w === 'neighbors') return `наносит по ${NUM(n)} урона обоим соседям`;
+      if (w === 'others') return `наносит по ${NUM(n)} урона всем противникам` + (op.leech ? ', лечит на нанесённый урон' : '');
+      if (w === 'othersNotTarget') return `наносит по ${NUM(n)} урона всем противникам, кроме цели` + (op.leech ? ', лечит на нанесённый урон' : '');
+      if (w === 'neighbors') return `наносит по ${NUM(n)} урона обоим соседям` + (op.leech ? ', лечит на нанесённый урон' : '');
       if (w === 'self') return `наносит ${NUM(n)} урона себе`;
       return `наносит ${n === 1 ? 'один урон' : NUM(n) + ' урона'} выбранной цели` + (op.leech ? ', лечит на нанесённый урон' : '');
     case 'dmgMissing':
@@ -111,7 +111,7 @@ function opText(op) {
     case 'discardOrDamage':
       return `цель сбрасывает способность и артефакт, а если их нет — наносит ${NUM(n)} урона`;
     case 'drawArtifact':
-      return `берёт ${NUM(n)} ${ART(n)} из колоды`;
+      return `берёт ${NUM(n)} ${ART(n)} с верхушки колоды`;
     case 'drawAbility':
       return `берёт ${NUM(n)} ${ABIL(n)} из своего пула`;
     case 'returnAbility':
@@ -174,6 +174,9 @@ export function describe(ability) {
   if (ability.reaction) {
     const base = String(ability.detail || ability.desc || '').replace(/^\s*реакция\s*:\s*/i, '');
     return 'реакция: ' + base;
+  }
+  if (ability.id === 'shantazh') {
+    return String(ability.detail || ability.desc || '');
   }
   if (ability.modes) {
     const parts = defs.map((m) => (m.ops || []).map(opText).filter(Boolean).join(', '));

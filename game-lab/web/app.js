@@ -1578,6 +1578,14 @@
       var pdTaken = pd.chosenIndices || [];
       var pdLeft = (pd.take || 1) - pdTaken.length;
 
+      var pdPrompt = pd.take && pd.take > 1
+        ? 'Какой артефакт сбросить? Осталось выбрать: ' + pdLeft
+        : (pd.pickFrom !== undefined && pd.pickFrom !== null
+          ? 'Какой артефакт сбросить у ' + pdOwner.gen + '?'
+          : 'Какой артефакт сбросить?');
+      if (pd.name === 'Распаковка на стриме') {
+        pdPrompt = 'Какой артефакт сбросить? Вы получите 3 новых с верхушки колоды.';
+      }
       menu(pdOwner.hand.map(function (id, i) {
         if (pdTaken.indexOf(i) >= 0) return null;
         var art = E.artifactById(id);
@@ -1585,21 +1593,39 @@
           label: 'Сбросить: ' + art.name,
           run: function () { doApply('castChoice', { artifact: i }); }
         };
-      }).filter(Boolean), (pd.take && pd.take > 1
-        ? 'Какой артефакт сбросить? Осталось выбрать: ' + pdLeft
-        : (pd.pickFrom !== undefined && pd.pickFrom !== null
-          ? 'Какой артефакт сбросить у ' + pdOwner.gen + '?'
-          : 'Какой артефакт сбросить?')), true);
+      }).filter(Boolean), pdPrompt, true);
       return;
     }
 
     /* вас шантажируют: выбор за вами */
     if (state.pendingChoice && !step && state.pendingChoice.target === human) {
-      menu(state.pendingChoice.modes.map(function (m, i) {
-        return { label: m.label, run: function () { doApply('targetChoice', { choice: i }); } };
+      var pc = state.pendingChoice;
+      var pcTarget = state.players[human];
+      var pcGiveAvailable = pc.modes.some(function (m, i) {
+        var can = !pc.available || pc.available[i];
+        return can && m.ops && m.ops.some(function (o) { return o.t === 'stealMental'; });
+      });
+      menu(pc.modes.map(function (m, i) {
+        var label = m.label;
+        var resourceOps = m.ops &&
+          m.ops.some(function (o) { return o.t === 'stealMental'; }) &&
+          m.ops.some(function (o) { return o.t === 'stealArtifact'; });
+        if (resourceOps) {
+          var sm = m.ops.filter(function (o) { return o.t === 'stealMental'; })[0];
+          var mental = Math.min(sm ? (sm.n || 1) : 4, pcTarget.mental);
+          label = 'Отдать ресурсы: Мирай заберёт у вас ' + mental + ' ' +
+            (mental === 1 ? 'менталку' : 'менталки') +
+            ' и 1 артефакт, затем нанесёт 2 урона';
+        } else if (m.ops && m.ops.some(function (o) { return o.t === 'dmg'; })) {
+          label = 'Получить 6 урона';
+        }
+        return { label: label, run: function () { doApply('targetChoice', { choice: i }); } };
       }).filter(function (opt, i) {
-        return !state.pendingChoice.available || state.pendingChoice.available[i];
-      }), 'Вас шантажируют: отдать ресурсы или получить шесть урона?', true);
+        return !pc.available || pc.available[i];
+      }), pcGiveAvailable
+        ? 'Вас шантажируют: выберите, отдать ресурсы или получить 6 урона.'
+        : 'Вас шантажируют: отдать ресурсы нечем, получите 6 урона.',
+        true);
       return;
     }
 

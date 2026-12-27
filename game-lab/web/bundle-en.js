@@ -4553,9 +4553,9 @@ function apply(s, actionId, picks) {
   }
 
   if (actionId === 'attack') {
+    var forcedTauntAttack = p.tauntDamage > 0 && p.forceAttack !== null && p.forceAttack !== undefined && p.forceAttack >= 0 &&
+      picks.target !== undefined && picks.target !== null && Number(picks.target) === p.forceAttack;
     if (p.noAttack > 0) {
-      var forcedTauntAttack = p.tauntDamage > 0 && p.forceAttack !== null && p.forceAttack !== undefined && p.forceAttack >= 0 &&
-        picks.target !== undefined && picks.target !== null && Number(picks.target) === p.forceAttack;
       if (!forcedTauntAttack) return { ok: false, text: 'Обычная атака запрещена.' };
     }
     if (picks.steal) {
@@ -4573,7 +4573,7 @@ function apply(s, actionId, picks) {
       endTurn(s, events);
       return { ok: true, text: events.join(' ') };
     }
-    if (p.restrictArmed && p.restrictTarget !== null && picks.target === p.restrictTarget) {
+    if (p.restrictArmed && p.restrictTarget !== null && picks.target === p.restrictTarget && !forcedTauntAttack) {
       return { ok: false, text: 'Мирный договор: эту цель бить нельзя до конца хода.' };
     }
 

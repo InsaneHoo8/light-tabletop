@@ -120,6 +120,7 @@ If the same player hits several times in a row, it does not count as three heroe
 - **Delayed damage.** A card places a debuff on the target, and the target carries it until their turn. If the target uses any card that restores health during their turn, the debuff is removed and the card goes to the discard pile. If not, at the end of their turn the target takes the debuff damage and the card goes to the discard pile.
 - **Contract mark.** A marked target heals whoever hits it.
 - **Bans.** A target may be deprived of basic attacks, abilities, or artifacts until their next turn.
+- **Spiteful Roar and Peace Treaty.** The compulsion of Spiteful Roar overrides Peace Treaty: if a player is forced to hit Grog, they perform that attack even if the treaty forbids hitting Grog.
 - **Bonus damage.** A card with a boost stays in front of the player and adds to damage on their next turn, from any source.
 - **Extra action.** Allows one more action during the same turn.
 - **Skip.** The target loses their next turn. If the target holds a card that removes a skip (for example Scroll of Cleansing or Overcoming Pain), they may play it at the start of their turn and act normally.

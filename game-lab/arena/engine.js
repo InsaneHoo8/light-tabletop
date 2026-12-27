@@ -1357,9 +1357,9 @@ function applyOps(s, actor, ops, ctx, events) {
           taunted.forceAttack = actor.idx;
           taunted.tauntDamage = tauntDmg;
           taunted.tauntFrom = actor.idx;
-          taunted.weakened = Math.max(taunted.weakened || 0, 2);
+          taunted.weakened = Math.max(taunted.weakened || 0, 1);
           taunted.weakenTurns = Math.max(taunted.weakenTurns || 0, 1);
-          events.push(taunted.name + ' обязан ударить ' + actor.acc + ' обычной атакой: урон снижен на 2 до конца хода, а во время удара он получит ' + tauntDmg + ' урона.');
+          events.push(taunted.name + ' обязан ударить ' + actor.acc + ' обычной атакой: урон снижен на 1 до конца хода, а во время удара он получит ' + tauntDmg + ' урона.');
         }
         break;
       }

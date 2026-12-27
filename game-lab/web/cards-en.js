@@ -1283,7 +1283,7 @@ var CHARACTERS = [
         "name": "Spiteful Roar",
         "cost": 2,
         "target": true,
-        "desc": "The target must hit you and takes 4 damage",
+        "desc": "The target must hit you with a normal attack, its damage is reduced by 1 until the end of its turn; during that attack you deal it 4 damage",
         "ops": [
           {
             "t": "taunt",

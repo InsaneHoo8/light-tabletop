@@ -168,7 +168,7 @@ function opText(op) {
       return `reduces incoming damage by ${NUM(n)} for ${NUM(op.turns || 1)} turn`;
 
     case 'taunt':
-      return `the target must hit you and takes ${NUM(n)} damage`;
+      return `the target must hit you with a normal attack, its damage is reduced by 1 until the end of its turn; during that attack you deal it ${NUM(n)} damage`;
 
     case 'puppet':
       return `the chosen player hits another one for ${NUM(op.bonus || 0)} more`;

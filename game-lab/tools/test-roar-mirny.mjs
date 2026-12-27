@@ -36,3 +36,16 @@ s2.players[1].restrictTarget = 0;
 const blocked = E.apply(s2, 'attack', { target: 0 });
 console.log('control_attack_ok=' + blocked.ok);
 console.log('control_text=' + blocked.text);
+
+// Проверка снижения урона на 1: Жюльен бьёт на 3, под рёвом должен нанести 2.
+const s3 = E.newGame({ count: 4, seed: 2, chars: ['grog', 'zhulien', 'grigori', 'hrom'], humanIdx: -1 });
+E.runBotsPick(s3, -1);
+s3.turn = 0;
+s3.players[0].abilities = [JSON.parse(JSON.stringify(E.abilityById('rev')))];
+s3.players[0].mana = 5;
+E.apply(s3, 'ability', { ability: 0, target: 1 });
+const hpBefore = s3.players[0].hp;
+const dmgAttack = E.apply(s3, 'attack', { target: 0 });
+console.log('damage_attack_ok=' + dmgAttack.ok);
+console.log('damage_dealt=' + (hpBefore - s3.players[0].hp));
+console.log('damage_text=' + dmgAttack.text);

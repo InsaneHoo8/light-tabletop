@@ -37,3 +37,18 @@ console.log('ability_other=' + r.ok + ' ' + r.text);
 s = podkupState(['razmashistyi']);
 r = E.apply(s, 'ability', { ability: 0 });
 console.log('ability_aoe=' + r.ok + ' ' + r.text);
+
+// 4. Целевая аое-способность Мага: Мирай под Подкупом — можно бить другую цель,
+//    даже если аое задевает Мирай.
+s = E.newGame({ count: 4, seed: 32, chars: ['mirai', 'mag', 'hrom', 'grigori'], humanIdx: -1 });
+E.runBotsPick(s, -1);
+s.turn = 0;
+s.players[0].abilities = [JSON.parse(JSON.stringify(E.abilityById('podkup')))];
+s.players[0].mana = 5;
+s.players[1].abilities = [JSON.parse(JSON.stringify(E.abilityById('singulyarnost')))];
+s.players[1].mana = 5;
+E.apply(s, 'ability', { ability: 0, target: 1 });
+E.apply(s, 'pass', {});
+const hpMiraiBefore = s.players[0].hp;
+r = E.apply(s, 'ability', { ability: 0, target: 2 });
+console.log('ability_targeted_aoe_other=' + r.ok + ' mirai_damage=' + (hpMiraiBefore - s.players[0].hp) + ' ' + r.text);

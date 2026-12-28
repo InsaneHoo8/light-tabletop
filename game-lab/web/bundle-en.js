@@ -894,10 +894,10 @@ var CHARACTERS = [
         "cost": 1,
         "target": true,
         "freeAction": true,
-        "desc": "The target cannot attack",
+        "desc": "The target cannot attack you with a normal attack until the end of its next turn, you cannot attack the target with a normal attack on your next turn",
         "ops": [
           {
-            "t": "noAttack",
+            "t": "noAttackAt",
             "who": "target"
           },
           {

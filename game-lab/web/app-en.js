@@ -680,7 +680,7 @@
     if (q.antiArtifacts) list.push('anti-sandwich: take 2 artifacts, artifacts cost 2 mental less this turn');
     if (q.skipNext > 0) list.push('will skip the next turn');
     if (q.noAttack > 0) list.push('basic attacks banned' + (q.noAttackBy ? ' — ' + q.noAttackBy : ''));
-    if (q.noAttackAt !== null && q.noAttackAt !== undefined) list.push('cannot attack with a normal attack: ' + state.players[q.noAttackAt].name);
+    if (q.noAttackAt !== null && q.noAttackAt !== undefined) list.push('cannot attack with a normal attack: ' + state.players[q.noAttackAt].acc);
     if (q.noAbilityAt !== null && q.noAbilityAt !== undefined) list.push('cannot use abilities against ' + state.players[q.noAbilityAt].gen);
     if (q.noAbilities > 0) list.push('abilities banned' + (q.noAbilitiesBy ? ' — ' + q.noAbilitiesBy : ''));
     if (q.noArtifacts > 0 || q.noTakeArtifacts > 0) {
@@ -707,7 +707,7 @@
     }
 
     if (q.restrictArmed && q.restrictTarget !== null) {
-      list.push('cannot hit ' + state.players[q.restrictTarget].name);
+      list.push('cannot hit ' + state.players[q.restrictTarget].acc);
     }
 
     if (q.noTargetIdx !== null && q.noTargetIdx !== undefined) {

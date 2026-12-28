@@ -723,7 +723,7 @@
     if (q.antiArtifacts) list.push('анти-бутерброд: возьмёте 2 артефакта, артефакты дешевле на 2 менталки в этом ходу');
     if (q.skipNext > 0) list.push('пропустит следующий ход');
     if (q.noAttack > 0) list.push('запрет обычной атаки' + (q.noAttackBy ? ' — ' + q.noAttackBy : ''));
-    if (q.noAttackAt !== null && q.noAttackAt !== undefined) list.push('нельзя обычной атакой бить ' + state.players[q.noAttackAt].name);
+    if (q.noAttackAt !== null && q.noAttackAt !== undefined) list.push('нельзя обычной атакой бить ' + state.players[q.noAttackAt].acc);
     if (q.noAbilityAt !== null && q.noAbilityAt !== undefined) list.push('нельзя применять способности против ' + state.players[q.noAbilityAt].gen);
     if (q.noAbilities > 0) list.push('запрет способностей' + (q.noAbilitiesBy ? ' — ' + q.noAbilitiesBy : ''));
     if (q.noArtifacts > 0 || q.noTakeArtifacts > 0) {
@@ -750,7 +750,7 @@
     }
 
     if (q.restrictArmed && q.restrictTarget !== null) {
-      list.push('не может бить ' + state.players[q.restrictTarget].name);
+      list.push('не может бить ' + state.players[q.restrictTarget].acc);
     }
 
     if (q.noTargetIdx !== null && q.noTargetIdx !== undefined) {

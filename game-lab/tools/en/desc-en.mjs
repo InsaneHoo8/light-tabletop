@@ -71,6 +71,8 @@ function opText(op) {
       return 'the target cannot attack you with a normal attack until the end of its next turn';
     case 'noAbilityAt':
       return 'the target cannot use abilities that target you until the end of its next turn';
+    case 'mirrorRestrict':
+      return 'you cannot attack the target with a normal attack on your next turn';
     case 'scanMark':
       return 'marks the target: until the end of your next turn, area damage grants an extra action that can only be spent on the scanned target';
     case 'drainHp':

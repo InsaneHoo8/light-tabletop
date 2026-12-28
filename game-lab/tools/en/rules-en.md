@@ -122,6 +122,7 @@ If the same player hits several times in a row, it does not count as three heroe
 - **Bans.** A target may be deprived of basic attacks, abilities, or artifacts until their next turn.
 - **Spiteful Roar and Peace Treaty.** The target must hit Grog with a normal attack; its damage is reduced by 1 for that turn, and during the attack Grog deals it 4 damage. The compulsion of Spiteful Roar overrides Peace Treaty: even if the treaty forbids hitting Grog, the attack happens.
 - **Bribe.** The target cannot attack Mirai with normal attacks and cannot use abilities that chose Mirai as their target; abilities targeting others and area damage are allowed.
+- **Peace Treaty and Onboard Interceptor.** They forbid the target only from making normal attacks against the player who used the card; attacks against other players and area abilities are allowed. Peace Treaty also has a second part: its user cannot attack the target on their next turn.
 - **Bonus damage.** A card with a boost stays in front of the player and adds to damage on their next turn, from any source.
 - **Extra action.** Allows one more action during the same turn.
 - **Skip.** The target loses their next turn. If the target holds a card that removes a skip (for example Scroll of Cleansing or Overcoming Pain), they may play it at the start of their turn and act normally.

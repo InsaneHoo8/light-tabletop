@@ -203,6 +203,8 @@ function makePlayer(idx, ch, noArtifactLimit) {
     restrictArmed: false,
     noAttackAt: null,
     noAttackAtArmed: false,
+    noAbilityAt: null,
+    noAbilityAtArmed: false,
     blockNext: 0,
     extraActions: 0,
     grantedThisAction: false,
@@ -908,6 +910,14 @@ function applyOps(s, actor, ops, ctx, events) {
           s.players[targets[naa]].noAttackAt = actor.idx;
           s.players[targets[naa]].noAttackAtArmed = false;
           events.push(s.players[targets[naa]].name + ' не сможет обычной атакой бить ' + actor.acc + ' до конца своего следующего хода.');
+        }
+        break;
+
+      case 'noAbilityAt':
+        for (var naba = 0; naba < targets.length; naba++) {
+          s.players[targets[naba]].noAbilityAt = actor.idx;
+          s.players[targets[naba]].noAbilityAtArmed = false;
+          events.push(s.players[targets[naba]].name + ' не сможет применять способности против ' + actor.gen + ' до конца своего следующего хода.');
         }
         break;
 
@@ -2166,6 +2176,10 @@ function apply(s, actionId, picks) {
     if (hasShieldOp(def) && shieldCardsFull(p)) return { ok: false, text: 'Щит уже активен, новую карту щита ставить нельзя.' };
     var needT = needsTarget(def);
     if (needT && (picks.target === undefined || picks.target === null)) return { ok: false, text: 'Нужна цель.' };
+    if (needT && p.noAbilityAtArmed && p.noAbilityAt !== null && p.noAbilityAt !== undefined &&
+        Number(picks.target) === p.noAbilityAt) {
+      return { ok: false, text: 'Подкуп: нельзя применять способности против ' + s.players[p.noAbilityAt].gen + ' до конца хода.' };
+    }
 
     /* «цель бьёт любого»: если бить некого (дуэль), срабатывает второй вариант */
     var fallbackPuppet = false;
@@ -2755,6 +2769,7 @@ function resetTurnStart(p) {
   }
   if (p.restrictTarget !== null) p.restrictArmed = true;
   if (p.noAttackAt !== null && p.noAttackAt !== undefined) p.noAttackAtArmed = true;
+  if (p.noAbilityAt !== null && p.noAbilityAt !== undefined) p.noAbilityAtArmed = true;
   if (p.reduceTurns > 0) {
     p.reduceTurns--;
     if (p.reduceTurns === 0) p.reduce = 0;
@@ -2821,6 +2836,10 @@ function endTurn(s, events) {
   if (p.noAttackAtArmed) {
     p.noAttackAtArmed = false;
     p.noAttackAt = null;
+  }
+  if (p.noAbilityAtArmed) {
+    p.noAbilityAtArmed = false;
+    p.noAbilityAt = null;
   }
 
   if (s.forbidOwner !== null && s.forbidOwner !== undefined && s.turn === s.forbidOwner) {
@@ -3133,6 +3152,10 @@ function scoreOps(ops, s, actor, target) {
 function candidates(s, p) {
   var out = [];
   var weak = pickWeakest(s, p.idx, -1);
+  var weakAbility = weak;
+  if (p.noAbilityAtArmed && p.noAbilityAt !== null && p.noAbilityAt !== undefined && weak === p.noAbilityAt) {
+    weakAbility = pickWeakest(s, p.idx, p.noAbilityAt);
+  }
 
   if (p.noAttack === 0) {
     var nb = neighbors(s, p.idx);
@@ -3175,12 +3198,12 @@ function candidates(s, p) {
       if (onlyHealAb && !anyDamageAb && p.hp >= p.maxHp) continue;
 
       var needT = needsTarget(def);
-      if (needT && weak === null) continue;
-      var sc = scoreOps(def.ops || [], s, p, needT ? weak : null);
+      if (needT && weakAbility === null) continue;
+      var sc = scoreOps(def.ops || [], s, p, needT ? weakAbility : null);
       var value = sc / Math.sqrt(Math.max(1, cost));
       out.push({
         action: 'ability',
-        picks: { ability: j, mode: variants[v].mode, target: needT ? weak : null },
+        picks: { ability: j, mode: variants[v].mode, target: needT ? weakAbility : null },
         score: value
       });
     }

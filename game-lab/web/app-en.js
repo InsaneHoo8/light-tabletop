@@ -681,6 +681,7 @@
     if (q.skipNext > 0) list.push('will skip the next turn');
     if (q.noAttack > 0) list.push('basic attacks banned' + (q.noAttackBy ? ' — ' + q.noAttackBy : ''));
     if (q.noAttackAt !== null && q.noAttackAt !== undefined) list.push('cannot attack with a normal attack: ' + state.players[q.noAttackAt].name);
+    if (q.noAbilityAt !== null && q.noAbilityAt !== undefined) list.push('cannot use abilities against ' + state.players[q.noAbilityAt].gen);
     if (q.noAbilities > 0) list.push('abilities banned' + (q.noAbilitiesBy ? ' — ' + q.noAbilitiesBy : ''));
     if (q.noArtifacts > 0 || q.noTakeArtifacts > 0) {
       var naParts = [];
@@ -1175,6 +1176,7 @@
       };
       var targets = E.playerTargets(state, p).filter(function (t) {
         if (p.noTargetIdx !== null && p.noTargetIdx !== undefined && t.index === p.noTargetIdx && dealsDirectedDamage(ab)) return false;
+        if (p.noAbilityAtArmed && p.noAbilityAt !== null && p.noAbilityAt !== undefined && t.index === p.noAbilityAt) return false;
         if (hitsMode) return lastHitTotal(p.lastHitBy && p.lastHitBy[t.index]) > 0;
         return true;
       }).map(function (t) {
@@ -1248,6 +1250,7 @@
     if (m.target) {
       var targets = E.playerTargets(state, p).filter(function (t) {
         if (p.noTargetIdx !== null && p.noTargetIdx !== undefined && t.index === p.noTargetIdx && dealsDirectedDamage(m)) return false;
+        if (p.noAbilityAtArmed && p.noAbilityAt !== null && p.noAbilityAt !== undefined && t.index === p.noAbilityAt) return false;
         return true;
       }).map(function (t) {
         return {

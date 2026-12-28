@@ -346,6 +346,7 @@ export default {
   '. Клавиша S — состояние стола, H — помощь.': '. Key S — table state, H — help.',
   'Выбор игроков за столом': 'Player selection at the table',
   'не может направленно наносить урон ': 'cannot deal directed damage to ',
+  'нельзя применять способности против ': 'cannot use abilities against ',
   'Обменять «': 'Exchange "',
   '»: Маг получит энергию и способность «': '": Mad Mage will get energy and the ability "',
   '» (': '" (',

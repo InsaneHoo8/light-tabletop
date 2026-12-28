@@ -19,6 +19,8 @@ export default {
     [/^(.+) выбирает анти-бутерброд: возьмёт 2 артефакта, артефакты дешевле на 2 менталки на этот ход\.$/, '$1 chooses anti-sandwich: takes 2 artifacts, artifacts cost 2 mental less this turn.'],
 
     [/^(.+) не сможет обычной атакой бить (.+) до конца своего следующего хода\.$/, '$1 cannot attack $2 with a normal attack until the end of its next turn.'],
+    [/^(.+) не сможет применять способности против (.+) до конца своего следующего хода\.$/, '$1 cannot use abilities against $2 until the end of its next turn.'],
+    [/^Подкуп: нельзя применять способности против (.+) до конца хода\.$/, 'Bribe: cannot use abilities against $1 until the end of the turn.'],
     [/^Нельзя атаковать (.+) до конца хода\.$/, 'You cannot attack $1 until the end of the turn.'],
 
     [/^(.+) восстанавливает (\d+) щита и возвращает карту щита\.$/, '$1 restores $2 shield and returns the shield card.'],

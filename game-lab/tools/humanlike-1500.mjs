@@ -204,6 +204,9 @@ function legalAbilityTargets(s, p, ab, def) {
   if (p.noTargetIdx !== null && p.noTargetIdx !== undefined && hasTargetedDamage(def)) {
     ts = ts.filter(t => t !== p.noTargetIdx);
   }
+  if (p.noAbilityAtArmed && p.noAbilityAt !== null && p.noAbilityAt !== undefined) {
+    ts = ts.filter(t => t !== p.noAbilityAt);
+  }
   return ts;
 }
 

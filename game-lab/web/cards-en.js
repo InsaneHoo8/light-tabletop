@@ -32,14 +32,14 @@ var CHARACTERS = [
         "cost": 2,
         "target": true,
         "freeAction": true,
-        "desc": "The target cannot attack, the target cannot use abilities",
+        "desc": "The target cannot attack you with a normal attack until the end of its next turn, the target cannot use abilities that target you until the end of its next turn",
         "ops": [
           {
-            "t": "noAttack",
+            "t": "noAttackAt",
             "who": "target"
           },
           {
-            "t": "noAbilities",
+            "t": "noAbilityAt",
             "who": "target"
           }
         ]

@@ -33,7 +33,7 @@ var CHARACTERS = [
     world: 'cyber', hp: 25, dmg: 2, mental: 5, mana: 5, handLimit: 4, artifactLimit: 999, passive: 'Раз за ход меняется одним артефактом с любым игроком, не тратя действие.', shieldCap: 5,
     text: 'Мирай — топ-менеджер совета директоров корпорации НеонТек, привыкшая превращать войну в прибыльный бизнес. Для неё поле боя — всего лишь открытый рынок с агрессивными конкурентами, которых проще обанкротить или натравить друг на друга, чем убивать лично.',
     abilities: [
-      { id: 'podkup', name: 'Подкуп', cost: 2, target: true, freeAction: true, desc: 'не расходует действие; выбранная цель не может атаковать Мирай ни обычной атакой, ни способностями до своего следующего хода', ops: [{ t: 'noAttack', who: 'target' }, { t: 'noAbilities', who: 'target' }] },
+      { id: 'podkup', name: 'Подкуп', cost: 2, target: true, freeAction: true, desc: 'не расходует действие; выбранная цель не может атаковать Мирай ни обычной атакой, ни способностями, выбравшими Мирай целью, до своего следующего хода; способности по другим целям разрешены', ops: [{ t: 'noAttackAt', who: 'target' }, { t: 'noAbilityAt', who: 'target' }] },
       { id: 'kontrakt', name: 'Контракт на устранение', cost: 2, target: true, desc: 'метка на цели до конца вашего следующего хода: любой, кто нанесёт ей урон, восстановит три здоровья', ops: [{ t: 'mark', who: 'target', heal: 3 }] },
       { id: 'audit', name: 'Системный аудит', cost: 1, target: true, desc: 'метка на цели до конца вашего следующего хода: получаемый от Мирай урон увеличен на 2, любым источником', ops: [{ t: 'auditMark', who: 'target', n: 2 }] },
       { id: 'pogloshchenie', name: 'Поглощение активов', cost: 2, target: true, desc: 'забирает случайный артефакт цели и лечит четыре здоровья', ops: [{ t: 'stealArtifact', who: 'target', n: 1 }, { t: 'heal', who: 'self', n: 4 }] },
@@ -269,7 +269,7 @@ var ARTIFACTS = [
 
 /* Краткие описания для игры; полные тексты остаются в detail для разделов «Персонажи» и «Артефакты». */
 var SHORT_DESCS = {
-  "Подкуп": "не тратит действие; цель не может бить Мирай атакой и способностями до своего следующего хода",
+  "Подкуп": "не тратит действие; цель не может атаковать Мирай обычной атакой и способностями, выбравшими её целью, до своего следующего хода",
   "Контракт на устранение": "метка: любой, кто нанесёт цели урон, лечится на 3; до конца вашего следующего хода",
   "Системный аудит": "метка: цель получает от вас на 2 больше урона; до конца вашего следующего хода",
   "Золотой парашют": "реакция: при здоровье 7 и меньше отменяет урон, лечит 5 и даёт 4 щита",
@@ -617,6 +617,8 @@ function makePlayer(idx, ch, noArtifactLimit) {
     restrictArmed: false,
     noAttackAt: null,
     noAttackAtArmed: false,
+    noAbilityAt: null,
+    noAbilityAtArmed: false,
     blockNext: 0,
     extraActions: 0,
     grantedThisAction: false,
@@ -1322,6 +1324,14 @@ function applyOps(s, actor, ops, ctx, events) {
           s.players[targets[naa]].noAttackAt = actor.idx;
           s.players[targets[naa]].noAttackAtArmed = false;
           events.push(s.players[targets[naa]].name + ' не сможет обычной атакой бить ' + actor.acc + ' до конца своего следующего хода.');
+        }
+        break;
+
+      case 'noAbilityAt':
+        for (var naba = 0; naba < targets.length; naba++) {
+          s.players[targets[naba]].noAbilityAt = actor.idx;
+          s.players[targets[naba]].noAbilityAtArmed = false;
+          events.push(s.players[targets[naba]].name + ' не сможет применять способности против ' + actor.gen + ' до конца своего следующего хода.');
         }
         break;
 
@@ -2580,6 +2590,10 @@ function apply(s, actionId, picks) {
     if (hasShieldOp(def) && shieldCardsFull(p)) return { ok: false, text: 'Щит уже активен, новую карту щита ставить нельзя.' };
     var needT = needsTarget(def);
     if (needT && (picks.target === undefined || picks.target === null)) return { ok: false, text: 'Нужна цель.' };
+    if (needT && p.noAbilityAtArmed && p.noAbilityAt !== null && p.noAbilityAt !== undefined &&
+        Number(picks.target) === p.noAbilityAt) {
+      return { ok: false, text: 'Подкуп: нельзя применять способности против ' + s.players[p.noAbilityAt].gen + ' до конца хода.' };
+    }
 
     /* «цель бьёт любого»: если бить некого (дуэль), срабатывает второй вариант */
     var fallbackPuppet = false;
@@ -3169,6 +3183,7 @@ function resetTurnStart(p) {
   }
   if (p.restrictTarget !== null) p.restrictArmed = true;
   if (p.noAttackAt !== null && p.noAttackAt !== undefined) p.noAttackAtArmed = true;
+  if (p.noAbilityAt !== null && p.noAbilityAt !== undefined) p.noAbilityAtArmed = true;
   if (p.reduceTurns > 0) {
     p.reduceTurns--;
     if (p.reduceTurns === 0) p.reduce = 0;
@@ -3235,6 +3250,10 @@ function endTurn(s, events) {
   if (p.noAttackAtArmed) {
     p.noAttackAtArmed = false;
     p.noAttackAt = null;
+  }
+  if (p.noAbilityAtArmed) {
+    p.noAbilityAtArmed = false;
+    p.noAbilityAt = null;
   }
 
   if (s.forbidOwner !== null && s.forbidOwner !== undefined && s.turn === s.forbidOwner) {
@@ -3547,6 +3566,10 @@ function scoreOps(ops, s, actor, target) {
 function candidates(s, p) {
   var out = [];
   var weak = pickWeakest(s, p.idx, -1);
+  var weakAbility = weak;
+  if (p.noAbilityAtArmed && p.noAbilityAt !== null && p.noAbilityAt !== undefined && weak === p.noAbilityAt) {
+    weakAbility = pickWeakest(s, p.idx, p.noAbilityAt);
+  }
 
   if (p.noAttack === 0) {
     var nb = neighbors(s, p.idx);
@@ -3589,12 +3612,12 @@ function candidates(s, p) {
       if (onlyHealAb && !anyDamageAb && p.hp >= p.maxHp) continue;
 
       var needT = needsTarget(def);
-      if (needT && weak === null) continue;
-      var sc = scoreOps(def.ops || [], s, p, needT ? weak : null);
+      if (needT && weakAbility === null) continue;
+      var sc = scoreOps(def.ops || [], s, p, needT ? weakAbility : null);
       var value = sc / Math.sqrt(Math.max(1, cost));
       out.push({
         action: 'ability',
-        picks: { ability: j, mode: variants[v].mode, target: needT ? weak : null },
+        picks: { ability: j, mode: variants[v].mode, target: needT ? weakAbility : null },
         score: value
       });
     }

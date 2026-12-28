@@ -107,13 +107,14 @@ When an ability deals damage both through the shield and to the shield, any bonu
 
 ## Anti-sandwich
 
-If three different heroes in a row deal damage to the same player (damage absorbed by shield also counts), then on their next turn that player chooses one of three buffs:
+If three different heroes in a row deal damage to the same player or impose a skip on them (damage absorbed by shield also counts, and a skip from an ability or an artifact also counts), then on their next turn that player chooses one of three buffs:
 
 - **+2 damage** during that turn.
 - **Incoming damage reduced by 2** until their next turn.
 - **Artifacts:** taking an artifact gives 2 artifacts, and artifacts cost 2 mental less during that turn.
 
-If the same player hits several times in a row, it does not count as three heroes. The streak resets at the start of the target's turn.
+If the same player hits or imposes a skip several times in a row, it does not count as three heroes. The streak resets at the start of the target's turn.
+If one card deals damage and imposes a skip at the same time, it counts once.
 
 ## Special mechanics
 

@@ -2609,7 +2609,8 @@ function newGame(opts) {
     pendingPsyhoz: null,
     pendingAbility: null,
     pendingPyanaya: null,
-    freeActionPending: null
+    freeActionPending: null,
+    antiActionSeq: 0
   };
 
   var chars = opts.chars ? opts.chars.map(charById) : shuffle(s, D.CHARACTERS).slice(0, count);
@@ -2731,6 +2732,7 @@ function makePlayer(idx, ch, noArtifactLimit) {
     scanBonusUsed: false,
     scanBonusTarget: null,
     antiChain: [],
+    antiMark: null,
     antiPending: false,
     antiChoicePending: false,
     antiDamage: 0,
@@ -2853,12 +2855,26 @@ function restoreCancelledHit(p, rec) {
   return { healed: healed, shield: shieldAdded, card: cardBack };
 }
 
-function noteAntiHit(s, t, attackerIdx, events) {
+function noteAntiHit(s, t, attackerIdx, events, kind) {
+  kind = kind || 'damage';
   if (attackerIdx === null || attackerIdx === undefined || attackerIdx === t.idx) {
     t.antiChain = [];
+    t.antiMark = null;
     return;
   }
   if (!t.antiChain) t.antiChain = [];
+  var seq = s.antiActionSeq || 0;
+  var mark = t.antiMark;
+  if (mark && mark.action === seq && mark.actor === attackerIdx) {
+    if (kind === 'skip') {
+      if (mark.skip || mark.damage) return;
+    } else if (mark.skip) {
+      if (!mark.damage) {
+        mark.damage = true;
+        return;
+      }
+    }
+  }
   var ch = t.antiChain;
   if (ch.length >= 2 && ch[0] !== ch[1] && ch[0] !== attackerIdx && ch[1] !== attackerIdx) {
     t.antiChain = [];
@@ -2870,6 +2886,11 @@ function noteAntiHit(s, t, attackerIdx, events) {
     ch.push(attackerIdx);
     if (ch.length > 2) ch.shift();
   }
+  if (!t.antiMark || t.antiMark.action !== seq || t.antiMark.actor !== attackerIdx) {
+    t.antiMark = { action: seq, actor: attackerIdx, skip: false, damage: false };
+  }
+  if (kind === 'skip') t.antiMark.skip = true;
+  else t.antiMark.damage = true;
 }
 
 function damage(s, targetIdx, amount, events, opts) {
@@ -3400,6 +3421,9 @@ function applyOps(s, actor, ops, ctx, events) {
         }
         actor.skipGivenThisTurn = true;
         events.push('Пропуск хода: ' + (skipNames.length ? skipNames.join(', ') + ' пропустит следующий ход.' : 'цели нет.'));
+        for (var ska = 0; ska < targets.length; ska++) {
+          noteAntiHit(s, s.players[targets[ska]], actor.idx, events, 'skip');
+        }
         break;
       }
 
@@ -4469,6 +4493,8 @@ function apply(s, actionId, picks) {
   moveNewDiscardToOld(p, events);
 
   if (s.phase === 'over') return { ok: false, text: 'Партия окончена.' };
+
+  s.antiActionSeq = (s.antiActionSeq || 0) + 1;
 
   if (s.pendingSkip && actionId !== 'releaseSkip') {
     return { ok: false, text: 'Сначала решите, играть ли карту против пропуска.' };

@@ -36,11 +36,11 @@ function opText(op) {
       return '';
 
     case 'dmg':
-      if (w === 'others') return `deals ${NUM(n)} damage to all opponents` + (op.leech ? ', heals for the damage dealt' : '');
-      if (w === 'othersNotTarget') return `deals ${NUM(n)} damage to all opponents except the target` + (op.leech ? ', heals for the damage dealt' : '');
-      if (w === 'neighbors') return `deals ${NUM(n)} damage to both neighbours` + (op.leech ? ', heals for the damage dealt' : '');
+      if (w === 'others') return `deals ${NUM(n)} damage to all opponents` + (op.leech ? ', restores health equal to the damage dealt' : '');
+      if (w === 'othersNotTarget') return `deals ${NUM(n)} damage to all opponents except the target` + (op.leech ? ', restores health equal to the damage dealt' : '');
+      if (w === 'neighbors') return `deals ${NUM(n)} damage to both neighbours` + (op.leech ? ', restores health equal to the damage dealt' : '');
       if (w === 'self') return `deals ${NUM(n)} damage to itself`;
-      return `deals ${NUM(n)} damage to the chosen target` + (op.leech ? ', heals for the damage dealt' : '');
+      return `deals ${NUM(n)} damage to the chosen target` + (op.leech ? ', restores health equal to the damage dealt' : '');
 
     case 'dmgMissing':
       return `deals ${NUM(op.base)} damage plus one for every ${NUM(op.per)} health it is missing`;
@@ -99,12 +99,12 @@ function opText(op) {
       return `removes ${NUM(n)} shield from the target`;
 
     case 'energy':
-      if (n >= 0) return `gives ${NUM(n)} energy`;
+      if (n >= 0) return `restores ${NUM(n)} energy`;
       return `removes ${NUM(-n)} energy`;
 
     case 'mental':
       if (n === -99) return 'sets the target mental to zero';
-      if (n >= 0) return `gives ${NUM(n)} mental`;
+      if (n >= 0) return `restores ${NUM(n)} mental`;
       return `removes ${NUM(-n)} mental`;
 
     case 'skip':

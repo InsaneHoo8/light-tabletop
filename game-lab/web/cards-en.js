@@ -459,7 +459,7 @@ var CHARACTERS = [
         "id": "perezagruzka",
         "name": "Emergency Reboot",
         "cost": 2,
-        "desc": "Clears negative effects and skips, gives 4 energy",
+        "desc": "Clears negative effects and skips, restores 4 energy",
         "ops": [
           {
             "t": "purge",
@@ -549,7 +549,7 @@ var CHARACTERS = [
         "chooseDiscard": true,
         "chooseDiscardCount": 2,
         "freeAction": true,
-        "desc": "Discards 2 artifacts, restores 5 health, gives 2 mental",
+        "desc": "Discards 2 artifacts, restores 5 health, restores 2 mental",
         "ops": [
           {
             "t": "discardArtifact",
@@ -645,7 +645,7 @@ var CHARACTERS = [
         "id": "vihr",
         "name": "Binge Whirlwind",
         "cost": 4,
-        "desc": "Deals 4 damage to all opponents, gives 3 energy",
+        "desc": "Deals 4 damage to all opponents, restores 3 energy",
         "ops": [
           {
             "t": "dmg",
@@ -790,7 +790,7 @@ var CHARACTERS = [
         "id": "ohota",
         "name": "Like Hunt",
         "cost": 2,
-        "desc": "Deals 2 damage to all opponents, heals for the damage dealt",
+        "desc": "Deals 2 damage to all opponents, restores health equal to the damage dealt",
         "ops": [
           {
             "t": "dmg",
@@ -959,7 +959,7 @@ var CHARACTERS = [
         "id": "raspil",
         "name": "Budget Skimming",
         "cost": 1,
-        "desc": "Discards 1 artifact, gives 4 energy, gives 2 mental, restores 2 health",
+        "desc": "Discards 1 artifact, restores 4 energy, restores 2 mental, restores 2 health",
         "ops": [
           {
             "t": "discardArtifact",
@@ -1041,7 +1041,7 @@ var CHARACTERS = [
         "id": "haos",
         "name": "Chaotic Spell",
         "cost": 2,
-        "desc": "Choose one: deals 3 damage to all opponents; or restores 5 health; or gives 3 energy",
+        "desc": "Choose one: deals 3 damage to all opponents; or restores 5 health; or restores 3 energy",
         "modes": [
           {
             "label": "deals 3 damage to all opponents",
@@ -1055,7 +1055,7 @@ var CHARACTERS = [
             ]
           },
           {
-            "label": "five health to yourself",
+            "label": "restores 5 health to yourself",
             "cost": 2,
             "ops": [
               {
@@ -1066,7 +1066,7 @@ var CHARACTERS = [
             ]
           },
           {
-            "label": "three energy to yourself",
+            "label": "restores 3 energy to yourself",
             "cost": 0,
             "ops": [
               {
@@ -1141,7 +1141,7 @@ var CHARACTERS = [
         "name": "Scientific Breakthrough",
         "cost": 0,
         "freeAction": true,
-        "desc": "Gives 2 energy, gives 2 mental",
+        "desc": "Restores 2 energy, restores 2 mental",
         "ops": [
           {
             "t": "energy",
@@ -1490,7 +1490,7 @@ var CHARACTERS = [
         "name": "Noble Robbery",
         "cost": 3,
         "target": true,
-        "desc": "Deals 3 damage to the chosen target, heals for the damage dealt, steals up to 3 mental from the target, steals up to 3 energy from the target",
+        "desc": "Deals 3 damage to the chosen target, restores health equal to the damage dealt, steals up to 3 mental from the target, steals up to 3 energy from the target",
         "ops": [
           {
             "t": "dmg",
@@ -1598,10 +1598,10 @@ var CHARACTERS = [
         "name": "Energy Overflow",
         "cost": 0,
         "freeAction": true,
-        "desc": "Choose one: removes 2 mental, gives 3 energy; or removes 2 energy, gives 3 mental",
+        "desc": "Choose one: removes 2 mental, restores 3 energy; or removes 2 energy, restores 3 mental",
         "modes": [
           {
-            "label": "mental into energy",
+            "label": "restores 3 energy for 2 mental",
             "cost": 0,
             "ops": [
               {
@@ -1617,7 +1617,7 @@ var CHARACTERS = [
             ]
           },
           {
-            "label": "energy into mental",
+            "label": "restores 3 mental for 2 energy",
             "cost": 0,
             "ops": [
               {
@@ -1800,7 +1800,7 @@ var CHARACTERS = [
         "name": "Dreadnought Backup Reactor",
         "cost": 0,
         "freeAction": true,
-        "desc": "Gives 3 mental, gives 3 energy",
+        "desc": "Restores 3 mental, restores 3 energy",
         "ops": [
           {
             "t": "mental",
@@ -2095,7 +2095,7 @@ var ARTIFACTS = [
     "world": "fantasy",
     "cost": 3,
     "trade": 3,
-    "desc": "Deals 5 damage to itself, gives 5 energy, grants 3 extra action",
+    "desc": "Deals 5 damage to itself, restores 5 energy, grants 3 extra action",
     "ops": [
       {
         "t": "dmg",
@@ -2135,7 +2135,7 @@ var ARTIFACTS = [
     "world": "cyber",
     "cost": 1,
     "trade": 1,
-    "desc": "Gives 4 energy",
+    "desc": "Restores 4 energy",
     "ops": [
       {
         "t": "energy",
@@ -2230,17 +2230,17 @@ var ARTIFACTS = [
     "world": "space",
     "cost": 2,
     "trade": 2,
-    "desc": "Restores 3 health, gives 2 energy",
+    "desc": "Restores 4 health, restores 3 energy",
     "ops": [
       {
         "t": "heal",
         "who": "self",
-        "n": 3
+        "n": 4
       },
       {
         "t": "energy",
         "who": "self",
-        "n": 2
+        "n": 3
       }
     ]
   },
@@ -2389,7 +2389,7 @@ var ARTIFACTS = [
     "world": "earth404",
     "cost": 1,
     "trade": 1,
-    "desc": "Gives 3 energy, clears negative effects and skips",
+    "desc": "Restores 3 energy, clears negative effects and skips",
     "ops": [
       {
         "t": "energy",

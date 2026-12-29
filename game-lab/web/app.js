@@ -437,7 +437,7 @@
           '<span class="visual-char-head"><span class="visual-char-avatar">' + escapeHtml(c.name.charAt(0)) + '</span>' +
           '<span class="visual-char-titles"><span class="visual-char-name">' + escapeHtml(c.name) + '</span>' +
           '<span class="visual-char-role">' + escapeHtml(visualCharacterRole(c)) + '</span></span></span>' +
-          '<span class="visual-char-stats"><span>❤ ' + c.hp + '</span><span>💥 ' + c.dmg + '</span><span>🧠 ' + c.mental + '</span><span>⚡ ' + c.mana + '</span><span>🃏 ' + c.handLimit + '</span><span>🛡 ' + (c.shieldCap || 5) + '</span></span>' +
+          '<span class="visual-char-stats"><span>❤ ' + c.hp + '</span><span>💥 ' + c.dmg + '</span><span>🧠 ' + c.mental + '</span><span>⚡ ' + c.mana + '</span><span>🃏 ' + c.handLimit + '</span><span>🛡️ ' + (c.shieldCap || 5) + '</span></span>' +
           '<span class="visual-char-passive">' + 'Пассивная способность: ' + escapeHtml(c.passive) + '</span>' +
           '</button>';
       });
@@ -1135,7 +1135,7 @@
         '</div>' +
         '<div class="seat-head"><span class="seat-name">' + escapeHtml(q.name) + '</span>' + badge + '</div>' +
         '<div class="seat-world">' + escapeHtml(D.WORLDS[q.world]) + '</div>' +
-        '<div class="seat-stats"><span>❤ ' + q.hp + '</span><span>🧠 ' + q.mental + '</span><span>⚡ ' + q.mana + '</span><span>🛡 ' + q.shield + '</span><span>💥 ' + q.dmg + '</span></div>' +
+        '<div class="seat-stats"><span>❤ ' + q.hp + '</span><span>🧠 ' + q.mental + '</span><span>⚡ ' + q.mana + '</span><span>🛡️ ' + q.shield + '</span><span>💥 ' + q.dmg + '</span></div>' +
         '<div class="seat-hpbar"><span style="width:' + hpPct + '%"></span></div>' +
         '<div class="seat-status">' + escapeHtml(status) + '</div>' +
         (q.alive ? '' : '<div class="seat-dead">' + visualDead + '</div>') +

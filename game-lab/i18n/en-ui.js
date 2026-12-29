@@ -374,6 +374,8 @@ export default {
   'Версия для незрячих': 'Screen-reader version',
   'Версия интерфейса': 'Interface version',
   'Легенда': 'Legend',
+  'Урон обычной атакой': 'Normal attack damage',
+  'Артефактов в руке': 'Artifacts in hand',
   'Горячие клавиши': 'Hotkeys',
   'выбрать действие или вариант': 'choose an action or option',
   'листать действия и варианты': 'scroll actions and options',

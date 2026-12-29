@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>War for the Sausage</title>
-<link rel="stylesheet" href="style.css?v=my89k4ec">
+<link rel="stylesheet" href="style.css?v=my89tuwz">
 </head>
 <body>
 <header>
@@ -14,7 +14,10 @@
       <a href="index.html" hreflang="ru" lang="ru">Русская версия</a>
     </nav>
 
-    <button type="button" id="visual-toggle" class="visual-toggle" aria-pressed="false">Visual version</button>
+    <div class="mode-switch" role="group" aria-label="Interface version">
+      <button type="button" id="version-sighted" class="mode-button" aria-pressed="false">Sighted version</button>
+      <button type="button" id="version-blind" class="mode-button" aria-pressed="true">Screen-reader version</button>
+    </div>
 
     <nav class="pages-links" aria-label="Game sections">
       <a href="rules-en.html">Game rules</a>
@@ -88,6 +91,26 @@
     <div id="options" class="options"></div>
 
     <div id="visual-board" class="visual-board" hidden>
+      <div class="visual-toolbar">
+        <button type="button" id="legend-toggle" class="legend-toggle" aria-expanded="false" aria-controls="legend-panel">Legend</button>
+      </div>
+      <div id="legend-panel" class="legend-panel" hidden>
+        <h4>What the icons mean</h4>
+        <ul class="legend-list">
+          <li><span class="legend-icon">❤</span>Health</li>
+          <li><span class="legend-icon">🧠</span>Mental</li>
+          <li><span class="legend-icon">⚡</span>Energy</li>
+          <li><span class="legend-icon">🛡</span>Shield</li>
+          <li><span class="legend-icon">💥</span>Damage</li>
+          <li><span class="legend-icon">🃏</span>Abilities in hand</li>
+          <li><span class="legend-icon">🎒</span>Artifacts</li>
+          <li><span class="legend-badge">YOU</span>your fighter</li>
+          <li><span class="legend-badge">turn</span>currently acting</li>
+          <li><span class="legend-icon">┄</span>neighbor — can be attacked with a normal attack</li>
+          <li><span class="legend-icon">⚡ N</span>ability cost</li>
+          <li><span class="legend-icon">🧠 N</span>artifact cost</li>
+        </ul>
+      </div>
       <div class="visual-table">
         <div id="visual-center" class="visual-center"></div>
         <div id="visual-seats" class="visual-seats"></div>
@@ -152,13 +175,13 @@
     </ul>
   </section>
 
-  <script src="pages-nav.js?v=my89k4ec"></script>
+  <script src="pages-nav.js?v=my89tuwz"></script>
 <p id="announce" role="status" aria-live="polite" aria-atomic="true" class="visually-hidden"></p>
 </main>
 
 <noscript><p>JavaScript is required to play.</p></noscript>
 
-<script src="bundle-en.js?v=my89k4ec"></script>
-<script src="app-en.js?v=my89k4ec"></script>
+<script src="bundle-en.js?v=my89tuwz"></script>
+<script src="app-en.js?v=my89tuwz"></script>
 </body>
 </html>

@@ -76,11 +76,14 @@
     poolsMine: document.getElementById('pools-mine'),
     log: document.getElementById('log'),
     status: document.getElementById('status-line'),
-    visualToggle: document.getElementById('visual-toggle'),
+    versionSighted: document.getElementById('version-sighted'),
+    versionBlind: document.getElementById('version-blind'),
     visualBoard: document.getElementById('visual-board'),
     visualCenter: document.getElementById('visual-center'),
     visualSeats: document.getElementById('visual-seats'),
-    visualHand: document.getElementById('visual-hand')
+    visualHand: document.getElementById('visual-hand'),
+    legendToggle: document.getElementById('legend-toggle'),
+    legendPanel: document.getElementById('legend-panel')
   };
 
   
@@ -418,6 +421,7 @@
 
   function beginDraft() {
     drafting = true;
+    closeLegend();
     showMyCharacter();
     el.start.hidden = true;
     el.game.hidden = false;
@@ -695,12 +699,23 @@
 
   function applyVisualMode() {
     if (document.body) document.body.classList.toggle('visual-mode', visualMode);
-    if (el.visualToggle) {
-      el.visualToggle.setAttribute('aria-pressed', visualMode ? 'true' : 'false');
-      el.visualToggle.textContent = visualMode ? 'Screen-reader version' : 'Visual version';
-    }
+    if (el.versionSighted) el.versionSighted.setAttribute('aria-pressed', visualMode ? 'true' : 'false');
+    if (el.versionBlind) el.versionBlind.setAttribute('aria-pressed', visualMode ? 'false' : 'true');
     if (el.visualBoard) el.visualBoard.hidden = !visualMode;
     if (el.visualHand) el.visualHand.hidden = !visualMode;
+    if (!visualMode) closeLegend();
+  }
+
+  function closeLegend() {
+    if (el.legendPanel) el.legendPanel.hidden = true;
+    if (el.legendToggle) el.legendToggle.setAttribute('aria-expanded', 'false');
+  }
+
+  function toggleLegend() {
+    if (!el.legendPanel) return;
+    var open = el.legendPanel.hidden;
+    el.legendPanel.hidden = !open;
+    if (el.legendToggle) el.legendToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
   }
 
   function setVisualMode(on) {
@@ -1684,6 +1699,7 @@
 
   function exitToMenu() {
     clearTimeout(botTimer);
+    closeLegend();
     step = null;
     drafting = false;
     if (state && !E.isOver(state)) saveGame();
@@ -2081,11 +2097,13 @@
   
 
   fillCharacters();
-  if (el.visualToggle) {
-    el.visualToggle.addEventListener('click', function () {
-      setVisualMode(!visualMode);
-    });
+  if (el.versionSighted) {
+    el.versionSighted.addEventListener('click', function () { setVisualMode(true); });
   }
+  if (el.versionBlind) {
+    el.versionBlind.addEventListener('click', function () { setVisualMode(false); });
+  }
+  if (el.legendToggle) el.legendToggle.addEventListener('click', toggleLegend);
   applyVisualMode();
   var resumeButton = document.getElementById('resume-button');
   if (resumeButton) {

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Война за Сосиску — браузерная игра</title>
-<link rel="stylesheet" href="style.css?v=my89k4a4">
+<link rel="stylesheet" href="style.css?v=my89turt">
 </head>
 <body>
 <header>
@@ -14,7 +14,10 @@
       <a href="index-en.html" hreflang="en" lang="en">English version</a>
     </nav>
 
-    <button type="button" id="visual-toggle" class="visual-toggle" aria-pressed="false">Визуальная версия</button>
+    <div class="mode-switch" role="group" aria-label="Версия интерфейса">
+      <button type="button" id="version-sighted" class="mode-button" aria-pressed="false">Версия для зрячих</button>
+      <button type="button" id="version-blind" class="mode-button" aria-pressed="true">Версия для незрячих</button>
+    </div>
 
     <nav class="pages-links" aria-label="Разделы игры">
       <a href="rules.html">Правила игры</a>
@@ -88,6 +91,26 @@
     <div id="options" class="options"></div>
 
     <div id="visual-board" class="visual-board" hidden>
+      <div class="visual-toolbar">
+        <button type="button" id="legend-toggle" class="legend-toggle" aria-expanded="false" aria-controls="legend-panel">Легенда</button>
+      </div>
+      <div id="legend-panel" class="legend-panel" hidden>
+        <h4>Что означают значки</h4>
+        <ul class="legend-list">
+          <li><span class="legend-icon">❤</span>Здоровье</li>
+          <li><span class="legend-icon">🧠</span>Менталка</li>
+          <li><span class="legend-icon">⚡</span>Энергия</li>
+          <li><span class="legend-icon">🛡</span>Щит</li>
+          <li><span class="legend-icon">💥</span>Урон</li>
+          <li><span class="legend-icon">🃏</span>Способности в руке</li>
+          <li><span class="legend-icon">🎒</span>Артефакты</li>
+          <li><span class="legend-badge">ВЫ</span>ваш боец</li>
+          <li><span class="legend-badge">ход</span>сейчас ходит</li>
+          <li><span class="legend-icon">┄</span>сосед — его можно атаковать обычной атакой</li>
+          <li><span class="legend-icon">⚡ N</span>цена способности</li>
+          <li><span class="legend-icon">🧠 N</span>цена артефакта</li>
+        </ul>
+      </div>
       <div class="visual-table">
         <div id="visual-center" class="visual-center"></div>
         <div id="visual-seats" class="visual-seats"></div>
@@ -152,13 +175,13 @@
     </ul>
   </section>
 
-  <script src="pages-nav.js?v=my89k4a4"></script>
+  <script src="pages-nav.js?v=my89turt"></script>
 <p id="announce" role="status" aria-live="polite" aria-atomic="true" class="visually-hidden"></p>
 </main>
 
 <noscript><p>Для игры нужен JavaScript.</p></noscript>
 
-<script src="bundle.js?v=my89k4a4"></script>
-<script src="app.js?v=my89k4a4"></script>
+<script src="bundle.js?v=my89turt"></script>
+<script src="app.js?v=my89turt"></script>
 </body>
 </html>

@@ -360,17 +360,31 @@ tr.current td {
 }
 /* ---------- визуальная версия для зрячих ---------- */
 
-.visual-toggle {
+.mode-switch {
+  display: inline-flex;
+  gap: 0.25rem;
   margin: 0 0 0.6rem;
-  background: #24322b;
-  border-color: #6e8c7a;
-  color: #dcebdd;
+  padding: 0.2rem;
+  border: 1px solid #3d4a41;
+  border-radius: 0.55rem;
+  background: #101713;
 }
 
-body.visual-mode .visual-toggle {
+.mode-switch .mode-button {
+  margin: 0;
+  padding: 0.35rem 0.65rem;
+  border: 1px solid transparent;
+  border-radius: 0.4rem;
+  background: transparent;
+  color: #b8c8bd;
+  font-size: 0.9rem;
+}
+
+.mode-switch .mode-button[aria-pressed="true"] {
+  border-color: #d9b24e;
   background: #ffcf4a;
-  border-color: #ffcf4a;
   color: #211704;
+  font-weight: 700;
 }
 
 body.visual-mode {
@@ -470,6 +484,90 @@ body.visual-mode #log {
 
 .visual-board {
   width: 100%;
+}
+
+.visual-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  width: 100%;
+  max-width: 1100px;
+  margin: 0.2rem auto 0;
+}
+
+.legend-toggle {
+  padding: 0.45rem 0.95rem;
+  border: 1px solid #8f6f45;
+  border-radius: 0.6rem 0.6rem 0 0;
+  background: #2b2018;
+  color: #f0d9ae;
+  font-weight: 700;
+}
+
+.legend-toggle[aria-expanded="true"] {
+  background: #3a2a1b;
+  border-color: #ffcf4a;
+}
+
+.legend-panel {
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto 0.55rem;
+  padding: 0.8rem 1rem;
+  border: 1px solid #7a6a45;
+  border-radius: 0.7rem;
+  background: rgba(15, 22, 18, 0.95);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.3);
+}
+
+.legend-panel h4 {
+  margin: 0 0 0.35rem;
+  color: #f4e6c5;
+  font-size: 0.9rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.legend-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 0.35rem 0.9rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: #e2ede5;
+  font-size: 0.8rem;
+}
+
+.legend-list li {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.legend-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.1rem;
+  min-height: 1.5rem;
+  padding: 0.1rem 0.25rem;
+  border-radius: 0.35rem;
+  background: rgba(0, 0, 0, 0.3);
+  color: #fff2cc;
+}
+
+.legend-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.1rem;
+  min-height: 1.5rem;
+  padding: 0.1rem 0.35rem;
+  border-radius: 999px;
+  background: #e8c35a;
+  color: #281c00;
+  font-size: 0.62rem;
+  font-weight: 700;
 }
 
 .visual-table {

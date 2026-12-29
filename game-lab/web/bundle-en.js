@@ -911,13 +911,9 @@ var CHARACTERS = [
         "name": "Sanctions Package",
         "cost": 2,
         "target": true,
-        "desc": "Deals 1 damage to the chosen target, removes 2 mental, removes 2 energy, the target cannot use artifacts, the target cannot take artifacts from the deck",
+        "freeAction": true,
+        "desc": "Removes 2 mental, removes 2 energy, the target cannot use artifacts, the target cannot take artifacts from the deck",
         "ops": [
-          {
-            "t": "dmg",
-            "who": "target",
-            "n": 1
-          },
           {
             "t": "mental",
             "who": "target",

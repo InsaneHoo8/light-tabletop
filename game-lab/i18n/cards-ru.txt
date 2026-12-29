@@ -105,7 +105,7 @@ AB|grigori|nalog|desc|все до следующего хода бьют сла�
 AB|grigori|mirny|name|Мирный договор
 AB|grigori|mirny|desc|цель не может атаковать вас на своём ходу, а вы не можете бить её на следующем своём
 AB|grigori|sankcii|name|Пакет санкций
-AB|grigori|sankcii|desc|один урон, цель теряет две менталки, две энергии и не может применять артефакты
+AB|grigori|sankcii|desc|не тратит действие; цель теряет две менталки, две энергии и не может применять артефакты
 AB|grigori|byurokrat|name|Бюрократический ад
 AB|grigori|byurokrat|desc|цель сбрасывает способность и артефакт, а если у неё их нет — получает пять урона
 AB|grigori|prinuzhdenie|name|Принуждение к миру

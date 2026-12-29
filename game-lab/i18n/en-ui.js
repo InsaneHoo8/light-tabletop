@@ -379,6 +379,8 @@ export default {
   'цена артефакта': 'artifact cost',
   'клик по колоде раскрывает карты': 'click the deck to reveal cards',
   'клик по своей колоде раскрывает карты': 'click your deck to reveal cards',
+  'Менталка, нужна для артефактов': 'Mental, needed for artifacts',
+  'Энергия, нужна для способностей': 'Energy, needed for abilities',
   'Кого атаковать? Кликните по бойцу на столе. Escape — отмена.': 'Who to attack? Click a fighter on the table. Escape — cancel.',
   'Отмена': 'Cancel',
   'Закрыть': 'Close',

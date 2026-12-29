@@ -414,6 +414,7 @@
       if (worldOrder.indexOf(c.world) < 0) worldOrder.push(c.world);
     });
     var html = '';
+    var selectedBadge = '✓ ВЫБРАН';
     worldOrder.forEach(function (world) {
       var list = [];
       D.CHARACTERS.forEach(function (c, i) {
@@ -424,6 +425,7 @@
         var c = item.c;
         var selected = chosenIndex === item.i;
         html += '<button type="button" class="visual-char-card world-' + c.world + (selected ? ' selected' : '') + '" data-char-index="' + item.i + '" aria-pressed="' + (selected ? 'true' : 'false') + '">' +
+          (selected ? '<span class="visual-char-check">' + selectedBadge + '</span>' : '') +
           '<span class="visual-char-head"><span class="visual-char-avatar">' + escapeHtml(c.name.charAt(0)) + '</span>' +
           '<span class="visual-char-titles"><span class="visual-char-name">' + escapeHtml(c.name) + '</span>' +
           '<span class="visual-char-role">' + escapeHtml(visualCharacterRole(c)) + '</span></span></span>' +
@@ -438,6 +440,7 @@
     var randomTitle = 'Случайный персонаж';
     html += '<section class="world-group random-group"><div class="world-cards">' +
       '<button type="button" class="visual-char-card random' + (randomSelected ? ' selected' : '') + '" data-char-index="' + RANDOM_INDEX + '" aria-pressed="' + (randomSelected ? 'true' : 'false') + '">' +
+      (randomSelected ? '<span class="visual-char-check">' + selectedBadge + '</span>' : '') +
       '<span class="visual-char-head"><span class="visual-char-avatar">🎲</span>' +
       '<span class="visual-char-titles"><span class="visual-char-name">' + randomTitle + '</span>' +
       '<span class="visual-char-role">' + escapeHtml('Герой выберется при начале боя.') + '</span></span></span>' +

@@ -31,8 +31,9 @@
   var settingsDraft = null;     /* ещё не подтверждённые значения */
   var hotkeysOpen = false;      /* меню горячих клавиш */
   var startLegendOpen = false;  /* легенда в главном меню */
-  var lastVisualTableSummary = '';
-  var visualTableAnnounceTimer = null;
+  var lastVisualHoverText = '';
+  var lastVisualHoverAt = 0;
+  var visualHoverTimer = null;
   try {
     visualMode = new URLSearchParams(location.search).get('view') === 'visual';
   } catch (e) { visualMode = /[?&]view=visual(?:&|$)/.test(location.search); }
@@ -971,7 +972,6 @@
     if (el.visualHand) el.visualHand.hidden = !visualMode;
     if (visualMode) renderVisualCharacters();
     syncVisualStartUI();
-    updateVisualTableAnnouncement();
     renderVisualPassive();
     if (!visualMode) closeLegend();
   }
@@ -1130,39 +1130,29 @@
       'Состояния: ' + statuses + '.';
   }
 
-  function visualTableSummary() {
-    if (!state) return '';
-    var parts = [];
-    parts.push('Стол.');
-    parts.push('Круг ' + state.round + '.');
-    if (E.isOver(state)) parts.push('Бой окончен.');
-    else if (state.phase === 'pick') parts.push('Сбор руки.');
-    else parts.push(state.turn === human ? 'Ваш ход' + '.' : 'Ходит ' + state.players[state.turn].name + '.');
-    parts.push('Колода артефактов: ' + state.deck.length + '.');
-    parts.push('Сброс артефактов: ' + (state.oldDiscard.length + state.newDiscard.length) + '.');
-    var own = state.players[human];
-    if (own) {
-      parts.push('Свежий пул' + ': ' + own.pool.length + '.');
-      parts.push('Старый сброс' + ': ' + own.oldDiscard.length + '.');
-      parts.push('Новый сброс' + ': ' + own.newDiscard.length + '.');
-    }
-    state.players.forEach(function (q) { parts.push(visualSeatLabel(q)); });
-    return parts.join(' ');
+  function speakVisualHover(text) {
+    if (!el.visualBoardAnnounce || !text) return;
+    var now = Date.now();
+    if (text === lastVisualHoverText && now - lastVisualHoverAt < 500) return;
+    lastVisualHoverText = text;
+    lastVisualHoverAt = now;
+    if (visualHoverTimer) clearTimeout(visualHoverTimer);
+    el.visualBoardAnnounce.textContent = '';
+    visualHoverTimer = setTimeout(function () {
+      el.visualBoardAnnounce.textContent = text;
+    }, 40);
   }
 
-  function updateVisualTableAnnouncement() {
-    if (!el.visualBoardAnnounce) return;
-    var text = visualMode && state ? visualTableSummary() : '';
-    if (text === lastVisualTableSummary) return;
-    lastVisualTableSummary = text;
-    if (visualTableAnnounceTimer) clearTimeout(visualTableAnnounceTimer);
-    visualTableAnnounceTimer = null;
-    el.visualBoardAnnounce.textContent = '';
-    if (text) {
-      visualTableAnnounceTimer = setTimeout(function () {
-        if (visualMode) el.visualBoardAnnounce.textContent = text;
-      }, 60);
-    }
+  function handleVisualBoardHover(e) {
+    if (!visualMode || !state) return;
+    var node = e.target && e.target.closest
+      ? e.target.closest('.table-deck, .table-discard, .table-round, .table-turn, .table-pools > span, .table-pools, .seat-name, .seat-world, .seat-stats > span, .status-chip, .seat-passive, .seat')
+      : null;
+    if (!node) return;
+    if (e.relatedTarget && node.contains(e.relatedTarget)) return;
+    var text = node.getAttribute('aria-label') || node.getAttribute('title') || node.textContent;
+    text = (text || '').replace(/\s+/g, ' ').trim();
+    speakVisualHover(text);
   }
 
   function renderVisualPassive() {
@@ -1221,14 +1211,12 @@
     if (!el.visualBoard) return;
     el.visualBoard.hidden = !visualMode;
     if (!visualMode) {
-      updateVisualTableAnnouncement();
       renderVisualPassive();
       return;
     }
     if (!state) {
       el.visualSeats.innerHTML = '';
       el.visualCenter.innerHTML = '';
-      updateVisualTableAnnouncement();
       renderVisualPassive();
       return;
     }
@@ -1311,7 +1299,13 @@
         '<div class="seat-head"><span class="seat-name">' + escapeHtml(q.name) + '</span>' + badge + '</div>' +
         '<div class="seat-world">' + escapeHtml(D.WORLDS[q.world]) + '</div>' +
         '<button type="button" class="seat-passive" data-seat="' + q.idx + '" aria-label="' + escapeHtml(passiveLabel) + '" aria-controls="visual-passive" aria-expanded="' + (visualPassiveSeat === q.idx ? 'true' : 'false') + '" title="' + escapeHtml(passiveLabel) + '">' + passiveButtonLabel + '</button>' +
-        '<div class="seat-stats"><span>❤ ' + q.hp + '</span><span>🧠 ' + q.mental + '</span><span>⚡ ' + q.mana + '</span><span>🛡️ ' + q.shield + '</span><span>💥 ' + visualEffectiveDamage(q) + '</span></div>' +
+        '<div class="seat-stats">' +
+          '<span aria-label="' + escapeHtml('Здоровье ' + q.hp) + '">❤ ' + q.hp + '</span>' +
+          '<span aria-label="' + escapeHtml('Менталка ' + q.mental) + '">🧠 ' + q.mental + '</span>' +
+          '<span aria-label="' + escapeHtml('Энергия ' + q.mana) + '">⚡ ' + q.mana + '</span>' +
+          '<span aria-label="' + escapeHtml('Щит ' + q.shield) + '">🛡️ ' + q.shield + '</span>' +
+          '<span aria-label="' + escapeHtml('Урон ' + visualEffectiveDamage(q)) + '">💥 ' + visualEffectiveDamage(q) + '</span>' +
+        '</div>' +
         '<div class="seat-hpbar"><span style="width:' + hpPct + '%"></span></div>' +
         '<div class="seat-status">' + statusHtml + '</div>' +
         (q.alive ? '' : '<div class="seat-dead">' + visualDead + '</div>') +
@@ -1340,7 +1334,6 @@
         selectVisualTarget(Number(seat.getAttribute('data-seat')));
       });
     });
-    updateVisualTableAnnouncement();
     renderVisualPassive();
   }
 
@@ -2818,6 +2811,7 @@
       radio.addEventListener('change', updateSettingsDraft);
     });
   }
+  if (el.visualBoard) el.visualBoard.addEventListener('mouseover', handleVisualBoardHover);
   if (el.legendToggle) el.legendToggle.addEventListener('click', toggleLegend);
   applyVisualMode();
   var resumeButton = document.getElementById('resume-button');

@@ -881,6 +881,7 @@ var CHARACTERS = [
         "id": "nalog",
         "name": "Aggression Tax",
         "cost": 2,
+        "freeAction": true,
         "desc": "",
         "ops": [
           {

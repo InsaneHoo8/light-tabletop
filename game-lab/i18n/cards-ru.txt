@@ -101,7 +101,7 @@ CHAR|grigori|passive|С одним артефактом в руке прибав
 AB|grigori|pomoshch|name|Гуманитарная помощь
 AB|grigori|pomoshch|desc|четыре здоровья себе и по одному всем остальным
 AB|grigori|nalog|name|Налог на агрессию
-AB|grigori|nalog|desc|все до следующего хода бьют слабее на единицу и платят на единицу больше
+AB|grigori|nalog|desc|не тратит действие; все до следующего хода бьют слабее на единицу и платят на единицу больше
 AB|grigori|mirny|name|Мирный договор
 AB|grigori|mirny|desc|цель не может атаковать вас на своём ходу, а вы не можете бить её на следующем своём
 AB|grigori|sankcii|name|Пакет санкций

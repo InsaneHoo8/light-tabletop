@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>War for the Sausage</title>
-<link rel="stylesheet" href="style.css?v=my8l2p25">
+<link rel="stylesheet" href="style.css?v=my8l6n07">
 </head>
 <body>
 <header>
@@ -35,6 +35,7 @@
       <div class="start-tools">
         <button type="button" id="settings-toggle" class="settings-toggle" hidden>Settings</button>
         <button type="button" id="hotkeys-toggle" class="settings-toggle" hidden>Hotkeys</button>
+        <button type="button" id="start-legend-toggle" class="settings-toggle" hidden>Legend</button>
       </div>
     </div>
     <p class="sub start-hint">Press Enter on a character row to open the list. Arrows scroll, Enter confirms the choice, Escape cancels. After a choice the list closes.</p>
@@ -96,6 +97,27 @@
       </div>
       <div class="settings-buttons">
         <button type="button" id="hotkeys-close">Close</button>
+      </div>
+    </div>
+    <div id="start-legend-panel" class="legend-panel start-legend-panel" hidden>
+      <h4>What the icons mean</h4>
+      <ul class="legend-list">
+        <li><span class="legend-icon">❤</span>Health</li>
+        <li><span class="legend-icon">🧠</span>Mental, needed for artifacts</li>
+        <li><span class="legend-icon">⚡</span>Energy, needed for abilities</li>
+        <li><span class="legend-icon">🛡</span>Shield</li>
+        <li><span class="legend-icon">💥</span>Damage</li>
+        <li><span class="legend-icon">🃏</span>Abilities in hand</li>
+        <li><span class="legend-icon">🎒</span>Artifacts</li>
+        <li><span class="legend-icon">👆</span>click your deck to reveal cards</li>
+        <li><span class="legend-icon">A</span>reveal abilities</li>
+        <li><span class="legend-icon">D</span>reveal artifacts</li>
+        <li><span class="legend-icon">┄</span>neighbor — can be attacked with a normal attack</li>
+        <li><span class="legend-icon">⚡ N</span>ability cost</li>
+        <li><span class="legend-icon">🧠 N</span>artifact cost</li>
+      </ul>
+      <div class="settings-buttons">
+        <button type="button" id="start-legend-close">Close</button>
       </div>
     </div>
 
@@ -229,13 +251,13 @@
     </ul>
   </section>
 
-  <script src="pages-nav.js?v=my8l2p25"></script>
+  <script src="pages-nav.js?v=my8l6n07"></script>
 <p id="announce" role="status" aria-live="polite" aria-atomic="true" class="visually-hidden"></p>
 </main>
 
 <noscript><p>JavaScript is required to play.</p></noscript>
 
-<script src="bundle-en.js?v=my8l2p25"></script>
-<script src="app-en.js?v=my8l2p25"></script>
+<script src="bundle-en.js?v=my8l6n07"></script>
+<script src="app-en.js?v=my8l6n07"></script>
 </body>
 </html>

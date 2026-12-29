@@ -29,6 +29,7 @@
   var settingsOpen = false;     /* визуальные настройки перед боем */
   var settingsDraft = null;     /* ещё не подтверждённые значения */
   var hotkeysOpen = false;      /* меню горячих клавиш */
+  var startLegendOpen = false;  /* легенда в главном меню */
   try {
     visualMode = new URLSearchParams(location.search).get('view') === 'visual';
   } catch (e) { visualMode = /[?&]view=visual(?:&|$)/.test(location.search); }
@@ -95,6 +96,9 @@
     visualHotkeys: document.getElementById('visual-hotkeys'),
     hotkeysToggle: document.getElementById('hotkeys-toggle'),
     hotkeysClose: document.getElementById('hotkeys-close'),
+    startLegendToggle: document.getElementById('start-legend-toggle'),
+    startLegendPanel: document.getElementById('start-legend-panel'),
+    startLegendClose: document.getElementById('start-legend-close'),
     settingsToggle: document.getElementById('settings-toggle'),
     settingsConfirm: document.getElementById('settings-confirm'),
     settingsCancel: document.getElementById('settings-cancel'),
@@ -499,13 +503,15 @@
   }
 
   function syncVisualStartUI() {
-    var panelOpen = settingsOpen || hotkeysOpen;
+    var panelOpen = settingsOpen || hotkeysOpen || startLegendOpen;
     if (document.body) document.body.classList.toggle('start-panel-open', !!panelOpen);
     if (el.visualStart) el.visualStart.hidden = !visualMode || panelOpen;
     if (el.visualSettings) el.visualSettings.hidden = !visualMode || !settingsOpen;
     if (el.visualHotkeys) el.visualHotkeys.hidden = !visualMode || !hotkeysOpen;
+    if (el.startLegendPanel) el.startLegendPanel.hidden = !visualMode || !startLegendOpen;
     if (el.settingsToggle) el.settingsToggle.hidden = !visualMode || panelOpen;
     if (el.hotkeysToggle) el.hotkeysToggle.hidden = !visualMode || panelOpen;
+    if (el.startLegendToggle) el.startLegendToggle.hidden = !visualMode || panelOpen;
     if (el.startButton) el.startButton.disabled = panelOpen;
     var resumeButton = document.getElementById('resume-button');
     if (resumeButton) resumeButton.disabled = panelOpen;
@@ -515,6 +521,7 @@
   function openSettings() {
     if (!visualMode || !el.visualSettings) return;
     hotkeysOpen = false;
+    startLegendOpen = false;
     settingsDraft = { autoBots: autoBots, soundOn: soundOn, playerCount: selectedPlayerCount() };
     settingsOpen = true;
     syncVisualStartUI();
@@ -554,6 +561,7 @@
       settingsOpen = false;
       settingsDraft = null;
     }
+    startLegendOpen = false;
     hotkeysOpen = true;
     syncVisualStartUI();
     if (el.hotkeysClose) el.hotkeysClose.focus();
@@ -564,6 +572,25 @@
     hotkeysOpen = false;
     syncVisualStartUI();
     if (el.hotkeysToggle && visualMode) el.hotkeysToggle.focus();
+  }
+
+  function openStartLegend() {
+    if (!visualMode || !el.startLegendPanel) return;
+    if (settingsOpen) {
+      settingsOpen = false;
+      settingsDraft = null;
+    }
+    hotkeysOpen = false;
+    startLegendOpen = true;
+    syncVisualStartUI();
+    if (el.startLegendClose) el.startLegendClose.focus();
+  }
+
+  function closeStartLegend() {
+    if (!startLegendOpen) return;
+    startLegendOpen = false;
+    syncVisualStartUI();
+    if (el.startLegendToggle && visualMode) el.startLegendToggle.focus();
   }
 
   function selectedIndex() {
@@ -954,6 +981,7 @@
       settingsOpen = false;
       settingsDraft = null;
       hotkeysOpen = false;
+      startLegendOpen = false;
     }
     applyVisualMode();
     try {
@@ -2363,6 +2391,15 @@
       return;
     }
 
+    if (startLegendOpen) {
+      if (pressed === 'enter' || pressed === 'escape') {
+        e.preventDefault();
+        closeStartLegend();
+        return;
+      }
+      return;
+    }
+
     if (pressed === 'arrowup' || pressed === 'arrowdown') {
       var delta = pressed === 'arrowdown' ? 1 : -1;
       if (!state || E.isOver(state)) {
@@ -2517,6 +2554,8 @@
   if (el.settingsToggle) el.settingsToggle.addEventListener('click', openSettings);
   if (el.hotkeysToggle) el.hotkeysToggle.addEventListener('click', openHotkeys);
   if (el.hotkeysClose) el.hotkeysClose.addEventListener('click', closeHotkeys);
+  if (el.startLegendToggle) el.startLegendToggle.addEventListener('click', openStartLegend);
+  if (el.startLegendClose) el.startLegendClose.addEventListener('click', closeStartLegend);
   if (el.settingsConfirm) el.settingsConfirm.addEventListener('click', function () { closeSettings(true); });
   if (el.settingsCancel) el.settingsCancel.addEventListener('click', function () { closeSettings(false); });
   if (el.visualAutoBots) el.visualAutoBots.addEventListener('change', updateSettingsDraft);

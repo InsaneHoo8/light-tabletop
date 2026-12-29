@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Война за Сосиску — браузерная игра</title>
-<link rel="stylesheet" href="style.css?v=my8l2oxr">
+<link rel="stylesheet" href="style.css?v=my8l6muu">
 </head>
 <body>
 <header>
@@ -35,6 +35,7 @@
       <div class="start-tools">
         <button type="button" id="settings-toggle" class="settings-toggle" hidden>Настройки</button>
         <button type="button" id="hotkeys-toggle" class="settings-toggle" hidden>Горячие клавиши</button>
+        <button type="button" id="start-legend-toggle" class="settings-toggle" hidden>Легенда</button>
       </div>
     </div>
     <p class="sub start-hint">Нажмите Enter на строке с персонажем — откроется список. Стрелки листают, Enter закрепляет выбор, Escape отменяет. После выбора список закрывается.</p>
@@ -96,6 +97,27 @@
       </div>
       <div class="settings-buttons">
         <button type="button" id="hotkeys-close">Закрыть</button>
+      </div>
+    </div>
+    <div id="start-legend-panel" class="legend-panel start-legend-panel" hidden>
+      <h4>Что означают значки</h4>
+      <ul class="legend-list">
+        <li><span class="legend-icon">❤</span>Здоровье</li>
+        <li><span class="legend-icon">🧠</span>Менталка, нужна для артефактов</li>
+        <li><span class="legend-icon">⚡</span>Энергия, нужна для способностей</li>
+        <li><span class="legend-icon">🛡</span>Щит</li>
+        <li><span class="legend-icon">💥</span>Урон</li>
+        <li><span class="legend-icon">🃏</span>Способности в руке</li>
+        <li><span class="legend-icon">🎒</span>Артефакты</li>
+        <li><span class="legend-icon">👆</span>клик по своей колоде раскрывает карты</li>
+        <li><span class="legend-icon">A</span>раскрыть способности</li>
+        <li><span class="legend-icon">D</span>раскрыть артефакты</li>
+        <li><span class="legend-icon">┄</span>сосед — его можно атаковать обычной атакой</li>
+        <li><span class="legend-icon">⚡ N</span>цена способности</li>
+        <li><span class="legend-icon">🧠 N</span>цена артефакта</li>
+      </ul>
+      <div class="settings-buttons">
+        <button type="button" id="start-legend-close">Закрыть</button>
       </div>
     </div>
 
@@ -229,13 +251,13 @@
     </ul>
   </section>
 
-  <script src="pages-nav.js?v=my8l2oxr"></script>
+  <script src="pages-nav.js?v=my8l6muu"></script>
 <p id="announce" role="status" aria-live="polite" aria-atomic="true" class="visually-hidden"></p>
 </main>
 
 <noscript><p>Для игры нужен JavaScript.</p></noscript>
 
-<script src="bundle.js?v=my8l2oxr"></script>
-<script src="app.js?v=my8l2oxr"></script>
+<script src="bundle.js?v=my8l6muu"></script>
+<script src="app.js?v=my8l6muu"></script>
 </body>
 </html>

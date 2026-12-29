@@ -1093,6 +1093,7 @@ body.visual-mode #start-actions { order: 2; }
 body.visual-mode #visual-start { order: 3; }
 body.visual-mode #visual-settings { order: 4; }
 body.visual-mode #visual-hotkeys { order: 4; }
+body.visual-mode #start-legend-panel { order: 4; }
 
 body.visual-mode #start-actions {
   display: flex;

@@ -985,18 +985,25 @@
 
   function cancelVisualTargeting() {
     if (!visualTargetMode) return;
+    var mode = visualTargetMode;
     visualTargetMode = null;
     renderVisualBoard();
+    if (mode && typeof mode.onCancel === 'function') {
+      mode.onCancel();
+      return;
+    }
     renderActions();
   }
 
-  function startVisualTargeting(kind, options, prompt) {
+  function startVisualTargeting(kind, options, prompt, onCancel) {
     var byIdx = {};
     options.forEach(function (o) { byIdx[o.idx] = o; });
     visualTargetMode = {
       kind: kind,
       targets: options.map(function (o) { return o.idx; }),
+      options: options,
       prompt: prompt,
+      onCancel: onCancel,
       onPick: function (idx) {
         var o = byIdx[idx];
         if (o && typeof o.run === 'function') o.run();
@@ -1439,13 +1446,24 @@
     if (visualMode && visualTargetMode) {
       el.actions.innerHTML = '';
       el.options.innerHTML = '';
+      var targetOptions = visualTargetMode.options || [];
+      targetOptions.forEach(function (o, i) {
+        var targetButton = document.createElement('button');
+        targetButton.type = 'button';
+        targetButton.textContent = (i + 1) + '. ' + o.label;
+        targetButton.addEventListener('click', function () {
+          selectVisualTarget(o.idx);
+        });
+        el.actions.appendChild(targetButton);
+      });
       var cancelVisual = document.createElement('button');
       cancelVisual.type = 'button';
       cancelVisual.textContent = 'Cancel';
       cancelVisual.addEventListener('click', cancelVisualTargeting);
       el.actions.appendChild(cancelVisual);
       el.prompt.textContent = visualTargetMode.prompt || 'Choose a target on the table. Escape — cancel.';
-      if (cancelVisual) cancelVisual.focus({ preventScroll: true });
+      var firstTargetButton = el.actions.querySelector('button');
+      if (firstTargetButton) firstTargetButton.focus({ preventScroll: true });
       return;
     }
 
@@ -1819,7 +1837,7 @@
       });
       if (!targets.length) { say(hitsMode ? 'No players have damaged you.' : 'No target.'); renderActions(); return; }
       if (visualMode) {
-        startVisualTargeting('ability', targets, 'Who to target? Click a fighter on the table. Escape — cancel.');
+        startVisualTargeting('ability', targets, 'Who to target? Click a fighter on the table or choose with a button. Escape — cancel.');
         return;
       }
       menu(targets, 'Target who?');
@@ -1864,14 +1882,20 @@
       return;
     }
 
-    menu(victims.map(function (q) {
+    var victimOptions = victims.map(function (q) {
       return {
+        idx: q.idx,
         label: q.name + ', ' + q.hp + ' ' + healthWord(q.hp),
         run: function () {
           doApply('ability', { ability: index, mode: mode, target: target, victim: q.idx });
         }
       };
-    }), 'Who does ' + state.players[target].name + ' hit?');
+    });
+    if (visualMode) {
+      startVisualTargeting('ability', victimOptions, 'Who does ' + state.players[target].name + '? Click a fighter on the table or choose with a button. Escape — cancel.');
+      return;
+    }
+    menu(victimOptions, 'Who does ' + state.players[target].name + ' hit?');
   }
 
   function afterMode(ab, index, mi) {
@@ -1897,7 +1921,7 @@
       });
       if (!targets.length) { say('No target.'); renderActions(); return; }
       if (visualMode) {
-        startVisualTargeting('ability', targets, 'Who to target? Click a fighter on the table. Escape — cancel.');
+        startVisualTargeting('ability', targets, 'Who to target? Click a fighter on the table or choose with a button. Escape — cancel.');
         return;
       }
       menu(targets, 'Target who?');
@@ -1933,7 +1957,7 @@
       });
       if (!targets.length) { say('No target.'); renderActions(); return; }
       if (visualMode) {
-        startVisualTargeting('artifact', targets, 'Who to target? Click a fighter on the table. Escape — cancel.');
+        startVisualTargeting('artifact', targets, 'Who to target? Click a fighter on the table or choose with a button. Escape — cancel.');
         return;
       }
       menu(targets, 'Who to target?');
@@ -2117,26 +2141,38 @@
     
     if (state.pendingPyanaya && state.pendingPyanaya.actor === human && !step) {
       var pyNow = state.pendingPyanaya;
-      menu(pyNow.candidates.map(function (idx) {
+      var pyOptions = pyNow.candidates.map(function (idx) {
         var v = state.players[idx];
         return {
+          idx: idx,
           label: v.name + ', ' + v.hp + ' ' + healthWord(v.hp) + ' — will take ' + pyNow.amount + ' ' + damageWord(pyNow.amount),
           run: function () { doApply('pyanayaTarget', { target: idx }); }
         };
-      }), 'Who receives the damage?', true);
+      });
+      if (visualMode) {
+        startVisualTargeting('pyanaya', pyOptions, 'Who receives the damage? Click a fighter on the table or choose with a button. Escape — cancel.', cancelStep);
+        return;
+      }
+      menu(pyOptions, 'Who receives the damage?', true);
       return;
     }
 
     
     if (state.pendingPsyhoz && state.pendingPsyhoz.actor === human && !step) {
       var psy = state.pendingPsyhoz;
-      menu(psy.remaining.map(function (idx) {
+      var psyOptions = psy.remaining.map(function (idx) {
         var v = state.players[idx];
         return {
+          idx: idx,
           label: v.name + ', ' + v.hp + ' ' + healthWord(v.hp),
           run: function () { pickPsyhozAction(idx); }
         };
-      }), 'Whom to control?', true);
+      });
+      if (visualMode) {
+        startVisualTargeting('psyhoz', psyOptions, 'Whom to control? Click a fighter on the table or choose with a button. Escape — cancel.', cancelStep);
+        return;
+      }
+      menu(psyOptions, 'Whom to control?', true);
       return;
     }
 
@@ -2501,7 +2537,14 @@
       return;
     }
 
-    if (visualTargetMode) return;
+    if (visualTargetMode) {
+      var targetDigit = '123456789'.indexOf(pressed);
+      if (targetDigit >= 0 && visualTargetMode.options && visualTargetMode.options[targetDigit]) {
+        e.preventDefault();
+        selectVisualTarget(visualTargetMode.options[targetDigit].idx);
+      }
+      return;
+    }
 
     var digit = '123456789'.indexOf(pressed);
     if (digit >= 0) {

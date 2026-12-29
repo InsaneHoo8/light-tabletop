@@ -1028,18 +1028,25 @@
 
   function cancelVisualTargeting() {
     if (!visualTargetMode) return;
+    var mode = visualTargetMode;
     visualTargetMode = null;
     renderVisualBoard();
+    if (mode && typeof mode.onCancel === 'function') {
+      mode.onCancel();
+      return;
+    }
     renderActions();
   }
 
-  function startVisualTargeting(kind, options, prompt) {
+  function startVisualTargeting(kind, options, prompt, onCancel) {
     var byIdx = {};
     options.forEach(function (o) { byIdx[o.idx] = o; });
     visualTargetMode = {
       kind: kind,
       targets: options.map(function (o) { return o.idx; }),
+      options: options,
       prompt: prompt,
+      onCancel: onCancel,
       onPick: function (idx) {
         var o = byIdx[idx];
         if (o && typeof o.run === 'function') o.run();
@@ -1482,13 +1489,24 @@
     if (visualMode && visualTargetMode) {
       el.actions.innerHTML = '';
       el.options.innerHTML = '';
+      var targetOptions = visualTargetMode.options || [];
+      targetOptions.forEach(function (o, i) {
+        var targetButton = document.createElement('button');
+        targetButton.type = 'button';
+        targetButton.textContent = (i + 1) + '. ' + o.label;
+        targetButton.addEventListener('click', function () {
+          selectVisualTarget(o.idx);
+        });
+        el.actions.appendChild(targetButton);
+      });
       var cancelVisual = document.createElement('button');
       cancelVisual.type = 'button';
       cancelVisual.textContent = 'Отмена';
       cancelVisual.addEventListener('click', cancelVisualTargeting);
       el.actions.appendChild(cancelVisual);
       el.prompt.textContent = visualTargetMode.prompt || 'Выберите цель на столе. Escape — отмена.';
-      if (cancelVisual) cancelVisual.focus({ preventScroll: true });
+      var firstTargetButton = el.actions.querySelector('button');
+      if (firstTargetButton) firstTargetButton.focus({ preventScroll: true });
       return;
     }
 
@@ -1862,7 +1880,7 @@
       });
       if (!targets.length) { say(hitsMode ? 'Нет игроков, которые наносили вам урон.' : 'Цели нет.'); renderActions(); return; }
       if (visualMode) {
-        startVisualTargeting('ability', targets, 'Кого выбрать целью? Кликните по бойцу на столе. Escape — отмена.');
+        startVisualTargeting('ability', targets, 'Кого выбрать целью? Кликните по бойцу на столе или выберите кнопкой. Escape — отмена.');
         return;
       }
       menu(targets, 'По кому?');
@@ -1907,14 +1925,20 @@
       return;
     }
 
-    menu(victims.map(function (q) {
+    var victimOptions = victims.map(function (q) {
       return {
+        idx: q.idx,
         label: q.name + ', ' + q.hp + ' ' + healthWord(q.hp),
         run: function () {
           doApply('ability', { ability: index, mode: mode, target: target, victim: q.idx });
         }
       };
-    }), 'Кого бьёт ' + state.players[target].name + '?');
+    });
+    if (visualMode) {
+      startVisualTargeting('ability', victimOptions, 'Кого бьёт ' + state.players[target].name + '? Кликните по бойцу на столе или выберите кнопкой. Escape — отмена.');
+      return;
+    }
+    menu(victimOptions, 'Кого бьёт ' + state.players[target].name + '?');
   }
 
   function afterMode(ab, index, mi) {
@@ -1940,7 +1964,7 @@
       });
       if (!targets.length) { say('Цели нет.'); renderActions(); return; }
       if (visualMode) {
-        startVisualTargeting('ability', targets, 'Кого выбрать целью? Кликните по бойцу на столе. Escape — отмена.');
+        startVisualTargeting('ability', targets, 'Кого выбрать целью? Кликните по бойцу на столе или выберите кнопкой. Escape — отмена.');
         return;
       }
       menu(targets, 'По кому?');
@@ -1976,7 +2000,7 @@
       });
       if (!targets.length) { say('Цели нет.'); renderActions(); return; }
       if (visualMode) {
-        startVisualTargeting('artifact', targets, 'Кого выбрать целью? Кликните по бойцу на столе. Escape — отмена.');
+        startVisualTargeting('artifact', targets, 'Кого выбрать целью? Кликните по бойцу на столе или выберите кнопкой. Escape — отмена.');
         return;
       }
       menu(targets, 'На кого направить?');
@@ -2160,26 +2184,38 @@
     /* Пьяная траектория: после выбора автора — выбор цели для урона */
     if (state.pendingPyanaya && state.pendingPyanaya.actor === human && !step) {
       var pyNow = state.pendingPyanaya;
-      menu(pyNow.candidates.map(function (idx) {
+      var pyOptions = pyNow.candidates.map(function (idx) {
         var v = state.players[idx];
         return {
+          idx: idx,
           label: v.name + ', ' + v.hp + ' ' + healthWord(v.hp) + ' — получит ' + pyNow.amount + ' ' + damageWord(pyNow.amount),
           run: function () { doApply('pyanayaTarget', { target: idx }); }
         };
-      }), 'В кого направить урон?', true);
+      });
+      if (visualMode) {
+        startVisualTargeting('pyanaya', pyOptions, 'В кого направить урон? Кликните по бойцу на столе или выберите кнопкой. Escape — отмена.', cancelStep);
+        return;
+      }
+      menu(pyOptions, 'В кого направить урон?', true);
       return;
     }
 
     /* массовый психоз: по очереди разбираем подчинённых */
     if (state.pendingPsyhoz && state.pendingPsyhoz.actor === human && !step) {
       var psy = state.pendingPsyhoz;
-      menu(psy.remaining.map(function (idx) {
+      var psyOptions = psy.remaining.map(function (idx) {
         var v = state.players[idx];
         return {
+          idx: idx,
           label: v.name + ', ' + v.hp + ' ' + healthWord(v.hp),
           run: function () { pickPsyhozAction(idx); }
         };
-      }), 'Кого подчинить?', true);
+      });
+      if (visualMode) {
+        startVisualTargeting('psyhoz', psyOptions, 'Кого подчинить? Кликните по бойцу на столе или выберите кнопкой. Escape — отмена.', cancelStep);
+        return;
+      }
+      menu(psyOptions, 'Кого подчинить?', true);
       return;
     }
 
@@ -2545,7 +2581,14 @@
       return;
     }
 
-    if (visualTargetMode) return;
+    if (visualTargetMode) {
+      var targetDigit = '123456789'.indexOf(pressed);
+      if (targetDigit >= 0 && visualTargetMode.options && visualTargetMode.options[targetDigit]) {
+        e.preventDefault();
+        selectVisualTarget(visualTargetMode.options[targetDigit].idx);
+      }
+      return;
+    }
 
     var digit = '123456789'.indexOf(pressed);
     if (digit >= 0) {

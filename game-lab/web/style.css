@@ -641,6 +641,12 @@ body.visual-mode #log {
   color: #c7ddce;
 }
 
+.table-discard {
+  margin-top: 0.12rem;
+  color: #c7ddce;
+  font-size: 0.7rem;
+}
+
 .table-pools {
   display: flex;
   flex-wrap: wrap;

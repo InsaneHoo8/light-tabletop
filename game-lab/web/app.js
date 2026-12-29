@@ -1080,6 +1080,8 @@
     }
     var roundLabel = 'Круг ';
     var deckLabel = 'Колода артефактов: ';
+    var discardLabel = 'Сброс артефактов: ';
+    var artifactDiscardTotal = state.oldDiscard.length + state.newDiscard.length;
     var visualYou = 'ВЫ';
     var visualTurn = 'ход';
     var visualDead = 'выбыл';
@@ -1096,6 +1098,7 @@
       '<div class="table-round">' + roundLabel + state.round + '</div>' +
       '<div class="table-turn">' + escapeHtml(centerText) + '</div>' +
       '<div class="table-deck">' + deckLabel + state.deck.length + '</div>' +
+      '<div class="table-discard">' + discardLabel + artifactDiscardTotal + '</div>' +
       ownPools;
 
     var nb = E.neighbors(state, human);

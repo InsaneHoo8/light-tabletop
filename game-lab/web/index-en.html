@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>War for the Sausage</title>
-<link rel="stylesheet" href="style.css?v=my8b6jdd">
+<link rel="stylesheet" href="style.css?v=my8bffao">
 </head>
 <body>
 <header>
@@ -31,7 +31,7 @@
 <main>
   <section id="start" aria-labelledby="start-h">
     <h2 id="start-h">Character selection</h2>
-    <p class="sub">Press Enter on a character row to open the list. Arrows scroll, Enter confirms the choice, Escape cancels. After a choice the list closes.</p>
+    <p class="sub start-hint">Press Enter on a character row to open the list. Arrows scroll, Enter confirms the choice, Escape cancels. After a choice the list closes.</p>
 
     <p>
       <button type="button" id="char-toggle" aria-expanded="false" aria-controls="char-list">
@@ -45,6 +45,7 @@
     </fieldset>
 
     <p id="char-info" class="info" role="status" aria-live="polite"></p>
+    <div id="visual-start" class="visual-start" hidden></div>
 
     <fieldset class="opts player-count" tabindex="0">
       <legend>Player selection at the table</legend>
@@ -176,13 +177,13 @@
     </ul>
   </section>
 
-  <script src="pages-nav.js?v=my8b6jdd"></script>
+  <script src="pages-nav.js?v=my8bffao"></script>
 <p id="announce" role="status" aria-live="polite" aria-atomic="true" class="visually-hidden"></p>
 </main>
 
 <noscript><p>JavaScript is required to play.</p></noscript>
 
-<script src="bundle-en.js?v=my8b6jdd"></script>
-<script src="app-en.js?v=my8b6jdd"></script>
+<script src="bundle-en.js?v=my8bffao"></script>
+<script src="app-en.js?v=my8bffao"></script>
 </body>
 </html>

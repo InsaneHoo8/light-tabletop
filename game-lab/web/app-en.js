@@ -84,6 +84,7 @@
     visualCenter: document.getElementById('visual-center'),
     visualSeats: document.getElementById('visual-seats'),
     visualHand: document.getElementById('visual-hand'),
+    visualStart: document.getElementById('visual-start'),
     legendToggle: document.getElementById('legend-toggle'),
     legendPanel: document.getElementById('legend-panel')
   };
@@ -344,6 +345,78 @@
     el.charList.hidden = true;
     updateToggleText();
     el.charInfo.textContent = fullLine(D.CHARACTERS[0]);
+  }
+
+  function visualCharacterRole(c) {
+    var role = c.full || '';
+    if (c.name && role.slice(-c.name.length) === c.name) {
+      role = role.slice(0, -c.name.length).trim();
+    }
+    return role;
+  }
+
+  function renderVisualCharacters() {
+    if (!el.visualStart || !visualMode) return;
+    el.visualStart.innerHTML = '';
+    var worldOrder = [];
+    D.CHARACTERS.forEach(function (c) {
+      if (worldOrder.indexOf(c.world) < 0) worldOrder.push(c.world);
+    });
+    var html = '';
+    worldOrder.forEach(function (world) {
+      var list = [];
+      D.CHARACTERS.forEach(function (c, i) {
+        if (c.world === world) list.push({ c: c, i: i });
+      });
+      html += '<section class="world-group"><h3 class="world-title">' + escapeHtml(D.WORLDS[world]) + '</h3><div class="world-cards">';
+      list.forEach(function (item) {
+        var c = item.c;
+        var selected = chosenIndex === item.i;
+        html += '<button type="button" class="visual-char-card world-' + c.world + (selected ? ' selected' : '') + '" data-char-index="' + item.i + '" aria-pressed="' + (selected ? 'true' : 'false') + '">' +
+          '<span class="visual-char-head"><span class="visual-char-avatar">' + escapeHtml(c.name.charAt(0)) + '</span>' +
+          '<span class="visual-char-titles"><span class="visual-char-name">' + escapeHtml(c.name) + '</span>' +
+          '<span class="visual-char-role">' + escapeHtml(visualCharacterRole(c)) + '</span></span></span>' +
+          '<span class="visual-char-stats"><span>❤ ' + c.hp + '</span><span>💥 ' + c.dmg + '</span><span>🧠 ' + c.mental + '</span><span>⚡ ' + c.mana + '</span><span>🃏 ' + c.handLimit + '</span><span>🛡 ' + (c.shieldCap || 5) + '</span></span>' +
+          '<span class="visual-char-passive">' + escapeHtml(c.passive) + '</span>' +
+          '</button>';
+      });
+      html += '</div></section>';
+    });
+
+    var randomSelected = chosenIndex === RANDOM_INDEX;
+    var randomTitle = 'Random character';
+    html += '<section class="world-group random-group"><div class="world-cards">' +
+      '<button type="button" class="visual-char-card random' + (randomSelected ? ' selected' : '') + '" data-char-index="' + RANDOM_INDEX + '" aria-pressed="' + (randomSelected ? 'true' : 'false') + '">' +
+      '<span class="visual-char-head"><span class="visual-char-avatar">🎲</span>' +
+      '<span class="visual-char-titles"><span class="visual-char-name">' + randomTitle + '</span>' +
+      '<span class="visual-char-role">' + escapeHtml('The hero will be chosen when the battle starts.') + '</span></span></span>' +
+      '</button></section>';
+
+    el.visualStart.innerHTML = html;
+    Array.prototype.forEach.call(el.visualStart.querySelectorAll('.visual-char-card'), function (btn) {
+      btn.addEventListener('click', function () {
+        chooseVisualCharacter(Number(btn.getAttribute('data-char-index')));
+      });
+    });
+  }
+
+  function chooseVisualCharacter(index) {
+    if (index !== RANDOM_INDEX && !D.CHARACTERS[index]) return;
+    chosenIndex = index;
+    candidateIndex = index;
+    markCandidate();
+    updateToggleText();
+    if (chosenIndex === RANDOM_INDEX) {
+      el.charInfo.textContent = RANDOM_DESC;
+    } else {
+      el.charInfo.textContent = fullLine(D.CHARACTERS[chosenIndex]);
+    }
+    renderVisualCharacters();
+    if (chosenIndex === RANDOM_INDEX) {
+      say('Random character selected. The hero will be determined when the battle starts.');
+    } else {
+      say('Selected ' + D.CHARACTERS[chosenIndex].full + '. ' + D.CHARACTERS[chosenIndex].passive);
+    }
   }
 
   function selectedIndex() {
@@ -709,6 +782,10 @@
     if (el.versionBlind) el.versionBlind.setAttribute('aria-pressed', visualMode ? 'false' : 'true');
     if (el.visualBoard) el.visualBoard.hidden = !visualMode;
     if (el.visualHand) el.visualHand.hidden = !visualMode;
+    if (el.visualStart) {
+      el.visualStart.hidden = !visualMode;
+      if (visualMode) renderVisualCharacters();
+    }
     if (!visualMode) closeLegend();
   }
 

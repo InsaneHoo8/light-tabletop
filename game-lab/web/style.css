@@ -757,6 +757,36 @@ body.visual-mode #log {
   font-size: 0.7rem;
 }
 
+.seat-passive {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: -0.16rem 0 0.3rem;
+  padding: 0.08rem 0.38rem;
+  border: 1px solid #d9b24e;
+  border-radius: 999px;
+  background: #2a2415;
+  color: #ffe7a8;
+  font-size: 0.58rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  line-height: 1.25;
+  cursor: pointer;
+}
+
+.seat-passive[aria-expanded="true"] {
+  border-color: #7dff9a;
+  background: #1c3828;
+  color: #baffc9;
+}
+
+.visual-passive-text {
+  margin: 0.2rem 0 0;
+  color: #dbe7df;
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+
 .seat-stats {
   display: flex;
   flex-wrap: wrap;

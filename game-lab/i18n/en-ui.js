@@ -413,6 +413,8 @@ export default {
   'Сброс артефактов: ': 'Artifact discard: ',
   '✓ ВЫБРАН': '✓ SELECTED',
   'Пассивная способность: ': 'Passive ability: ',
+  'Пассивная способность': 'Passive ability',
+  'П.С.': 'P.A.',
   'Герой выберется при начале боя.': 'The hero will be chosen when the battle starts.',
   'раскрыть способности': 'reveal abilities',
   'раскрыть артефакты': 'reveal artifacts',

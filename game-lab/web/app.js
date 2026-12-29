@@ -26,6 +26,7 @@
   var visualMode = false;   /* визуальный режим для зрячих */
   var visualTargetMode = null;  /* выбор цели атаки курсором на столе */
   var visualHandOpen = null;    /* какая компактная колода раскрыта */
+  var visualPassiveSeat = null; /* чья пассивная способность раскрыта */
   var settingsOpen = false;     /* визуальные настройки перед боем */
   var settingsDraft = null;     /* ещё не подтверждённые значения */
   var hotkeysOpen = false;      /* меню горячих клавиш */
@@ -95,6 +96,7 @@
     visualHand: document.getElementById('visual-hand'),
     visualStart: document.getElementById('visual-start'),
     visualBoardAnnounce: document.getElementById('visual-board-announce'),
+    visualPassive: document.getElementById('visual-passive'),
     visualSettings: document.getElementById('visual-settings'),
     visualHotkeys: document.getElementById('visual-hotkeys'),
     hotkeysToggle: document.getElementById('hotkeys-toggle'),
@@ -226,6 +228,7 @@
     picks = [];
     visualTargetMode = null;
     visualHandOpen = null;
+    visualPassiveSeat = null;
 
     /* повторяем сбор руки: боты выбирают сами, ваши выборы берём из сохранения */
     var pickGuard = 0;
@@ -639,12 +642,18 @@
   /* ---------- сбор руки ---------- */
   var drafting = false;
 
+  function characterDefById(id) {
+    for (var ci = 0; ci < D.CHARACTERS.length; ci++) {
+      if (D.CHARACTERS[ci].id === id) return D.CHARACTERS[ci];
+    }
+    return null;
+  }
+
   function currentCharacterDef() {
     if (state && state.players && state.players[human]) {
       var cid = state.players[human].charId;
-      for (var ci = 0; ci < D.CHARACTERS.length; ci++) {
-        if (D.CHARACTERS[ci].id === cid) return D.CHARACTERS[ci];
-      }
+      var found = characterDefById(cid);
+      if (found) return found;
     }
     if (chosenIndex === RANDOM_INDEX) return null;
     return D.CHARACTERS[chosenIndex] || null;
@@ -677,6 +686,7 @@
     drafting = true;
     visualTargetMode = null;
     visualHandOpen = null;
+    visualPassiveSeat = null;
     closeLegend();
     showMyCharacter();
     el.start.hidden = true;
@@ -962,6 +972,7 @@
     if (visualMode) renderVisualCharacters();
     syncVisualStartUI();
     updateVisualTableAnnouncement();
+    renderVisualPassive();
     if (!visualMode) closeLegend();
   }
 
@@ -981,6 +992,7 @@
     visualMode = !!on;
     visualTargetMode = null;
     visualHandOpen = null;
+    visualPassiveSeat = null;
     if (!visualMode) {
       settingsOpen = false;
       settingsDraft = null;
@@ -1118,17 +1130,71 @@
     }
   }
 
+  function renderVisualPassive() {
+    if (!el.visualPassive) return;
+    Array.prototype.forEach.call(el.visualSeats.querySelectorAll('.seat-passive'), function (btn) {
+      btn.setAttribute('aria-expanded', Number(btn.getAttribute('data-seat')) === visualPassiveSeat ? 'true' : 'false');
+    });
+    if (!visualMode || visualPassiveSeat === null || !state || !state.players[visualPassiveSeat]) {
+      el.visualPassive.hidden = true;
+      el.visualPassive.innerHTML = '';
+      return;
+    }
+    var q = state.players[visualPassiveSeat];
+    var def = characterDefById(q.charId);
+    if (!def) {
+      el.visualPassive.hidden = true;
+      el.visualPassive.innerHTML = '';
+      return;
+    }
+    el.visualPassive.hidden = false;
+    var passiveCloseLabel = 'Закрыть';
+    el.visualPassive.innerHTML =
+      '<div class="hand-panel-head"><h4>' + escapeHtml('Пассивная способность: ' + q.name) + '</h4>' +
+      '<button type="button" class="hand-close" id="visual-passive-close">' + passiveCloseLabel + '</button></div>' +
+      '<p class="visual-passive-text">' + escapeHtml(def.passive) + '</p>';
+    var closeBtn = document.getElementById('visual-passive-close');
+    if (closeBtn) closeBtn.addEventListener('click', closeVisualPassive);
+  }
+
+  function openVisualPassive(idx) {
+    if (!visualMode || !state) return;
+    var q = state.players[idx];
+    var def = q ? characterDefById(q.charId) : null;
+    if (!def) return;
+    if (visualPassiveSeat === idx) {
+      closeVisualPassive();
+      return;
+    }
+    visualPassiveSeat = idx;
+    renderVisualPassive();
+    say('Пассивная способность: ' + q.name + '. ' + def.passive);
+    var closeBtn = document.getElementById('visual-passive-close');
+    if (closeBtn) closeBtn.focus({ preventScroll: true });
+  }
+
+  function closeVisualPassive() {
+    if (visualPassiveSeat === null) return;
+    var idx = visualPassiveSeat;
+    visualPassiveSeat = null;
+    renderVisualPassive();
+    var btn = el.visualSeats ? el.visualSeats.querySelector('.seat-passive[data-seat="' + idx + '"]') : null;
+    if (btn) btn.focus({ preventScroll: true });
+  }
+
   function renderVisualBoard() {
     if (!el.visualBoard) return;
     el.visualBoard.hidden = !visualMode;
     if (!visualMode) {
       updateVisualTableAnnouncement();
+      renderVisualPassive();
       return;
     }
     if (!state) {
       el.visualSeats.innerHTML = '';
       el.visualCenter.innerHTML = '';
       updateVisualTableAnnouncement();
+      renderVisualPassive();
       return;
     }
 
@@ -1190,11 +1256,14 @@
       if (q.idx === human) badge += '<span class="seat-badge you-badge">' + visualYou + '</span>';
       if (q.idx === state.turn && q.alive) badge += '<span class="seat-badge turn-badge">' + visualTurn + '</span>';
       var abilityCount = q.abilities.filter(function (x) { return !x.stolen; }).length;
+      var passiveDef = characterDefById(q.charId);
+      var passiveLabel = 'Пассивная способность: ' + q.name + (passiveDef ? '. ' + passiveDef.passive : '');
       var myPiles = q.idx === human;
       var abilityOff = !myPiles || abilityCount === 0;
       var artifactOff = !myPiles || q.hand.length === 0;
       var abilityKey = myPiles ? '<span class="mini-key">A</span>' : '';
       var artifactKey = myPiles ? '<span class="mini-key">D</span>' : '';
+      var passiveButtonLabel = 'П.С.';
       html += '<div class="' + classes.join(' ') + '" role="group" aria-label="' + escapeHtml(visualSeatLabel(q)) + '" data-seat="' + q.idx + '" style="--x:' + x.toFixed(2) + '%;--y:' + y.toFixed(2) + '%">' +
         '<div class="seat-piles">' +
           '<button type="button" class="mini-pile ability-pile" data-pile="abilities" data-seat="' + q.idx + '"' + (abilityOff ? ' disabled' : '') + '>' +
@@ -1206,6 +1275,7 @@
         '</div>' +
         '<div class="seat-head"><span class="seat-name">' + escapeHtml(q.name) + '</span>' + badge + '</div>' +
         '<div class="seat-world">' + escapeHtml(D.WORLDS[q.world]) + '</div>' +
+        '<button type="button" class="seat-passive" data-seat="' + q.idx + '" aria-label="' + escapeHtml(passiveLabel) + '" aria-controls="visual-passive" aria-expanded="' + (visualPassiveSeat === q.idx ? 'true' : 'false') + '" title="' + escapeHtml(passiveLabel) + '">' + passiveButtonLabel + '</button>' +
         '<div class="seat-stats"><span>❤ ' + q.hp + '</span><span>🧠 ' + q.mental + '</span><span>⚡ ' + q.mana + '</span><span>🛡️ ' + q.shield + '</span><span>💥 ' + q.dmg + '</span></div>' +
         '<div class="seat-hpbar"><span style="width:' + hpPct + '%"></span></div>' +
         '<div class="seat-status">' + statusHtml + '</div>' +
@@ -1222,13 +1292,21 @@
         if (kind) toggleVisualHand(kind);
       });
     });
+    Array.prototype.forEach.call(el.visualSeats.querySelectorAll('.seat-passive'), function (btn) {
+      btn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        openVisualPassive(Number(btn.getAttribute('data-seat')));
+      });
+    });
     Array.prototype.forEach.call(el.visualSeats.querySelectorAll('.seat.targetable'), function (seat) {
       seat.addEventListener('click', function (e) {
         if (e.target.closest && e.target.closest('.mini-pile')) return;
+        if (e.target.closest && e.target.closest('.seat-passive')) return;
         selectVisualTarget(Number(seat.getAttribute('data-seat')));
       });
     });
     updateVisualTableAnnouncement();
+    renderVisualPassive();
   }
 
   function renderVisualHand() {
@@ -2199,6 +2277,7 @@
     clearTimeout(botTimer);
     visualTargetMode = null;
     visualHandOpen = null;
+    visualPassiveSeat = null;
     closeLegend();
     step = null;
     drafting = false;
@@ -2626,6 +2705,11 @@
       if (visualTargetMode) {
         e.preventDefault();
         cancelVisualTargeting();
+        return;
+      }
+      if (visualPassiveSeat !== null && !step) {
+        e.preventDefault();
+        closeVisualPassive();
         return;
       }
       if (visualHandOpen && !step) {

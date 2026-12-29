@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Война за Сосиску — браузерная игра</title>
-<link rel="stylesheet" href="style.css?v=my99jo0k">
+<link rel="stylesheet" href="style.css?v=my9c1abj">
 </head>
 <body>
 <header>
@@ -165,7 +165,7 @@
     <p id="prompt" aria-live="polite" tabindex="0"></p>
     <div id="options" class="options"></div>
 
-    <div id="visual-board" class="visual-board" hidden>
+    <div id="visual-board" class="visual-board" role="region" aria-label="Стол" hidden>
       <div class="visual-toolbar">
         <button type="button" id="legend-toggle" class="legend-toggle" aria-expanded="false" aria-controls="legend-panel">Легенда</button>
       </div>
@@ -193,6 +193,7 @@
       </div>
     </div>
     <div id="visual-hand" class="visual-hand"></div>
+    <p id="visual-board-announce" role="status" aria-live="polite" aria-atomic="true" class="visually-hidden"></p>
 
     <h3>Стол</h3>
     <p>Под каждым бойцом — строка его состояний: усиления, запреты, метки и пропуски.</p>
@@ -251,13 +252,13 @@
     </ul>
   </section>
 
-  <script src="pages-nav.js?v=my99jo0k"></script>
+  <script src="pages-nav.js?v=my9c1abj"></script>
 <p id="announce" role="status" aria-live="polite" aria-atomic="true" class="visually-hidden"></p>
 </main>
 
 <noscript><p>Для игры нужен JavaScript.</p></noscript>
 
-<script src="bundle.js?v=my99jo0k"></script>
-<script src="app.js?v=my99jo0k"></script>
+<script src="bundle.js?v=my9c1abj"></script>
+<script src="app.js?v=my9c1abj"></script>
 </body>
 </html>

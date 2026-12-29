@@ -27,6 +27,8 @@
   var settingsDraft = null;     
   var hotkeysOpen = false;      
   var startLegendOpen = false;  
+  var lastVisualTableSummary = '';
+  var visualTableAnnounceTimer = null;
   try {
     visualMode = new URLSearchParams(location.search).get('view') === 'visual';
   } catch (e) { visualMode = /[?&]view=visual(?:&|$)/.test(location.search); }
@@ -89,6 +91,7 @@
     visualSeats: document.getElementById('visual-seats'),
     visualHand: document.getElementById('visual-hand'),
     visualStart: document.getElementById('visual-start'),
+    visualBoardAnnounce: document.getElementById('visual-board-announce'),
     visualSettings: document.getElementById('visual-settings'),
     visualHotkeys: document.getElementById('visual-hotkeys'),
     hotkeysToggle: document.getElementById('hotkeys-toggle'),
@@ -915,6 +918,7 @@
     if (el.visualHand) el.visualHand.hidden = !visualMode;
     if (visualMode) renderVisualCharacters();
     syncVisualStartUI();
+    updateVisualTableAnnouncement();
     if (!visualMode) closeLegend();
   }
 
@@ -1022,13 +1026,66 @@
     }
   }
 
+  function visualSeatLabel(q) {
+    var abilityCount = q.abilities.filter(function (x) { return !x.stolen; }).length;
+    var statuses = statusItems(q).map(function (s) { return s.text; }).join(', ');
+    return q.name + (q.idx === human ? ' (you)' : '') + '. ' + D.WORLDS[q.world] + '. ' +
+      'Health ' + q.hp + ' of ' + q.maxHp + '. ' +
+      'Mental ' + q.mental + ' of ' + q.maxMental + '. ' +
+      'Energy ' + q.mana + ' of ' + q.maxMana + '. ' +
+      'Shield ' + q.shield + '. ' +
+      'Damage ' + q.dmg + '. ' +
+      'Abilities in hand: ' + abilityCount + '. ' +
+      'Artifacts in hand' + ': ' + q.hand.length + '. ' +
+      'States: ' + statuses + '.';
+  }
+
+  function visualTableSummary() {
+    if (!state) return '';
+    var parts = [];
+    parts.push('Table.');
+    parts.push('Round ' + state.round + '.');
+    if (E.isOver(state)) parts.push('The fight is over.');
+    else if (state.phase === 'pick') parts.push('Hand draft.');
+    else parts.push(state.turn === human ? 'Your turn' + '.' : 'Turn: ' + state.players[state.turn].name + '.');
+    parts.push('Artifact deck: ' + state.deck.length + '.');
+    parts.push('Artifact discard: ' + (state.oldDiscard.length + state.newDiscard.length) + '.');
+    var own = state.players[human];
+    if (own) {
+      parts.push('Fresh pool' + ': ' + own.pool.length + '.');
+      parts.push('Old discard' + ': ' + own.oldDiscard.length + '.');
+      parts.push('New discard' + ': ' + own.newDiscard.length + '.');
+    }
+    state.players.forEach(function (q) { parts.push(visualSeatLabel(q)); });
+    return parts.join(' ');
+  }
+
+  function updateVisualTableAnnouncement() {
+    if (!el.visualBoardAnnounce) return;
+    var text = visualMode && state ? visualTableSummary() : '';
+    if (text === lastVisualTableSummary) return;
+    lastVisualTableSummary = text;
+    if (visualTableAnnounceTimer) clearTimeout(visualTableAnnounceTimer);
+    visualTableAnnounceTimer = null;
+    el.visualBoardAnnounce.textContent = '';
+    if (text) {
+      visualTableAnnounceTimer = setTimeout(function () {
+        if (visualMode) el.visualBoardAnnounce.textContent = text;
+      }, 60);
+    }
+  }
+
   function renderVisualBoard() {
     if (!el.visualBoard) return;
     el.visualBoard.hidden = !visualMode;
-    if (!visualMode) return;
+    if (!visualMode) {
+      updateVisualTableAnnouncement();
+      return;
+    }
     if (!state) {
       el.visualSeats.innerHTML = '';
       el.visualCenter.innerHTML = '';
+      updateVisualTableAnnouncement();
       return;
     }
 
@@ -1095,7 +1152,7 @@
       var artifactOff = !myPiles || q.hand.length === 0;
       var abilityKey = myPiles ? '<span class="mini-key">A</span>' : '';
       var artifactKey = myPiles ? '<span class="mini-key">D</span>' : '';
-      html += '<div class="' + classes.join(' ') + '" data-seat="' + q.idx + '" style="--x:' + x.toFixed(2) + '%;--y:' + y.toFixed(2) + '%">' +
+      html += '<div class="' + classes.join(' ') + '" role="group" aria-label="' + escapeHtml(visualSeatLabel(q)) + '" data-seat="' + q.idx + '" style="--x:' + x.toFixed(2) + '%;--y:' + y.toFixed(2) + '%">' +
         '<div class="seat-piles">' +
           '<button type="button" class="mini-pile ability-pile" data-pile="abilities" data-seat="' + q.idx + '"' + (abilityOff ? ' disabled' : '') + '>' +
             '<span class="mini-deck ability-deck"><span class="mini-deck-icon">🃏</span></span><span class="mini-count">' + abilityCount + '</span>' + abilityKey +
@@ -1128,6 +1185,7 @@
         selectVisualTarget(Number(seat.getAttribute('data-seat')));
       });
     });
+    updateVisualTableAnnouncement();
   }
 
   function renderVisualHand() {

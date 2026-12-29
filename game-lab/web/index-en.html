@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>War for the Sausage</title>
-<link rel="stylesheet" href="style.css?v=my99jo4s">
+<link rel="stylesheet" href="style.css?v=my9c1afp">
 </head>
 <body>
 <header>
@@ -165,7 +165,7 @@
     <p id="prompt" aria-live="polite" tabindex="0"></p>
     <div id="options" class="options"></div>
 
-    <div id="visual-board" class="visual-board" hidden>
+    <div id="visual-board" class="visual-board" role="region" aria-label="Table" hidden>
       <div class="visual-toolbar">
         <button type="button" id="legend-toggle" class="legend-toggle" aria-expanded="false" aria-controls="legend-panel">Legend</button>
       </div>
@@ -193,6 +193,7 @@
       </div>
     </div>
     <div id="visual-hand" class="visual-hand"></div>
+    <p id="visual-board-announce" role="status" aria-live="polite" aria-atomic="true" class="visually-hidden"></p>
 
     <h3>Table</h3>
     <p>Under each fighter is a row with their states: buffs, bans, marks and skips.</p>
@@ -251,13 +252,13 @@
     </ul>
   </section>
 
-  <script src="pages-nav.js?v=my99jo4s"></script>
+  <script src="pages-nav.js?v=my9c1afp"></script>
 <p id="announce" role="status" aria-live="polite" aria-atomic="true" class="visually-hidden"></p>
 </main>
 
 <noscript><p>JavaScript is required to play.</p></noscript>
 
-<script src="bundle-en.js?v=my99jo4s"></script>
-<script src="app-en.js?v=my99jo4s"></script>
+<script src="bundle-en.js?v=my9c1afp"></script>
+<script src="app-en.js?v=my9c1afp"></script>
 </body>
 </html>

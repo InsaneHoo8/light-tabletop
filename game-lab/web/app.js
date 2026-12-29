@@ -30,6 +30,8 @@
   var settingsDraft = null;     /* ещё не подтверждённые значения */
   var hotkeysOpen = false;      /* меню горячих клавиш */
   var startLegendOpen = false;  /* легенда в главном меню */
+  var lastVisualTableSummary = '';
+  var visualTableAnnounceTimer = null;
   try {
     visualMode = new URLSearchParams(location.search).get('view') === 'visual';
   } catch (e) { visualMode = /[?&]view=visual(?:&|$)/.test(location.search); }
@@ -92,6 +94,7 @@
     visualSeats: document.getElementById('visual-seats'),
     visualHand: document.getElementById('visual-hand'),
     visualStart: document.getElementById('visual-start'),
+    visualBoardAnnounce: document.getElementById('visual-board-announce'),
     visualSettings: document.getElementById('visual-settings'),
     visualHotkeys: document.getElementById('visual-hotkeys'),
     hotkeysToggle: document.getElementById('hotkeys-toggle'),
@@ -958,6 +961,7 @@
     if (el.visualHand) el.visualHand.hidden = !visualMode;
     if (visualMode) renderVisualCharacters();
     syncVisualStartUI();
+    updateVisualTableAnnouncement();
     if (!visualMode) closeLegend();
   }
 
@@ -1065,13 +1069,66 @@
     }
   }
 
+  function visualSeatLabel(q) {
+    var abilityCount = q.abilities.filter(function (x) { return !x.stolen; }).length;
+    var statuses = statusItems(q).map(function (s) { return s.text; }).join(', ');
+    return q.name + (q.idx === human ? ' (вы)' : '') + '. ' + D.WORLDS[q.world] + '. ' +
+      'Здоровье ' + q.hp + ' из ' + q.maxHp + '. ' +
+      'Менталка ' + q.mental + ' из ' + q.maxMental + '. ' +
+      'Энергия ' + q.mana + ' из ' + q.maxMana + '. ' +
+      'Щит ' + q.shield + '. ' +
+      'Урон ' + q.dmg + '. ' +
+      'Способностей в руке: ' + abilityCount + '. ' +
+      'Артефактов в руке' + ': ' + q.hand.length + '. ' +
+      'Состояния: ' + statuses + '.';
+  }
+
+  function visualTableSummary() {
+    if (!state) return '';
+    var parts = [];
+    parts.push('Стол.');
+    parts.push('Круг ' + state.round + '.');
+    if (E.isOver(state)) parts.push('Бой окончен.');
+    else if (state.phase === 'pick') parts.push('Сбор руки.');
+    else parts.push(state.turn === human ? 'Ваш ход' + '.' : 'Ходит ' + state.players[state.turn].name + '.');
+    parts.push('Колода артефактов: ' + state.deck.length + '.');
+    parts.push('Сброс артефактов: ' + (state.oldDiscard.length + state.newDiscard.length) + '.');
+    var own = state.players[human];
+    if (own) {
+      parts.push('Свежий пул' + ': ' + own.pool.length + '.');
+      parts.push('Старый сброс' + ': ' + own.oldDiscard.length + '.');
+      parts.push('Новый сброс' + ': ' + own.newDiscard.length + '.');
+    }
+    state.players.forEach(function (q) { parts.push(visualSeatLabel(q)); });
+    return parts.join(' ');
+  }
+
+  function updateVisualTableAnnouncement() {
+    if (!el.visualBoardAnnounce) return;
+    var text = visualMode && state ? visualTableSummary() : '';
+    if (text === lastVisualTableSummary) return;
+    lastVisualTableSummary = text;
+    if (visualTableAnnounceTimer) clearTimeout(visualTableAnnounceTimer);
+    visualTableAnnounceTimer = null;
+    el.visualBoardAnnounce.textContent = '';
+    if (text) {
+      visualTableAnnounceTimer = setTimeout(function () {
+        if (visualMode) el.visualBoardAnnounce.textContent = text;
+      }, 60);
+    }
+  }
+
   function renderVisualBoard() {
     if (!el.visualBoard) return;
     el.visualBoard.hidden = !visualMode;
-    if (!visualMode) return;
+    if (!visualMode) {
+      updateVisualTableAnnouncement();
+      return;
+    }
     if (!state) {
       el.visualSeats.innerHTML = '';
       el.visualCenter.innerHTML = '';
+      updateVisualTableAnnouncement();
       return;
     }
 
@@ -1138,7 +1195,7 @@
       var artifactOff = !myPiles || q.hand.length === 0;
       var abilityKey = myPiles ? '<span class="mini-key">A</span>' : '';
       var artifactKey = myPiles ? '<span class="mini-key">D</span>' : '';
-      html += '<div class="' + classes.join(' ') + '" data-seat="' + q.idx + '" style="--x:' + x.toFixed(2) + '%;--y:' + y.toFixed(2) + '%">' +
+      html += '<div class="' + classes.join(' ') + '" role="group" aria-label="' + escapeHtml(visualSeatLabel(q)) + '" data-seat="' + q.idx + '" style="--x:' + x.toFixed(2) + '%;--y:' + y.toFixed(2) + '%">' +
         '<div class="seat-piles">' +
           '<button type="button" class="mini-pile ability-pile" data-pile="abilities" data-seat="' + q.idx + '"' + (abilityOff ? ' disabled' : '') + '>' +
             '<span class="mini-deck ability-deck"><span class="mini-deck-icon">🃏</span></span><span class="mini-count">' + abilityCount + '</span>' + abilityKey +
@@ -1171,6 +1228,7 @@
         selectVisualTarget(Number(seat.getAttribute('data-seat')));
       });
     });
+    updateVisualTableAnnouncement();
   }
 
   function renderVisualHand() {

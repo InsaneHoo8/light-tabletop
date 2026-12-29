@@ -28,6 +28,7 @@
   var visualHandOpen = null;    /* какая компактная колода раскрыта */
   var settingsOpen = false;     /* визуальные настройки перед боем */
   var settingsDraft = null;     /* ещё не подтверждённые значения */
+  var hotkeysOpen = false;      /* меню горячих клавиш */
   try {
     visualMode = new URLSearchParams(location.search).get('view') === 'visual';
   } catch (e) { visualMode = /[?&]view=visual(?:&|$)/.test(location.search); }
@@ -91,6 +92,9 @@
     visualHand: document.getElementById('visual-hand'),
     visualStart: document.getElementById('visual-start'),
     visualSettings: document.getElementById('visual-settings'),
+    visualHotkeys: document.getElementById('visual-hotkeys'),
+    hotkeysToggle: document.getElementById('hotkeys-toggle'),
+    hotkeysClose: document.getElementById('hotkeys-close'),
     settingsToggle: document.getElementById('settings-toggle'),
     settingsConfirm: document.getElementById('settings-confirm'),
     settingsCancel: document.getElementById('settings-cancel'),
@@ -495,18 +499,22 @@
   }
 
   function syncVisualStartUI() {
-    if (document.body) document.body.classList.toggle('settings-open', !!settingsOpen);
-    if (el.visualStart) el.visualStart.hidden = !visualMode || settingsOpen;
+    var panelOpen = settingsOpen || hotkeysOpen;
+    if (document.body) document.body.classList.toggle('start-panel-open', !!panelOpen);
+    if (el.visualStart) el.visualStart.hidden = !visualMode || panelOpen;
     if (el.visualSettings) el.visualSettings.hidden = !visualMode || !settingsOpen;
-    if (el.settingsToggle) el.settingsToggle.hidden = !visualMode || settingsOpen;
-    if (el.startButton) el.startButton.disabled = settingsOpen;
+    if (el.visualHotkeys) el.visualHotkeys.hidden = !visualMode || !hotkeysOpen;
+    if (el.settingsToggle) el.settingsToggle.hidden = !visualMode || panelOpen;
+    if (el.hotkeysToggle) el.hotkeysToggle.hidden = !visualMode || panelOpen;
+    if (el.startButton) el.startButton.disabled = panelOpen;
     var resumeButton = document.getElementById('resume-button');
-    if (resumeButton) resumeButton.disabled = settingsOpen;
+    if (resumeButton) resumeButton.disabled = panelOpen;
     if (settingsOpen) applySettingsControls();
   }
 
   function openSettings() {
     if (!visualMode || !el.visualSettings) return;
+    hotkeysOpen = false;
     settingsDraft = { autoBots: autoBots, soundOn: soundOn, playerCount: selectedPlayerCount() };
     settingsOpen = true;
     syncVisualStartUI();
@@ -538,6 +546,24 @@
     settingsDraft = null;
     syncVisualStartUI();
     if (el.settingsToggle && visualMode) el.settingsToggle.focus();
+  }
+
+  function openHotkeys() {
+    if (!visualMode || !el.visualHotkeys) return;
+    if (settingsOpen) {
+      settingsOpen = false;
+      settingsDraft = null;
+    }
+    hotkeysOpen = true;
+    syncVisualStartUI();
+    if (el.hotkeysClose) el.hotkeysClose.focus();
+  }
+
+  function closeHotkeys() {
+    if (!hotkeysOpen) return;
+    hotkeysOpen = false;
+    syncVisualStartUI();
+    if (el.hotkeysToggle && visualMode) el.hotkeysToggle.focus();
   }
 
   function selectedIndex() {
@@ -927,6 +953,7 @@
     if (!visualMode) {
       settingsOpen = false;
       settingsDraft = null;
+      hotkeysOpen = false;
     }
     applyVisualMode();
     try {
@@ -2327,6 +2354,15 @@
       return;
     }
 
+    if (hotkeysOpen) {
+      if (pressed === 'enter' || pressed === 'escape') {
+        e.preventDefault();
+        closeHotkeys();
+        return;
+      }
+      return;
+    }
+
     if (pressed === 'arrowup' || pressed === 'arrowdown') {
       var delta = pressed === 'arrowdown' ? 1 : -1;
       if (!state || E.isOver(state)) {
@@ -2479,6 +2515,8 @@
     el.versionBlind.addEventListener('click', function () { setVisualMode(false); });
   }
   if (el.settingsToggle) el.settingsToggle.addEventListener('click', openSettings);
+  if (el.hotkeysToggle) el.hotkeysToggle.addEventListener('click', openHotkeys);
+  if (el.hotkeysClose) el.hotkeysClose.addEventListener('click', closeHotkeys);
   if (el.settingsConfirm) el.settingsConfirm.addEventListener('click', function () { closeSettings(true); });
   if (el.settingsCancel) el.settingsCancel.addEventListener('click', function () { closeSettings(false); });
   if (el.visualAutoBots) el.visualAutoBots.addEventListener('change', updateSettingsDraft);

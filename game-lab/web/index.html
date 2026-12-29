@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Война за Сосиску — браузерная игра</title>
-<link rel="stylesheet" href="style.css?v=my8cmy7r">
+<link rel="stylesheet" href="style.css?v=my8ksdr9">
 </head>
 <body>
 <header>
@@ -32,7 +32,10 @@
   <section id="start" aria-labelledby="start-h">
     <div class="start-head">
       <h2 id="start-h">Выбор персонажа</h2>
-      <button type="button" id="settings-toggle" class="settings-toggle" hidden>Настройки</button>
+      <div class="start-tools">
+        <button type="button" id="settings-toggle" class="settings-toggle" hidden>Настройки</button>
+        <button type="button" id="hotkeys-toggle" class="settings-toggle" hidden>Горячие клавиши</button>
+      </div>
     </div>
     <p class="sub start-hint">Нажмите Enter на строке с персонажем — откроется список. Стрелки листают, Enter закрепляет выбор, Escape отменяет. После выбора список закрывается.</p>
 
@@ -71,6 +74,28 @@
       <div class="settings-buttons">
         <button type="button" id="settings-confirm">Подтвердить</button>
         <button type="button" id="settings-cancel">Отменить</button>
+      </div>
+    </div>
+    <div id="visual-hotkeys" class="visual-hotkeys" hidden>
+      <h3>Горячие клавиши</h3>
+      <div class="hotkeys-list">
+        <div class="hotkey-row"><kbd>1–6</kbd><span>выбрать действие или вариант</span></div>
+        <div class="hotkey-row"><kbd>↑ / ↓</kbd><span>листать действия и варианты</span></div>
+        <div class="hotkey-row"><kbd>Enter</kbd><span>подтвердить выбор</span></div>
+        <div class="hotkey-row"><kbd>Space</kbd><span>дать ход боту, если автопереход выключен</span></div>
+        <div class="hotkey-row"><kbd>Escape</kbd><span>отменить выбор или закрыть окно</span></div>
+        <div class="hotkey-row"><kbd>S</kbd><span>состояние стола</span></div>
+        <div class="hotkey-row"><kbd>P</kbd><span>ваш персонаж и пассивка</span></div>
+        <div class="hotkey-row"><kbd>Q / W / E</kbd><span>здоровье / менталка / энергия</span></div>
+        <div class="hotkey-row"><kbd>R</kbd><span>повторить последнее сообщение</span></div>
+        <div class="hotkey-row"><kbd>N</kbd><span>вернуться к выбору персонажа</span></div>
+        <div class="hotkey-row"><kbd>C</kbd><span>продолжить сохранённую партию</span></div>
+        <div class="hotkey-row"><kbd>M</kbd><span>звуковые сигналы</span></div>
+        <div class="hotkey-row"><kbd>H</kbd><span>справка</span></div>
+        <div class="hotkey-row"><kbd>A / D</kbd><span>раскрыть способности / артефакты (версия для зрячих)</span></div>
+      </div>
+      <div class="settings-buttons">
+        <button type="button" id="hotkeys-close">Закрыть</button>
       </div>
     </div>
 
@@ -204,13 +229,13 @@
     </ul>
   </section>
 
-  <script src="pages-nav.js?v=my8cmy7r"></script>
+  <script src="pages-nav.js?v=my8ksdr9"></script>
 <p id="announce" role="status" aria-live="polite" aria-atomic="true" class="visually-hidden"></p>
 </main>
 
 <noscript><p>Для игры нужен JavaScript.</p></noscript>
 
-<script src="bundle.js?v=my8cmy7r"></script>
-<script src="app.js?v=my8cmy7r"></script>
+<script src="bundle.js?v=my8ksdr9"></script>
+<script src="app.js?v=my8ksdr9"></script>
 </body>
 </html>

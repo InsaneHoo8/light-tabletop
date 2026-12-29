@@ -1092,6 +1092,7 @@ body.visual-mode .start-head { order: 1; }
 body.visual-mode #start-actions { order: 2; }
 body.visual-mode #visual-start { order: 3; }
 body.visual-mode #visual-settings { order: 4; }
+body.visual-mode #visual-hotkeys { order: 4; }
 
 body.visual-mode #start-actions {
   display: flex;
@@ -1119,6 +1120,14 @@ body.visual-mode #start > fieldset.opts {
   margin-bottom: 0.35rem;
 }
 
+.start-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
 .settings-toggle {
   margin-bottom: 0.35rem;
   padding: 0.35rem 0.75rem;
@@ -1137,7 +1146,52 @@ body.visual-mode #start > fieldset.opts {
   margin-bottom: 0.75rem;
 }
 
-body.visual-mode.settings-open #start-actions {
+.visual-hotkeys {
+  margin: 0.5rem 0 1rem;
+}
+
+.visual-hotkeys h3 {
+  margin: 0 0 0.7rem;
+  color: #f3e4bb;
+  font-size: 1.05rem;
+}
+
+.hotkeys-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 0.45rem;
+  margin-bottom: 0.85rem;
+}
+
+.hotkey-row {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.35rem 0.5rem;
+  border: 1px solid #3f5347;
+  border-radius: 0.55rem;
+  background: rgba(0, 0, 0, 0.22);
+  color: #dce8df;
+  font-size: 0.82rem;
+}
+
+.hotkey-row kbd {
+  flex: 0 0 auto;
+  min-width: 4rem;
+  padding: 0.2rem 0.45rem;
+  border: 1px solid #7d8e99;
+  border-bottom-width: 2px;
+  border-radius: 0.35rem;
+  background: #1b2722;
+  color: #ffe8ad;
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-align: center;
+  white-space: nowrap;
+}
+
+body.visual-mode.start-panel-open #start-actions {
   display: none;
 }
 

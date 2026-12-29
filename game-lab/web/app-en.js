@@ -20,6 +20,10 @@
   var picks = [];          
   var seedUsed = null;
   var charsUsed = null;
+  var visualMode = false;   
+  try {
+    visualMode = new URLSearchParams(location.search).get('view') === 'visual';
+  } catch (e) { visualMode = /[?&]view=visual(?:&|$)/.test(location.search); }
   var SAVE_KEY = 'light-tabletop-save';
   var audioCtx = null;
 
@@ -71,7 +75,12 @@
     poolsBody: document.getElementById('pools-body'),
     poolsMine: document.getElementById('pools-mine'),
     log: document.getElementById('log'),
-    status: document.getElementById('status-line')
+    status: document.getElementById('status-line'),
+    visualToggle: document.getElementById('visual-toggle'),
+    visualBoard: document.getElementById('visual-board'),
+    visualCenter: document.getElementById('visual-center'),
+    visualSeats: document.getElementById('visual-seats'),
+    visualHand: document.getElementById('visual-hand')
   };
 
   
@@ -175,6 +184,7 @@
     saidOver = false;
     el.start.hidden = true;
     el.game.hidden = false;
+    document.body.classList.add('in-game');
     el.log.innerHTML = '';
     say('Game restored. Round ' + state.round + '.');
     render();
@@ -411,6 +421,7 @@
     showMyCharacter();
     el.start.hidden = true;
     el.game.hidden = false;
+    document.body.classList.add('in-game');
     el.log.innerHTML = '';
     saidOver = false;
     render();
@@ -428,10 +439,20 @@
     }
 
     el.turnHeading.textContent = 'Hand draft';
+    if (!visualMode) {
+      el.actions.hidden = false;
+      el.options.hidden = false;
+    }
 
     var owner = E.pickOwner(state);
     if (owner !== human) {
       el.turnInfo.textContent = 'Opponents are choosing abilities.';
+      if (visualMode) {
+        el.actions.hidden = true;
+        el.options.hidden = true;
+        renderVisualBoard();
+        renderVisualHand();
+      }
       E.runBotsPick(state, human);
       setTimeout(renderDraft, 250);
       return;
@@ -468,6 +489,13 @@
 
     var first = el.actions.querySelector('button');
     if (first) first.focus({ preventScroll: true });
+
+    if (visualMode) {
+      el.actions.hidden = true;
+      el.options.hidden = true;
+      renderVisualBoard();
+      renderVisualHand();
+    }
 
     el.turnHeading.textContent = 'Hand draft';
     el.turnInfo.textContent = 'Abilities left to pick: ' + (me.handLimit - me.abilities.length) + '.';
@@ -653,6 +681,227 @@
     });
 
     renderPools();
+    renderVisualBoard();
+    if (visualMode) renderVisualHand();
+  }
+
+  
+
+  function escapeHtml(text) {
+    return String(text).replace(/[&<>"']/g, function (ch) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch];
+    });
+  }
+
+  function applyVisualMode() {
+    if (document.body) document.body.classList.toggle('visual-mode', visualMode);
+    if (el.visualToggle) {
+      el.visualToggle.setAttribute('aria-pressed', visualMode ? 'true' : 'false');
+      el.visualToggle.textContent = visualMode ? 'Screen-reader version' : 'Visual version';
+    }
+    if (el.visualBoard) el.visualBoard.hidden = !visualMode;
+    if (el.visualHand) el.visualHand.hidden = !visualMode;
+  }
+
+  function setVisualMode(on) {
+    visualMode = !!on;
+    applyVisualMode();
+    try {
+      var url = new URL(location.href);
+      if (visualMode) url.searchParams.set('view', 'visual');
+      else url.searchParams.delete('view');
+      history.replaceState(null, '', url.pathname + (url.search ? url.search : '') + url.hash);
+    } catch (e) {  }
+    if (state) {
+      render();
+      if (state.phase === 'pick') renderDraft();
+      else renderActions();
+    }
+  }
+
+  function visualCardCost(ability) {
+    return ability.modes ? Math.min.apply(null, ability.modes.map(function (m) { return m.cost; })) : ability.cost;
+  }
+
+  function visualArtifactCost(p, art) {
+    var price = art.world === p.world ? 0 : art.cost;
+    if (state.freeArtifacts) price = 0;
+    if (p.antiArtifacts) price = Math.max(0, price - 2);
+    if (p.charId === 'omnis' && price > 0) price = Math.max(0, price - 1);
+    if (p.charId === 'hrom' && p.shield > 0 && price > 0) price = Math.max(0, price - 1);
+    return price;
+  }
+
+  function canUseVisualCards() {
+    if (!state || state.phase !== 'main' || !currentTurnMine() || step || hasPendingChoice()) return false;
+    var p = state.players[human];
+    if (p && p.antiChoicePending) return false;
+    if (p && p.tauntDamage > 0 && p.forceAttack !== null && p.forceAttack !== undefined && p.forceAttack >= 0) return false;
+    return true;
+  }
+
+  function renderVisualBoard() {
+    if (!el.visualBoard) return;
+    el.visualBoard.hidden = !visualMode;
+    if (!visualMode) return;
+    if (!state) {
+      el.visualSeats.innerHTML = '';
+      el.visualCenter.innerHTML = '';
+      return;
+    }
+
+    var n = state.players.length;
+    var current = state.players[state.turn];
+    var centerText = '';
+    if (E.isOver(state)) {
+      centerText = 'The fight is over.';
+    } else if (state.phase === 'pick') {
+      centerText = 'Hand draft.';
+    } else {
+      centerText = state.turn === human ? 'Your turn' : 'Turn: ' + current.name;
+    }
+    var roundLabel = 'Round ';
+    var deckLabel = 'Artifact deck: ';
+    var visualYou = 'YOU';
+    var visualTurn = 'turn';
+    var visualDead = 'Out';
+    el.visualCenter.innerHTML =
+      '<div class="table-round">' + roundLabel + state.round + '</div>' +
+      '<div class="table-turn">' + escapeHtml(centerText) + '</div>' +
+      '<div class="table-deck">' + deckLabel + state.deck.length + '</div>';
+
+    var nb = E.neighbors(state, human);
+    var html = '';
+    state.players.forEach(function (q) {
+      var rel = (q.idx - human + n) % n;
+      var angle = (90 - rel * (360 / n)) * Math.PI / 180;
+      var x = 50 + 39 * Math.cos(angle);
+      var y = 50 + 34 * Math.sin(angle);
+      var hpPct = q.maxHp ? Math.max(0, Math.min(100, Math.round(q.hp / q.maxHp * 100))) : 0;
+      var status = q.alive ? buffLines(q).join(' · ') : visualDead;
+      var classes = ['seat', 'world-' + q.world];
+      if (q.idx === human) classes.push('you');
+      if (q.idx === state.turn) classes.push('current');
+      if (!q.alive) classes.push('dead');
+      if (nb.indexOf(q.idx) >= 0) classes.push('neighbor');
+      var badge = '';
+      if (q.idx === human) badge += '<span class="seat-badge you-badge">' + visualYou + '</span>';
+      if (q.idx === state.turn && q.alive) badge += '<span class="seat-badge turn-badge">' + visualTurn + '</span>';
+      var abilityCount = q.abilities.filter(function (x) { return !x.stolen; }).length;
+      html += '<div class="' + classes.join(' ') + '" style="--x:' + x.toFixed(2) + '%;--y:' + y.toFixed(2) + '%">' +
+        '<div class="seat-head"><span class="seat-name">' + escapeHtml(q.name) + '</span>' + badge + '</div>' +
+        '<div class="seat-world">' + escapeHtml(D.WORLDS[q.world]) + '</div>' +
+        '<div class="seat-stats"><span>❤ ' + q.hp + '</span><span>🧠 ' + q.mental + '</span><span>⚡ ' + q.mana + '</span><span>🛡 ' + q.shield + '</span><span>💥 ' + q.dmg + '</span></div>' +
+        '<div class="seat-hpbar"><span style="width:' + hpPct + '%"></span></div>' +
+        '<div class="seat-counts"><span>🃏 ' + abilityCount + '</span><span>🎒 ' + q.hand.length + '</span></div>' +
+        '<div class="seat-status">' + escapeHtml(status) + '</div>' +
+        (q.alive ? '' : '<div class="seat-dead">' + visualDead + '</div>') +
+        '</div>';
+    });
+    el.visualSeats.innerHTML = html;
+  }
+
+  function renderVisualHand() {
+    if (!el.visualHand || !visualMode || !state) return;
+    el.visualHand.innerHTML = '';
+
+    if (state.phase === 'pick') {
+      var owner = E.pickOwner(state);
+      if (owner !== human) {
+        var waiting = document.createElement('p');
+        waiting.className = 'hand-hint';
+        waiting.textContent = 'Opponents are choosing abilities.';
+        el.visualHand.appendChild(waiting);
+        return;
+      }
+      var options = E.pickOptions(state);
+      var draftRow = document.createElement('div');
+      draftRow.className = 'cards-row';
+      options.forEach(function (ab, i) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'game-card pool';
+        b.innerHTML = '<span class="card-cost">⚡ ' + visualCardCost(ab) + '</span>' +
+          '<span class="card-name">' + escapeHtml(ab.name) + '</span>' +
+          '<span class="card-desc">' + escapeHtml(digits(ab.desc || '')) + '</span>';
+        b.addEventListener('click', function () { pickCard(i); });
+        draftRow.appendChild(b);
+      });
+      el.visualHand.appendChild(draftRow);
+      if (picks.length) {
+        var undo = document.createElement('button');
+        undo.type = 'button';
+        undo.className = 'visual-undo';
+        var lastAb = E.abilityById(picks[picks.length - 1]);
+        undo.textContent = 'Undo last pick' + (lastAb ? ': ' + lastAb.name : '');
+        undo.addEventListener('click', undoLastPick);
+        el.visualHand.appendChild(undo);
+      }
+      return;
+    }
+
+    var p = state.players[human];
+    var usable = canUseVisualCards();
+
+    if (p.abilities.length) {
+      var secAb = document.createElement('div');
+      secAb.className = 'hand-section';
+      var hAb = document.createElement('h4');
+      hAb.textContent = 'Abilities in hand';
+      secAb.appendChild(hAb);
+      var rowAb = document.createElement('div');
+      rowAb.className = 'cards-row';
+      var stolenMark = ' stolen';
+      p.abilities.forEach(function (ab, i) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'game-card ability' + (usable ? '' : ' unavailable');
+        b.disabled = !usable;
+        b.innerHTML = '<span class="card-cost">⚡ ' + visualCardCost(ab) + '</span>' +
+          '<span class="card-name">' + escapeHtml(ab.name) + (ab.stolen ? stolenMark : '') + '</span>' +
+          '<span class="card-desc">' + escapeHtml(digits(ab.desc || '')) + '</span>';
+        b.addEventListener('click', function () {
+          if (!canUseVisualCards()) return;
+          pickAbilityTarget(ab, i);
+        });
+        rowAb.appendChild(b);
+      });
+      secAb.appendChild(rowAb);
+      el.visualHand.appendChild(secAb);
+    }
+
+    if (p.hand.length) {
+      var secArt = document.createElement('div');
+      secArt.className = 'hand-section';
+      var hArt = document.createElement('h4');
+      hArt.textContent = 'Artifacts';
+      secArt.appendChild(hArt);
+      var rowArt = document.createElement('div');
+      rowArt.className = 'cards-row';
+      var swapLabel = 'Exchange';
+      p.hand.forEach(function (id, i) {
+        var art = E.artifactById(id);
+        var div = document.createElement('div');
+        div.className = 'game-card artifact' + (usable ? '' : ' unavailable');
+        div.innerHTML = '<button type="button" class="card-main"' + (usable ? '' : ' disabled') + '>' +
+          '<span class="card-cost">🧠 ' + visualArtifactCost(p, art) + '</span>' +
+          '<span class="card-name">' + escapeHtml(art.name) + '</span>' +
+          '<span class="card-desc">' + escapeHtml(digits(art.desc || '')) + '</span>' +
+          '</button>' +
+          '<button type="button" class="card-swap"' + (usable ? '' : ' disabled') + '>' + swapLabel + '</button>';
+        div.querySelector('.card-main').addEventListener('click', function () {
+          if (!canUseVisualCards()) return;
+          pickArtifactTarget(art, i);
+        });
+        div.querySelector('.card-swap').addEventListener('click', function () {
+          if (!canUseVisualCards()) return;
+          pickExchangeMode(i);
+        });
+        rowArt.appendChild(div);
+      });
+      secArt.appendChild(rowArt);
+      el.visualHand.appendChild(secArt);
+    }
   }
 
   
@@ -839,7 +1088,17 @@
     return list;
   }
 
+  function visualActionsFor(p) {
+    return actionsFor(p).filter(function (a) {
+      return a.kind !== 'ability' && a.kind !== 'artifact' && a.kind !== 'exchange';
+    });
+  }
+
   function renderActions() {
+    el.actions.hidden = false;
+    el.options.hidden = false;
+    if (visualMode) renderVisualHand();
+
     
     var tauntP = state.players[human];
     if (tauntP && tauntP.alive && tauntP.tauntDamage > 0 &&
@@ -890,8 +1149,9 @@
     }
 
     var p = state.players[human];
-    var list = actionsFor(p);
+    var list = visualMode ? visualActionsFor(p) : actionsFor(p);
     list.forEach(function (a, i) {
+      if (visualMode && (a.kind === 'ability' || a.kind === 'artifact' || a.kind === 'exchange')) return;
       var b = document.createElement('button');
       b.type = 'button';
       b.textContent = (i + 1) + '. ' + a.label;
@@ -919,9 +1179,12 @@
 
   
   function renderStepPanel() {
+    el.actions.hidden = false;
+    el.options.hidden = false;
     el.actions.innerHTML = '';
     el.options.innerHTML = '';
     el.prompt.textContent = step.prompt || '';
+    if (visualMode) renderVisualHand();
 
     step.options.forEach(function (o, i) {
       var b = document.createElement('button');
@@ -1427,6 +1690,7 @@
     state = null;
     el.game.hidden = true;
     el.start.hidden = false;
+    document.body.classList.remove('in-game');
     el.status.textContent = '';
     el.log.innerHTML = '';
     el.actions.innerHTML = '';
@@ -1776,7 +2040,7 @@
       return;
     }
 
-    if (key === 'n') { el.start.hidden = false; el.game.hidden = true; if (listOpen) closeList(false); el.charToggle.focus(); say('Character selection. ' + el.charToggle.textContent); return; }
+    if (key === 'n') { el.start.hidden = false; el.game.hidden = true; document.body.classList.remove('in-game'); if (listOpen) closeList(false); el.charToggle.focus(); say('Character selection. ' + el.charToggle.textContent); return; }
 
     if (!state || E.isOver(state)) return;
 
@@ -1808,7 +2072,7 @@
       var n = digit;
       if (step) { optionPicked(n); return; }
       var p = state.players[human];
-      var list = actionsFor(p);
+      var list = visualMode ? visualActionsFor(p) : actionsFor(p);
       if (list[n] && !list[n].disabled) chooseAction(list[n]);
       else say('No such action.');
     }
@@ -1817,6 +2081,12 @@
   
 
   fillCharacters();
+  if (el.visualToggle) {
+    el.visualToggle.addEventListener('click', function () {
+      setVisualMode(!visualMode);
+    });
+  }
+  applyVisualMode();
   var resumeButton = document.getElementById('resume-button');
   if (resumeButton) {
     var saved = loadSave();

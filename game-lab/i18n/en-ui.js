@@ -365,4 +365,12 @@ export default {
   'Вас шантажируют: выберите, отдать ресурсы или получить 6 урона.': 'You are being blackmailed: choose to hand over resources or take 6 damage.',
   'Вас шантажируют: отдать ресурсы нечем, получите 6 урона.': 'You are being blackmailed: you have nothing to hand over, take 6 damage.',
   'Какой артефакт сбросить? Вы получите 3 новых с верхушки колоды.': 'Which artifact to discard? You will take 3 new ones from the top of the deck.',
+  'Визуальная версия': 'Visual version',
+  'Версия для NVDA': 'Screen-reader version',
+  'Сбор руки.': 'Hand draft.',
+  'Колода артефактов: ': 'Artifact deck: ',
+  'ВЫ': 'YOU',
+  'ход': 'turn',
+  'Обмен': 'Exchange',
+  '(вор.)': '(stolen)',
 };

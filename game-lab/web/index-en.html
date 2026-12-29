@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>War for the Sausage</title>
-<link rel="stylesheet" href="style.css?v=my79f0ko">
+<link rel="stylesheet" href="style.css?v=my89k4ec">
 </head>
 <body>
 <header>
@@ -13,6 +13,8 @@
     <nav class="lang-switch" aria-label="Interface language">
       <a href="index.html" hreflang="ru" lang="ru">Русская версия</a>
     </nav>
+
+    <button type="button" id="visual-toggle" class="visual-toggle" aria-pressed="false">Visual version</button>
 
     <nav class="pages-links" aria-label="Game sections">
       <a href="rules-en.html">Game rules</a>
@@ -85,6 +87,14 @@
     <p id="prompt" aria-live="polite" tabindex="0"></p>
     <div id="options" class="options"></div>
 
+    <div id="visual-board" class="visual-board" hidden>
+      <div class="visual-table">
+        <div id="visual-center" class="visual-center"></div>
+        <div id="visual-seats" class="visual-seats"></div>
+      </div>
+    </div>
+    <div id="visual-hand" class="visual-hand"></div>
+
     <h3>Table</h3>
     <p>Under each fighter is a row with their states: buffs, bans, marks and skips.</p>
     <table role="presentation">
@@ -142,13 +152,13 @@
     </ul>
   </section>
 
-  <script src="pages-nav.js?v=my79f0ko"></script>
+  <script src="pages-nav.js?v=my89k4ec"></script>
 <p id="announce" role="status" aria-live="polite" aria-atomic="true" class="visually-hidden"></p>
 </main>
 
 <noscript><p>JavaScript is required to play.</p></noscript>
 
-<script src="bundle-en.js?v=my79f0ko"></script>
-<script src="app-en.js?v=my79f0ko"></script>
+<script src="bundle-en.js?v=my89k4ec"></script>
+<script src="app-en.js?v=my89k4ec"></script>
 </body>
 </html>

@@ -23,6 +23,8 @@
   var visualMode = false;   
   var visualTargetMode = null;  
   var visualHandOpen = null;    
+  var settingsOpen = false;     
+  var settingsDraft = null;     
   try {
     visualMode = new URLSearchParams(location.search).get('view') === 'visual';
   } catch (e) { visualMode = /[?&]view=visual(?:&|$)/.test(location.search); }
@@ -85,6 +87,12 @@
     visualSeats: document.getElementById('visual-seats'),
     visualHand: document.getElementById('visual-hand'),
     visualStart: document.getElementById('visual-start'),
+    visualSettings: document.getElementById('visual-settings'),
+    settingsToggle: document.getElementById('settings-toggle'),
+    settingsConfirm: document.getElementById('settings-confirm'),
+    settingsCancel: document.getElementById('settings-cancel'),
+    visualAutoBots: document.getElementById('visual-auto-bots'),
+    visualSoundOn: document.getElementById('visual-sound-on'),
     legendToggle: document.getElementById('legend-toggle'),
     legendPanel: document.getElementById('legend-panel')
   };
@@ -417,6 +425,73 @@
     } else {
       say('Selected ' + D.CHARACTERS[chosenIndex].full + '. ' + D.CHARACTERS[chosenIndex].passive);
     }
+  }
+
+  function applySettingsControls() {
+    if (!el.visualSettings) return;
+    var s = settingsDraft || { autoBots: autoBots, soundOn: soundOn, playerCount: selectedPlayerCount() };
+    if (el.visualAutoBots) el.visualAutoBots.checked = !!s.autoBots;
+    if (el.visualSoundOn) el.visualSoundOn.checked = !!s.soundOn;
+    var radios = el.visualSettings.querySelectorAll('input[name="visual-player-count"]');
+    for (var i = 0; i < radios.length; i++) {
+      radios[i].checked = Number(radios[i].value) === s.playerCount;
+    }
+  }
+
+  function updateSettingsDraft() {
+    if (!settingsDraft || !el.visualSettings) return;
+    if (el.visualAutoBots) settingsDraft.autoBots = el.visualAutoBots.checked;
+    if (el.visualSoundOn) settingsDraft.soundOn = el.visualSoundOn.checked;
+    var radios = el.visualSettings.querySelectorAll('input[name="visual-player-count"]');
+    for (var i = 0; i < radios.length; i++) {
+      if (radios[i].checked) settingsDraft.playerCount = Number(radios[i].value);
+    }
+  }
+
+  function syncVisualStartUI() {
+    if (document.body) document.body.classList.toggle('settings-open', !!settingsOpen);
+    if (el.visualStart) el.visualStart.hidden = !visualMode || settingsOpen;
+    if (el.visualSettings) el.visualSettings.hidden = !visualMode || !settingsOpen;
+    if (el.settingsToggle) el.settingsToggle.hidden = !visualMode || settingsOpen;
+    if (el.startButton) el.startButton.disabled = settingsOpen;
+    var resumeButton = document.getElementById('resume-button');
+    if (resumeButton) resumeButton.disabled = settingsOpen;
+    if (settingsOpen) applySettingsControls();
+  }
+
+  function openSettings() {
+    if (!visualMode || !el.visualSettings) return;
+    settingsDraft = { autoBots: autoBots, soundOn: soundOn, playerCount: selectedPlayerCount() };
+    settingsOpen = true;
+    syncVisualStartUI();
+    var firstInput = el.visualSettings.querySelector('input');
+    if (firstInput) firstInput.focus();
+  }
+
+  function closeSettings(apply) {
+    if (!settingsOpen) return;
+    if (apply && settingsDraft) {
+      autoBots = !!settingsDraft.autoBots;
+      var previousSound = soundOn;
+      soundOn = !!settingsDraft.soundOn;
+      try {
+        localStorage.setItem('autoBots', autoBots ? '1' : '0');
+        localStorage.setItem('soundOn', soundOn ? '1' : '0');
+      } catch (e) {}
+      var autoBox = document.getElementById('auto-bots');
+      var soundBox = document.getElementById('sound-on');
+      if (autoBox) autoBox.checked = autoBots;
+      if (soundBox) soundBox.checked = soundOn;
+      var radios = document.querySelectorAll('input[name="player-count"]');
+      for (var i = 0; i < radios.length; i++) {
+        radios[i].checked = Number(radios[i].value) === settingsDraft.playerCount;
+      }
+      if (soundOn && !previousSound) { try { beep(600, 80); } catch (e) {} }
+    }
+    settingsOpen = false;
+    settingsDraft = null;
+    syncVisualStartUI();
+    if (el.settingsToggle && visualMode) el.settingsToggle.focus();
   }
 
   function selectedIndex() {
@@ -782,10 +857,8 @@
     if (el.versionBlind) el.versionBlind.setAttribute('aria-pressed', visualMode ? 'false' : 'true');
     if (el.visualBoard) el.visualBoard.hidden = !visualMode;
     if (el.visualHand) el.visualHand.hidden = !visualMode;
-    if (el.visualStart) {
-      el.visualStart.hidden = !visualMode;
-      if (visualMode) renderVisualCharacters();
-    }
+    if (visualMode) renderVisualCharacters();
+    syncVisualStartUI();
     if (!visualMode) closeLegend();
   }
 
@@ -805,6 +878,10 @@
     visualMode = !!on;
     visualTargetMode = null;
     visualHandOpen = null;
+    if (!visualMode) {
+      settingsOpen = false;
+      settingsDraft = null;
+    }
     applyVisualMode();
     try {
       var url = new URL(location.href);
@@ -2189,6 +2266,20 @@
     
     if (pressed === 'tab') return;
 
+    if (settingsOpen) {
+      if (pressed === 'enter') {
+        e.preventDefault();
+        closeSettings(true);
+        return;
+      }
+      if (pressed === 'escape') {
+        e.preventDefault();
+        closeSettings(false);
+        return;
+      }
+      return;
+    }
+
     if (pressed === 'arrowup' || pressed === 'arrowdown') {
       var delta = pressed === 'arrowdown' ? 1 : -1;
       if (!state || E.isOver(state)) {
@@ -2339,6 +2430,16 @@
   }
   if (el.versionBlind) {
     el.versionBlind.addEventListener('click', function () { setVisualMode(false); });
+  }
+  if (el.settingsToggle) el.settingsToggle.addEventListener('click', openSettings);
+  if (el.settingsConfirm) el.settingsConfirm.addEventListener('click', function () { closeSettings(true); });
+  if (el.settingsCancel) el.settingsCancel.addEventListener('click', function () { closeSettings(false); });
+  if (el.visualAutoBots) el.visualAutoBots.addEventListener('change', updateSettingsDraft);
+  if (el.visualSoundOn) el.visualSoundOn.addEventListener('change', updateSettingsDraft);
+  if (el.visualSettings) {
+    Array.prototype.forEach.call(el.visualSettings.querySelectorAll('input[name="visual-player-count"]'), function (radio) {
+      radio.addEventListener('change', updateSettingsDraft);
+    });
   }
   if (el.legendToggle) el.legendToggle.addEventListener('click', toggleLegend);
   applyVisualMode();

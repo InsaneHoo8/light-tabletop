@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>War for the Sausage</title>
-<link rel="stylesheet" href="style.css?v=my8bshdp">
+<link rel="stylesheet" href="style.css?v=my8caesj">
 </head>
 <body>
 <header>
@@ -30,7 +30,10 @@
 
 <main>
   <section id="start" aria-labelledby="start-h">
-    <h2 id="start-h">Character selection</h2>
+    <div class="start-head">
+      <h2 id="start-h">Character selection</h2>
+      <button type="button" id="settings-toggle" class="settings-toggle" hidden>Settings</button>
+    </div>
     <p class="sub start-hint">Press Enter on a character row to open the list. Arrows scroll, Enter confirms the choice, Escape cancels. After a choice the list closes.</p>
 
     <p>
@@ -46,6 +49,30 @@
 
     <p id="char-info" class="info" role="status" aria-live="polite"></p>
     <div id="visual-start" class="visual-start" hidden></div>
+    <div id="visual-settings" class="visual-settings" hidden>
+      <fieldset class="opts visual-player-count" tabindex="0">
+        <legend>Player selection at the table</legend>
+        <p>
+          <label><input type="radio" name="visual-player-count" value="3"> 3 players</label>
+          <label><input type="radio" name="visual-player-count" value="4" checked> 4 players</label>
+          <label><input type="radio" name="visual-player-count" value="5"> 5 players</label>
+          <label><input type="radio" name="visual-player-count" value="6"> 6 players</label>
+        </p>
+      </fieldset>
+      <fieldset class="opts">
+        <legend>Settings</legend>
+        <p>
+          <label><input type="checkbox" id="visual-auto-bots"> Bots move on their own after a short pause</label>
+        </p>
+        <p>
+          <label><input type="checkbox" id="visual-sound-on"> Sound cues for hits, shields and healing (key M)</label>
+        </p>
+      </fieldset>
+      <div class="settings-buttons">
+        <button type="button" id="settings-confirm">Confirm</button>
+        <button type="button" id="settings-cancel">Cancel</button>
+      </div>
+    </div>
 
     <fieldset class="opts player-count" tabindex="0">
       <legend>Player selection at the table</legend>
@@ -67,7 +94,7 @@
       </p>
     </fieldset>
 
-    <p>
+    <p id="start-actions">
       <button type="button" id="start-button">Start fight</button>
       <button type="button" id="resume-button" hidden>Continue fight</button>
     </p>
@@ -177,13 +204,13 @@
     </ul>
   </section>
 
-  <script src="pages-nav.js?v=my8bshdp"></script>
+  <script src="pages-nav.js?v=my8caesj"></script>
 <p id="announce" role="status" aria-live="polite" aria-atomic="true" class="visually-hidden"></p>
 </main>
 
 <noscript><p>JavaScript is required to play.</p></noscript>
 
-<script src="bundle-en.js?v=my8bshdp"></script>
-<script src="app-en.js?v=my8bshdp"></script>
+<script src="bundle-en.js?v=my8caesj"></script>
+<script src="app-en.js?v=my8caesj"></script>
 </body>
 </html>

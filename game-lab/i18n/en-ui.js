@@ -374,6 +374,8 @@ export default {
   'Версия для незрячих': 'Screen-reader version',
   'Версия интерфейса': 'Interface version',
   'Легенда': 'Legend',
+  'Подтвердить': 'Confirm',
+  'Отменить': 'Cancel',
   'Что означают значки': 'What the icons mean',
   'ваш боец': 'your fighter',
   'сейчас ходит': 'currently acting',

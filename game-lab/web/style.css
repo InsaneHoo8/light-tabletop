@@ -1089,8 +1089,64 @@ body.visual-mode #start {
 body.visual-mode #start .start-hint,
 body.visual-mode #char-toggle,
 body.visual-mode #char-info,
-body.visual-mode #start .chars {
+body.visual-mode #start .chars,
+body.visual-mode #start > fieldset.opts {
   display: none !important;
+}
+
+.start-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.start-head h2 {
+  margin-bottom: 0.35rem;
+}
+
+.settings-toggle {
+  margin-bottom: 0.35rem;
+  padding: 0.35rem 0.75rem;
+  border: 1px solid #7d8e99;
+  border-radius: 0.5rem;
+  background: #1d2a26;
+  color: #e4efe6;
+  font-size: 0.85rem;
+}
+
+.visual-settings {
+  margin: 0.5rem 0 1rem;
+}
+
+.visual-settings .opts {
+  margin-bottom: 0.75rem;
+}
+
+body.visual-mode.settings-open #start-actions {
+  display: none;
+}
+
+.settings-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 0.85rem;
+}
+
+.settings-buttons button {
+  padding: 0.45rem 0.9rem;
+  border-radius: 0.55rem;
+  border: 1px solid #7d8e99;
+  background: #1d2a26;
+  color: #e4efe6;
+}
+
+.settings-buttons #settings-confirm {
+  border-color: #d9b24e;
+  background: #ffcf4a;
+  color: #211704;
+  font-weight: 700;
 }
 
 .visual-start {

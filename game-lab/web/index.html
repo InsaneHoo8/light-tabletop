@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Война за Сосиску — браузерная игра</title>
-<link rel="stylesheet" href="style.css?v=my8bsh9a">
+<link rel="stylesheet" href="style.css?v=my8caeo3">
 </head>
 <body>
 <header>
@@ -30,7 +30,10 @@
 
 <main>
   <section id="start" aria-labelledby="start-h">
-    <h2 id="start-h">Выбор персонажа</h2>
+    <div class="start-head">
+      <h2 id="start-h">Выбор персонажа</h2>
+      <button type="button" id="settings-toggle" class="settings-toggle" hidden>Настройки</button>
+    </div>
     <p class="sub start-hint">Нажмите Enter на строке с персонажем — откроется список. Стрелки листают, Enter закрепляет выбор, Escape отменяет. После выбора список закрывается.</p>
 
     <p>
@@ -46,6 +49,30 @@
 
     <p id="char-info" class="info" role="status" aria-live="polite"></p>
     <div id="visual-start" class="visual-start" hidden></div>
+    <div id="visual-settings" class="visual-settings" hidden>
+      <fieldset class="opts visual-player-count" tabindex="0">
+        <legend>Выбор игроков за столом</legend>
+        <p>
+          <label><input type="radio" name="visual-player-count" value="3"> 3 игрока</label>
+          <label><input type="radio" name="visual-player-count" value="4" checked> 4 игрока</label>
+          <label><input type="radio" name="visual-player-count" value="5"> 5 игроков</label>
+          <label><input type="radio" name="visual-player-count" value="6"> 6 игроков</label>
+        </p>
+      </fieldset>
+      <fieldset class="opts">
+        <legend>Настройки</legend>
+        <p>
+          <label><input type="checkbox" id="visual-auto-bots"> Боты ходят сами через короткую паузу</label>
+        </p>
+        <p>
+          <label><input type="checkbox" id="visual-sound-on"> Звуковые сигналы на удар, щит и лечение (клавиша M)</label>
+        </p>
+      </fieldset>
+      <div class="settings-buttons">
+        <button type="button" id="settings-confirm">Подтвердить</button>
+        <button type="button" id="settings-cancel">Отменить</button>
+      </div>
+    </div>
 
     <fieldset class="opts player-count" tabindex="0">
       <legend>Выбор игроков за столом</legend>
@@ -67,7 +94,7 @@
       </p>
     </fieldset>
 
-    <p>
+    <p id="start-actions">
       <button type="button" id="start-button">Начать бой</button>
       <button type="button" id="resume-button" hidden>Продолжить бой</button>
     </p>
@@ -177,13 +204,13 @@
     </ul>
   </section>
 
-  <script src="pages-nav.js?v=my8bsh9a"></script>
+  <script src="pages-nav.js?v=my8caeo3"></script>
 <p id="announce" role="status" aria-live="polite" aria-atomic="true" class="visually-hidden"></p>
 </main>
 
 <noscript><p>Для игры нужен JavaScript.</p></noscript>
 
-<script src="bundle.js?v=my8bsh9a"></script>
-<script src="app.js?v=my8bsh9a"></script>
+<script src="bundle.js?v=my8caeo3"></script>
+<script src="app.js?v=my8caeo3"></script>
 </body>
 </html>

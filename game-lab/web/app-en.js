@@ -1038,6 +1038,41 @@
     }
   }
 
+  function passiveAttackDamageBonus(q) {
+    var bonus = 0;
+    if (q.charId === 'borya') {
+      var missingEnergy = Math.max(0, q.maxMana - q.mana);
+      if (missingEnergy >= 4) bonus += 2;
+      else if (missingEnergy >= 2) bonus += 1;
+    }
+    if (q.charId === 'grigori' && q.hand.length >= 3) bonus += 1;
+    if (q.charId === 'grog' && q.hp <= 9) bonus += 1;
+    return bonus;
+  }
+
+  function passiveHealingBonus(q) {
+    var bonus = 0;
+    if (q.charId === 'grog' && q.hp <= 12) bonus += 1;
+    if (q.charId === 'grigori' && q.hand.length >= 4) bonus += 1;
+    return bonus;
+  }
+
+  function passiveIncomingDamageDelta(q) {
+    if (q.charId === 'borya') {
+      var missingEnergy = Math.max(0, q.maxMana - q.mana);
+      if (missingEnergy >= 4) return 1;
+    }
+    return 0;
+  }
+
+  function visualEffectiveDamage(q) {
+    return q.dmg + passiveAttackDamageBonus(q);
+  }
+
+  function signedNumber(n) {
+    return n > 0 ? '+' + n : String(n);
+  }
+
   function visualSeatLabel(q) {
     var abilityCount = q.abilities.filter(function (x) { return !x.stolen; }).length;
     var statuses = statusItems(q).map(function (s) { return s.text; }).join(', ');
@@ -1046,7 +1081,7 @@
       'Mental ' + q.mental + ' of ' + q.maxMental + '. ' +
       'Energy ' + q.mana + ' of ' + q.maxMana + '. ' +
       'Shield ' + q.shield + '. ' +
-      'Damage ' + q.dmg + '. ' +
+      'Damage ' + visualEffectiveDamage(q) + '. ' +
       'Abilities in hand: ' + abilityCount + '. ' +
       'Artifacts in hand' + ': ' + q.hand.length + '. ' +
       'States: ' + statuses + '.';
@@ -1233,7 +1268,7 @@
         '<div class="seat-head"><span class="seat-name">' + escapeHtml(q.name) + '</span>' + badge + '</div>' +
         '<div class="seat-world">' + escapeHtml(D.WORLDS[q.world]) + '</div>' +
         '<button type="button" class="seat-passive" data-seat="' + q.idx + '" aria-label="' + escapeHtml(passiveLabel) + '" aria-controls="visual-passive" aria-expanded="' + (visualPassiveSeat === q.idx ? 'true' : 'false') + '" title="' + escapeHtml(passiveLabel) + '">' + passiveButtonLabel + '</button>' +
-        '<div class="seat-stats"><span>❤ ' + q.hp + '</span><span>🧠 ' + q.mental + '</span><span>⚡ ' + q.mana + '</span><span>🛡️ ' + q.shield + '</span><span>💥 ' + q.dmg + '</span></div>' +
+        '<div class="seat-stats"><span>❤ ' + q.hp + '</span><span>🧠 ' + q.mental + '</span><span>⚡ ' + q.mana + '</span><span>🛡️ ' + q.shield + '</span><span>💥 ' + visualEffectiveDamage(q) + '</span></div>' +
         '<div class="seat-hpbar"><span style="width:' + hpPct + '%"></span></div>' +
         '<div class="seat-status">' + statusHtml + '</div>' +
         (q.alive ? '' : '<div class="seat-dead">' + visualDead + '</div>') +
@@ -1384,6 +1419,12 @@
     if (q.retal > 0) add('drunken barrier: a directed attack against you deals ' + q.retal + ' damage', 'good');
     if (q.buff > 0) add('damage +' + q.buff, 'good');
     if (q.buffAll > 0) add('damage +' + q.buffAll + ' to everyone', 'good');
+    var passiveDmg = passiveAttackDamageBonus(q);
+    if (passiveDmg > 0) add('Passive: normal attack damage ' + signedNumber(passiveDmg), 'good');
+    var passiveHeal = passiveHealingBonus(q);
+    if (passiveHeal > 0) add('Passive: healing ' + signedNumber(passiveHeal), 'good');
+    var passiveIncoming = passiveIncomingDamageDelta(q);
+    if (passiveIncoming !== 0) add('Passive: incoming damage ' + signedNumber(passiveIncoming), passiveIncoming > 0 ? 'bad' : 'good');
     if (q.reduce > 0) add('incoming damage reduced by ' + q.reduce, 'good');
     if (q.weakened > 0) add('hits weaker by ' + q.weakened, 'bad');
     if (q.dot > 0) add('delayed damage ' + q.dot, 'bad');

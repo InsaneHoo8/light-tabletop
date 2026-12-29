@@ -380,6 +380,7 @@ export default {
   'клик по колоде раскрывает карты': 'click the deck to reveal cards',
   'клик по своей колоде раскрывает карты': 'click your deck to reveal cards',
   'Случайный персонаж': 'Random character',
+  'Пассивная способность: ': 'Passive ability: ',
   'Герой выберется при начале боя.': 'The hero will be chosen when the battle starts.',
   'раскрыть способности': 'reveal abilities',
   'раскрыть артефакты': 'reveal artifacts',

@@ -377,7 +377,7 @@
           '<span class="visual-char-titles"><span class="visual-char-name">' + escapeHtml(c.name) + '</span>' +
           '<span class="visual-char-role">' + escapeHtml(visualCharacterRole(c)) + '</span></span></span>' +
           '<span class="visual-char-stats"><span>❤ ' + c.hp + '</span><span>💥 ' + c.dmg + '</span><span>🧠 ' + c.mental + '</span><span>⚡ ' + c.mana + '</span><span>🃏 ' + c.handLimit + '</span><span>🛡 ' + (c.shieldCap || 5) + '</span></span>' +
-          '<span class="visual-char-passive">' + escapeHtml(c.passive) + '</span>' +
+          '<span class="visual-char-passive">' + 'Passive ability: ' + escapeHtml(c.passive) + '</span>' +
           '</button>';
       });
       html += '</div></section>';

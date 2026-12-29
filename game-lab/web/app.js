@@ -1107,7 +1107,11 @@
       var x = 50 + 39 * Math.cos(angle);
       var y = 50 + 34 * Math.sin(angle);
       var hpPct = q.maxHp ? Math.max(0, Math.min(100, Math.round(q.hp / q.maxHp * 100))) : 0;
-      var status = q.alive ? buffLines(q).join(' · ') : visualDead;
+      var statusHtml = q.alive
+        ? statusItems(q).map(function (s) {
+            return '<span class="status-chip status-' + s.tone + '">' + escapeHtml(s.text) + '</span>';
+          }).join('')
+        : '<span class="status-chip status-neutral">' + escapeHtml(visualDead) + '</span>';
       var classes = ['seat', 'world-' + q.world];
       if (q.idx === human) classes.push('you');
       if (q.idx === state.turn) classes.push('current');
@@ -1137,7 +1141,7 @@
         '<div class="seat-world">' + escapeHtml(D.WORLDS[q.world]) + '</div>' +
         '<div class="seat-stats"><span>❤ ' + q.hp + '</span><span>🧠 ' + q.mental + '</span><span>⚡ ' + q.mana + '</span><span>🛡️ ' + q.shield + '</span><span>💥 ' + q.dmg + '</span></div>' +
         '<div class="seat-hpbar"><span style="width:' + hpPct + '%"></span></div>' +
-        '<div class="seat-status">' + escapeHtml(status) + '</div>' +
+        '<div class="seat-status">' + statusHtml + '</div>' +
         (q.alive ? '' : '<div class="seat-dead">' + visualDead + '</div>') +
         '</div>';
     });
@@ -1267,46 +1271,47 @@
   }
 
   /* что сейчас действует на каждом бойце */
-  function buffLines(q) {
-    if (!q.alive) return ['выбыл'];
+  function statusItems(q) {
+    if (!q.alive) return [{ text: 'выбыл', tone: 'neutral' }];
 
     var list = [];
+    function add(text, tone) { list.push({ text: text, tone: tone || 'neutral' }); }
 
-    if (q.shield > 0) list.push('щит ' + q.shield + ' из ' + q.shieldCap);
-    if (q.retal > 0) list.push('хмельной барьер: направленная атака по вам наносит атакующему ' + q.retal + ' урона');
-    if (q.buff > 0) list.push('урон +' + q.buff);
-    if (q.buffAll > 0) list.push('урон +' + q.buffAll + ' всем');
-    if (q.reduce > 0) list.push('получаемый урон уменьшен на ' + q.reduce);
-    if (q.weakened > 0) list.push('бьёт слабее на ' + q.weakened);
-    if (q.dot > 0) list.push('отложенный урон ' + q.dot);
-    if (q.marked > 0) list.push('метка контракта: лечит бьющего на ' + q.marked +
-      (q.markOwner !== null && q.markOwner !== undefined ? ' (наложил ' + state.players[q.markOwner].name + ')' : ''));
-    if (q.auditBonus > 0) list.push('системный аудит: урон от ' +
-      (q.auditOwner !== null && q.auditOwner !== undefined ? state.players[q.auditOwner].name : 'Мирай') + ' +' + q.auditBonus);
-    if (q.scanOwner !== null && q.scanOwner !== undefined && state.players[q.scanOwner] && state.players[q.scanOwner].alive) list.push('аналитический скан (наложил ' + state.players[q.scanOwner].name + ')');
-    if (q.scanBonusTarget !== null && q.scanBonusTarget !== undefined) list.push('бонусное действие по цели ' + state.players[q.scanBonusTarget].name);
-    if (q.antiPending) list.push('анти-бутерброд: на следующем ходу можно выбрать бафф');
-    if (q.antiChoicePending) list.push('анти-бутерброд: выберите бафф');
-    if (q.antiDamage > 0) list.push('анти-бутерброд: урон +' + q.antiDamage + ' в этом ходу');
-    if (q.antiArtifacts) list.push('анти-бутерброд: возьмёте 2 артефакта, артефакты дешевле на 2 менталки в этом ходу');
-    if (q.skipNext > 0) list.push('пропустит следующий ход');
-    if (q.noAttack > 0) list.push('запрет обычной атаки' + (q.noAttackBy ? ' — ' + q.noAttackBy : ''));
-    if (q.noAttackAt !== null && q.noAttackAt !== undefined) list.push('нельзя обычной атакой бить ' + state.players[q.noAttackAt].acc);
-    if (q.noAbilityAt !== null && q.noAbilityAt !== undefined) list.push('нельзя применять способности против ' + state.players[q.noAbilityAt].gen);
-    if (q.noAbilities > 0) list.push('запрет способностей' + (q.noAbilitiesBy ? ' — ' + q.noAbilitiesBy : ''));
+    if (q.shield > 0) add('щит ' + q.shield + ' из ' + q.shieldCap, 'good');
+    if (q.retal > 0) add('хмельной барьер: направленная атака по вам наносит атакующему ' + q.retal + ' урона', 'good');
+    if (q.buff > 0) add('урон +' + q.buff, 'good');
+    if (q.buffAll > 0) add('урон +' + q.buffAll + ' всем', 'good');
+    if (q.reduce > 0) add('получаемый урон уменьшен на ' + q.reduce, 'good');
+    if (q.weakened > 0) add('бьёт слабее на ' + q.weakened, 'bad');
+    if (q.dot > 0) add('отложенный урон ' + q.dot, 'bad');
+    if (q.marked > 0) add('метка контракта: лечит бьющего на ' + q.marked +
+      (q.markOwner !== null && q.markOwner !== undefined ? ' (наложил ' + state.players[q.markOwner].name + ')' : ''), 'bad');
+    if (q.auditBonus > 0) add('системный аудит: урон от ' +
+      (q.auditOwner !== null && q.auditOwner !== undefined ? state.players[q.auditOwner].name : 'Мирай') + ' +' + q.auditBonus, 'bad');
+    if (q.scanOwner !== null && q.scanOwner !== undefined && state.players[q.scanOwner] && state.players[q.scanOwner].alive) add('аналитический скан (наложил ' + state.players[q.scanOwner].name + ')', 'bad');
+    if (q.scanBonusTarget !== null && q.scanBonusTarget !== undefined) add('бонусное действие по цели ' + state.players[q.scanBonusTarget].name, 'good');
+    if (q.antiPending) add('анти-бутерброд: на следующем ходу можно выбрать бафф', 'good');
+    if (q.antiChoicePending) add('анти-бутерброд: выберите бафф', 'good');
+    if (q.antiDamage > 0) add('анти-бутерброд: урон +' + q.antiDamage + ' в этом ходу', 'good');
+    if (q.antiArtifacts) add('анти-бутерброд: возьмёте 2 артефакта, артефакты дешевле на 2 менталки в этом ходу', 'good');
+    if (q.skipNext > 0) add('пропустит следующий ход', 'bad');
+    if (q.noAttack > 0) add('запрет обычной атаки' + (q.noAttackBy ? ' — ' + q.noAttackBy : ''), 'bad');
+    if (q.noAttackAt !== null && q.noAttackAt !== undefined) add('нельзя обычной атакой бить ' + state.players[q.noAttackAt].acc, 'bad');
+    if (q.noAbilityAt !== null && q.noAbilityAt !== undefined) add('нельзя применять способности против ' + state.players[q.noAbilityAt].gen, 'bad');
+    if (q.noAbilities > 0) add('запрет способностей' + (q.noAbilitiesBy ? ' — ' + q.noAbilitiesBy : ''), 'bad');
     if (q.noArtifacts > 0 || q.noTakeArtifacts > 0) {
       var naParts = [];
       if (q.noArtifacts > 0) naParts.push('нельзя применять артефакты');
       if (q.noTakeArtifacts > 0) naParts.push('нельзя брать артефакты из колоды');
       var naSrc = q.noArtifactsBy || q.noTakeArtifactsBy || '';
-      list.push((naSrc || 'санкции') + ': ' + naParts.join(', '));
+      add((naSrc || 'санкции') + ': ' + naParts.join(', '), 'bad');
     }
-    if (q.tax > 0) list.push('карты дороже на ' + q.tax);
-    if (state.forbidAbilityMin || state.forbidArtifactMin) list.push('запретительный указ: нельзя играть способности от ' + (state.forbidAbilityMin || 0) + ' и артефакты от ' + (state.forbidArtifactMin || 0) + ' стоимости');
-    if (q.blockNext > 0) list.push('весь следующий полученный урон будет заблокирован до вашего следующего хода');
-    if (q.mutated) list.push('мутация: наносит и получает на 2 меньше');
-    if (q.smoke) list.push('дымовая шашка: не достать обычной атакой и способностями');
-    if (q.extraActions > 0) list.push('ещё действий: ' + q.extraActions);
+    if (q.tax > 0) add('карты дороже на ' + q.tax, 'bad');
+    if (state.forbidAbilityMin || state.forbidArtifactMin) add('запретительный указ: нельзя играть способности от ' + (state.forbidAbilityMin || 0) + ' и артефакты от ' + (state.forbidArtifactMin || 0) + ' стоимости', 'bad');
+    if (q.blockNext > 0) add('весь следующий полученный урон будет заблокирован до вашего следующего хода', 'good');
+    if (q.mutated) add('мутация: наносит и получает на 2 меньше', 'mixed');
+    if (q.smoke) add('дымовая шашка: не достать обычной атакой и способностями', 'good');
+    if (q.extraActions > 0) add('ещё действий: ' + q.extraActions, 'good');
 
     if (q.forceAttack !== null && q.forceAttack !== undefined) {
       var forced = q.forceAttack >= 0 ? state.players[q.forceAttack].name : 'соседа';
@@ -1314,18 +1319,22 @@
         ? ', но не ' + state.players[q.forceNot].name
         : '';
       var tauntPart = q.tauntDamage > 0 ? ', получит ' + q.tauntDamage + ' ' + damageWord(q.tauntDamage) + ' за удар' : '';
-      list.push('обязан атаковать ' + forced + notPart + tauntPart);
+      add('обязан атаковать ' + forced + notPart + tauntPart, 'bad');
     }
 
     if (q.restrictArmed && q.restrictTarget !== null) {
-      list.push('не может бить ' + state.players[q.restrictTarget].acc);
+      add('не может бить ' + state.players[q.restrictTarget].acc, 'bad');
     }
 
     if (q.noTargetIdx !== null && q.noTargetIdx !== undefined) {
-      list.push('не может направленно наносить урон ' + state.players[q.noTargetIdx].name + ' (гравитационная ловушка)');
+      add('не может направленно наносить урон ' + state.players[q.noTargetIdx].name + ' (гравитационная ловушка)', 'bad');
     }
 
-    return list.length ? list : ['нет эффектов'];
+    return list.length ? list : [{ text: 'нет эффектов', tone: 'neutral' }];
+  }
+
+  function buffLines(q) {
+    return statusItems(q).map(function (s) { return s.text; });
   }
 
   function renderPools() {

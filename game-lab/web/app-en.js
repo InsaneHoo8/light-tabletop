@@ -1064,7 +1064,11 @@
       var x = 50 + 39 * Math.cos(angle);
       var y = 50 + 34 * Math.sin(angle);
       var hpPct = q.maxHp ? Math.max(0, Math.min(100, Math.round(q.hp / q.maxHp * 100))) : 0;
-      var status = q.alive ? buffLines(q).join(' · ') : visualDead;
+      var statusHtml = q.alive
+        ? statusItems(q).map(function (s) {
+            return '<span class="status-chip status-' + s.tone + '">' + escapeHtml(s.text) + '</span>';
+          }).join('')
+        : '<span class="status-chip status-neutral">' + escapeHtml(visualDead) + '</span>';
       var classes = ['seat', 'world-' + q.world];
       if (q.idx === human) classes.push('you');
       if (q.idx === state.turn) classes.push('current');
@@ -1094,7 +1098,7 @@
         '<div class="seat-world">' + escapeHtml(D.WORLDS[q.world]) + '</div>' +
         '<div class="seat-stats"><span>❤ ' + q.hp + '</span><span>🧠 ' + q.mental + '</span><span>⚡ ' + q.mana + '</span><span>🛡️ ' + q.shield + '</span><span>💥 ' + q.dmg + '</span></div>' +
         '<div class="seat-hpbar"><span style="width:' + hpPct + '%"></span></div>' +
-        '<div class="seat-status">' + escapeHtml(status) + '</div>' +
+        '<div class="seat-status">' + statusHtml + '</div>' +
         (q.alive ? '' : '<div class="seat-dead">' + visualDead + '</div>') +
         '</div>';
     });
@@ -1224,46 +1228,47 @@
   }
 
   
-  function buffLines(q) {
-    if (!q.alive) return ['Out'];
+  function statusItems(q) {
+    if (!q.alive) return [{ text: 'Out', tone: 'neutral' }];
 
     var list = [];
+    function add(text, tone) { list.push({ text: text, tone: tone || 'neutral' }); }
 
-    if (q.shield > 0) list.push('shield ' + q.shield + ' of ' + q.shieldCap);
-    if (q.retal > 0) list.push('drunken barrier: a directed attack against you deals ' + q.retal + ' damage');
-    if (q.buff > 0) list.push('damage +' + q.buff);
-    if (q.buffAll > 0) list.push('damage +' + q.buffAll + ' to everyone');
-    if (q.reduce > 0) list.push('incoming damage reduced by ' + q.reduce);
-    if (q.weakened > 0) list.push('hits weaker by ' + q.weakened);
-    if (q.dot > 0) list.push('delayed damage ' + q.dot);
-    if (q.marked > 0) list.push('contract mark: heals the attacker for ' + q.marked +
-      (q.markOwner !== null && q.markOwner !== undefined ? ' (applied by ' + state.players[q.markOwner].name + ')' : ''));
-    if (q.auditBonus > 0) list.push('system audit: damage from ' +
-      (q.auditOwner !== null && q.auditOwner !== undefined ? state.players[q.auditOwner].name : 'Mirai') + ' +' + q.auditBonus);
-    if (q.scanOwner !== null && q.scanOwner !== undefined && state.players[q.scanOwner] && state.players[q.scanOwner].alive) list.push('analytical scan (applied by ' + state.players[q.scanOwner].name + ')');
-    if (q.scanBonusTarget !== null && q.scanBonusTarget !== undefined) list.push('bonus action against ' + state.players[q.scanBonusTarget].name);
-    if (q.antiPending) list.push('anti-sandwich: a buff can be chosen on your next turn');
-    if (q.antiChoicePending) list.push('anti-sandwich: choose a buff');
-    if (q.antiDamage > 0) list.push('anti-sandwich: damage +' + q.antiDamage + ' this turn');
-    if (q.antiArtifacts) list.push('anti-sandwich: take 2 artifacts, artifacts cost 2 mental less this turn');
-    if (q.skipNext > 0) list.push('will skip the next turn');
-    if (q.noAttack > 0) list.push('basic attacks banned' + (q.noAttackBy ? ' — ' + q.noAttackBy : ''));
-    if (q.noAttackAt !== null && q.noAttackAt !== undefined) list.push('cannot attack with a normal attack: ' + state.players[q.noAttackAt].acc);
-    if (q.noAbilityAt !== null && q.noAbilityAt !== undefined) list.push('cannot use abilities against ' + state.players[q.noAbilityAt].gen);
-    if (q.noAbilities > 0) list.push('abilities banned' + (q.noAbilitiesBy ? ' — ' + q.noAbilitiesBy : ''));
+    if (q.shield > 0) add('shield ' + q.shield + ' of ' + q.shieldCap, 'good');
+    if (q.retal > 0) add('drunken barrier: a directed attack against you deals ' + q.retal + ' damage', 'good');
+    if (q.buff > 0) add('damage +' + q.buff, 'good');
+    if (q.buffAll > 0) add('damage +' + q.buffAll + ' to everyone', 'good');
+    if (q.reduce > 0) add('incoming damage reduced by ' + q.reduce, 'good');
+    if (q.weakened > 0) add('hits weaker by ' + q.weakened, 'bad');
+    if (q.dot > 0) add('delayed damage ' + q.dot, 'bad');
+    if (q.marked > 0) add('contract mark: heals the attacker for ' + q.marked +
+      (q.markOwner !== null && q.markOwner !== undefined ? ' (applied by ' + state.players[q.markOwner].name + ')' : ''), 'bad');
+    if (q.auditBonus > 0) add('system audit: damage from ' +
+      (q.auditOwner !== null && q.auditOwner !== undefined ? state.players[q.auditOwner].name : 'Mirai') + ' +' + q.auditBonus, 'bad');
+    if (q.scanOwner !== null && q.scanOwner !== undefined && state.players[q.scanOwner] && state.players[q.scanOwner].alive) add('analytical scan (applied by ' + state.players[q.scanOwner].name + ')', 'bad');
+    if (q.scanBonusTarget !== null && q.scanBonusTarget !== undefined) add('bonus action against ' + state.players[q.scanBonusTarget].name, 'good');
+    if (q.antiPending) add('anti-sandwich: a buff can be chosen on your next turn', 'good');
+    if (q.antiChoicePending) add('anti-sandwich: choose a buff', 'good');
+    if (q.antiDamage > 0) add('anti-sandwich: damage +' + q.antiDamage + ' this turn', 'good');
+    if (q.antiArtifacts) add('anti-sandwich: take 2 artifacts, artifacts cost 2 mental less this turn', 'good');
+    if (q.skipNext > 0) add('will skip the next turn', 'bad');
+    if (q.noAttack > 0) add('basic attacks banned' + (q.noAttackBy ? ' — ' + q.noAttackBy : ''), 'bad');
+    if (q.noAttackAt !== null && q.noAttackAt !== undefined) add('cannot attack with a normal attack: ' + state.players[q.noAttackAt].acc, 'bad');
+    if (q.noAbilityAt !== null && q.noAbilityAt !== undefined) add('cannot use abilities against ' + state.players[q.noAbilityAt].gen, 'bad');
+    if (q.noAbilities > 0) add('abilities banned' + (q.noAbilitiesBy ? ' — ' + q.noAbilitiesBy : ''), 'bad');
     if (q.noArtifacts > 0 || q.noTakeArtifacts > 0) {
       var naParts = [];
       if (q.noArtifacts > 0) naParts.push('cannot use artifacts');
       if (q.noTakeArtifacts > 0) naParts.push('cannot take artifacts from the deck');
       var naSrc = q.noArtifactsBy || q.noTakeArtifactsBy || '';
-      list.push((naSrc || 'sanctions') + ': ' + naParts.join(', '));
+      add((naSrc || 'sanctions') + ': ' + naParts.join(', '), 'bad');
     }
-    if (q.tax > 0) list.push('cards cost more by ' + q.tax);
-    if (state.forbidAbilityMin || state.forbidArtifactMin) list.push('restrictive decree: cannot play abilities costing ' + (state.forbidAbilityMin || 0) + ' or artifacts costing ' + (state.forbidArtifactMin || 0) + ' or more');
-    if (q.blockNext > 0) list.push('all of the next incoming damage is blocked until your next turn');
-    if (q.mutated) list.push('mutation: deals and takes 2 less');
-    if (q.smoke) list.push('smoke bomb: cannot be hit by basic attacks or abilities');
-    if (q.extraActions > 0) list.push('extra actions: ' + q.extraActions);
+    if (q.tax > 0) add('cards cost more by ' + q.tax, 'bad');
+    if (state.forbidAbilityMin || state.forbidArtifactMin) add('restrictive decree: cannot play abilities costing ' + (state.forbidAbilityMin || 0) + ' or artifacts costing ' + (state.forbidArtifactMin || 0) + ' or more', 'bad');
+    if (q.blockNext > 0) add('all of the next incoming damage is blocked until your next turn', 'good');
+    if (q.mutated) add('mutation: deals and takes 2 less', 'mixed');
+    if (q.smoke) add('smoke bomb: cannot be hit by basic attacks or abilities', 'good');
+    if (q.extraActions > 0) add('extra actions: ' + q.extraActions, 'good');
 
     if (q.forceAttack !== null && q.forceAttack !== undefined) {
       var forced = q.forceAttack >= 0 ? state.players[q.forceAttack].name : 'a neighbour';
@@ -1271,18 +1276,22 @@
         ? ', but not ' + state.players[q.forceNot].name
         : '';
       var tauntPart = q.tauntDamage > 0 ? ', will take ' + q.tauntDamage + ' ' + damageWord(q.tauntDamage) + ' for the strike' : '';
-      list.push('must attack ' + forced + notPart + tauntPart);
+      add('must attack ' + forced + notPart + tauntPart, 'bad');
     }
 
     if (q.restrictArmed && q.restrictTarget !== null) {
-      list.push('cannot hit ' + state.players[q.restrictTarget].acc);
+      add('cannot hit ' + state.players[q.restrictTarget].acc, 'bad');
     }
 
     if (q.noTargetIdx !== null && q.noTargetIdx !== undefined) {
-      list.push('cannot deal directed damage to ' + state.players[q.noTargetIdx].name + ' (gravity trap)');
+      add('cannot deal directed damage to ' + state.players[q.noTargetIdx].name + ' (gravity trap)', 'bad');
     }
 
-    return list.length ? list : ['no effects'];
+    return list.length ? list : [{ text: 'no effects', tone: 'neutral' }];
+  }
+
+  function buffLines(q) {
+    return statusItems(q).map(function (s) { return s.text; });
   }
 
   function renderPools() {

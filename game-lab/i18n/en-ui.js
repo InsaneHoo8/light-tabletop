@@ -39,6 +39,7 @@ export default {
   '. Ходов в вашей руке: ': '. Cards in your hand: ',
   'Артефакты: ': 'Artifacts: ',
   'Атаковать соседа — ': 'Attack a neighbor — ',
+  'Атаковать соседа (закончит ход)': 'Attack a neighbor (ends turn)',
   'Бой окончен.': 'The fight is over.',
   'В руке способности: ': 'Abilities in hand: ',
   'Ваш итог: ': 'Your result: ',

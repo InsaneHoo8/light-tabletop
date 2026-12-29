@@ -1465,6 +1465,12 @@
   function visualActionsFor(p) {
     return actionsFor(p).filter(function (a) {
       return a.kind !== 'ability' && a.kind !== 'artifact' && a.kind !== 'exchange';
+    }).map(function (a) {
+      if (a.kind !== 'attack') return a;
+      var copy = {};
+      for (var k in a) if (Object.prototype.hasOwnProperty.call(a, k)) copy[k] = a[k];
+      copy.label = 'Атаковать соседа (закончит ход)';
+      return copy;
     });
   }
 

@@ -21,6 +21,8 @@
   var seedUsed = null;
   var charsUsed = null;
   var visualMode = false;   
+  var visualTargetMode = null;  
+  var visualHandOpen = null;    
   try {
     visualMode = new URLSearchParams(location.search).get('view') === 'visual';
   } catch (e) { visualMode = /[?&]view=visual(?:&|$)/.test(location.search); }
@@ -159,6 +161,8 @@
     charsUsed = data.chars;
     history = [];
     picks = [];
+    visualTargetMode = null;
+    visualHandOpen = null;
 
     
     var pickGuard = 0;
@@ -421,6 +425,8 @@
 
   function beginDraft() {
     drafting = true;
+    visualTargetMode = null;
+    visualHandOpen = null;
     closeLegend();
     showMyCharacter();
     el.start.hidden = true;
@@ -720,6 +726,8 @@
 
   function setVisualMode(on) {
     visualMode = !!on;
+    visualTargetMode = null;
+    visualHandOpen = null;
     applyVisualMode();
     try {
       var url = new URL(location.href);
@@ -748,11 +756,35 @@
   }
 
   function canUseVisualCards() {
-    if (!state || state.phase !== 'main' || !currentTurnMine() || step || hasPendingChoice()) return false;
+    if (!state || state.phase !== 'main' || !currentTurnMine() || step || visualTargetMode || hasPendingChoice()) return false;
     var p = state.players[human];
     if (p && p.antiChoicePending) return false;
     if (p && p.tauntDamage > 0 && p.forceAttack !== null && p.forceAttack !== undefined && p.forceAttack >= 0) return false;
     return true;
+  }
+
+  function selectVisualAttackTarget(idx) {
+    if (!visualTargetMode || visualTargetMode.kind !== 'attack') return;
+    if (visualTargetMode.targets.indexOf(idx) < 0) return;
+    visualTargetMode = null;
+    renderVisualBoard();
+    attackTargetChosen(idx);
+  }
+
+  function cancelVisualTargeting() {
+    if (!visualTargetMode) return;
+    visualTargetMode = null;
+    renderVisualBoard();
+    renderActions();
+  }
+
+  function toggleVisualHand(kind) {
+    if (!visualMode || !state || state.phase !== 'main') return;
+    visualHandOpen = visualHandOpen === kind ? null : kind;
+    renderVisualHand();
+    if (visualHandOpen && el.visualHand) {
+      try { el.visualHand.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
+    }
   }
 
   function renderVisualBoard() {
@@ -787,6 +819,7 @@
 
     var nb = E.neighbors(state, human);
     var html = '';
+    el.visualBoard.classList.toggle('visual-targeting', !!visualTargetMode);
     state.players.forEach(function (q) {
       var rel = (q.idx - human + n) % n;
       var angle = (90 - rel * (360 / n)) * Math.PI / 180;
@@ -799,26 +832,55 @@
       if (q.idx === state.turn) classes.push('current');
       if (!q.alive) classes.push('dead');
       if (nb.indexOf(q.idx) >= 0) classes.push('neighbor');
+      var targetable = visualTargetMode && visualTargetMode.kind === 'attack' &&
+        visualTargetMode.targets.indexOf(q.idx) >= 0;
+      if (targetable) classes.push('targetable');
       var badge = '';
       if (q.idx === human) badge += '<span class="seat-badge you-badge">' + visualYou + '</span>';
       if (q.idx === state.turn && q.alive) badge += '<span class="seat-badge turn-badge">' + visualTurn + '</span>';
       var abilityCount = q.abilities.filter(function (x) { return !x.stolen; }).length;
-      html += '<div class="' + classes.join(' ') + '" style="--x:' + x.toFixed(2) + '%;--y:' + y.toFixed(2) + '%">' +
+      var myPiles = q.idx === human;
+      var abilityOff = !myPiles || abilityCount === 0;
+      var artifactOff = !myPiles || q.hand.length === 0;
+      html += '<div class="' + classes.join(' ') + '" data-seat="' + q.idx + '" style="--x:' + x.toFixed(2) + '%;--y:' + y.toFixed(2) + '%">' +
+        '<div class="seat-piles">' +
+          '<button type="button" class="mini-pile ability-pile" data-pile="abilities" data-seat="' + q.idx + '"' + (abilityOff ? ' disabled' : '') + '>' +
+            '<span class="mini-deck ability-deck"><span class="mini-deck-icon">🃏</span></span><span class="mini-count">' + abilityCount + '</span>' +
+          '</button>' +
+          '<button type="button" class="mini-pile artifact-pile" data-pile="artifacts" data-seat="' + q.idx + '"' + (artifactOff ? ' disabled' : '') + '>' +
+            '<span class="mini-deck artifact-deck"><span class="mini-deck-icon">🎒</span></span><span class="mini-count">' + q.hand.length + '</span>' +
+          '</button>' +
+        '</div>' +
         '<div class="seat-head"><span class="seat-name">' + escapeHtml(q.name) + '</span>' + badge + '</div>' +
         '<div class="seat-world">' + escapeHtml(D.WORLDS[q.world]) + '</div>' +
         '<div class="seat-stats"><span>❤ ' + q.hp + '</span><span>🧠 ' + q.mental + '</span><span>⚡ ' + q.mana + '</span><span>🛡 ' + q.shield + '</span><span>💥 ' + q.dmg + '</span></div>' +
         '<div class="seat-hpbar"><span style="width:' + hpPct + '%"></span></div>' +
-        '<div class="seat-counts"><span>🃏 ' + abilityCount + '</span><span>🎒 ' + q.hand.length + '</span></div>' +
         '<div class="seat-status">' + escapeHtml(status) + '</div>' +
         (q.alive ? '' : '<div class="seat-dead">' + visualDead + '</div>') +
         '</div>';
     });
     el.visualSeats.innerHTML = html;
+
+    Array.prototype.forEach.call(el.visualSeats.querySelectorAll('.mini-pile'), function (btn) {
+      btn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        if (btn.disabled) return;
+        var kind = btn.getAttribute('data-pile');
+        if (kind) toggleVisualHand(kind);
+      });
+    });
+    Array.prototype.forEach.call(el.visualSeats.querySelectorAll('.seat.targetable'), function (seat) {
+      seat.addEventListener('click', function (e) {
+        if (e.target.closest && e.target.closest('.mini-pile')) return;
+        selectVisualAttackTarget(Number(seat.getAttribute('data-seat')));
+      });
+    });
   }
 
   function renderVisualHand() {
     if (!el.visualHand || !visualMode || !state) return;
     el.visualHand.innerHTML = '';
+    el.visualHand.classList.remove('hand-panel');
 
     if (state.phase === 'pick') {
       var owner = E.pickOwner(state);
@@ -855,15 +917,25 @@
       return;
     }
 
+    if (!visualHandOpen) return;
+    el.visualHand.classList.add('hand-panel');
     var p = state.players[human];
     var usable = canUseVisualCards();
 
-    if (p.abilities.length) {
-      var secAb = document.createElement('div');
-      secAb.className = 'hand-section';
-      var hAb = document.createElement('h4');
-      hAb.textContent = 'Abilities in hand';
-      secAb.appendChild(hAb);
+    var panelHead = document.createElement('div');
+    panelHead.className = 'hand-panel-head';
+    var panelTitle = document.createElement('h4');
+    panelTitle.textContent = visualHandOpen === 'abilities' ? 'Abilities in hand' : 'Artifacts';
+    var panelClose = document.createElement('button');
+    panelClose.type = 'button';
+    panelClose.className = 'hand-close';
+    panelClose.textContent = 'Close';
+    panelClose.addEventListener('click', function () { visualHandOpen = null; renderVisualHand(); });
+    panelHead.appendChild(panelTitle);
+    panelHead.appendChild(panelClose);
+    el.visualHand.appendChild(panelHead);
+
+    if (visualHandOpen === 'abilities' && p.abilities.length) {
       var rowAb = document.createElement('div');
       rowAb.className = 'cards-row';
       var stolenMark = ' stolen';
@@ -881,16 +953,10 @@
         });
         rowAb.appendChild(b);
       });
-      secAb.appendChild(rowAb);
-      el.visualHand.appendChild(secAb);
+      el.visualHand.appendChild(rowAb);
     }
 
-    if (p.hand.length) {
-      var secArt = document.createElement('div');
-      secArt.className = 'hand-section';
-      var hArt = document.createElement('h4');
-      hArt.textContent = 'Artifacts';
-      secArt.appendChild(hArt);
+    if (visualHandOpen === 'artifacts' && p.hand.length) {
       var rowArt = document.createElement('div');
       rowArt.className = 'cards-row';
       var swapLabel = 'Exchange';
@@ -914,8 +980,7 @@
         });
         rowArt.appendChild(div);
       });
-      secArt.appendChild(rowArt);
-      el.visualHand.appendChild(secArt);
+      el.visualHand.appendChild(rowArt);
     }
   }
 
@@ -1114,6 +1179,19 @@
     el.options.hidden = false;
     if (visualMode) renderVisualHand();
 
+    if (visualMode && visualTargetMode) {
+      el.actions.innerHTML = '';
+      el.options.innerHTML = '';
+      var cancelVisual = document.createElement('button');
+      cancelVisual.type = 'button';
+      cancelVisual.textContent = 'Cancel';
+      cancelVisual.addEventListener('click', cancelVisualTargeting);
+      el.actions.appendChild(cancelVisual);
+      el.prompt.textContent = 'Who to attack? Click a fighter on the table. Escape — cancel.';
+      if (cancelVisual) cancelVisual.focus({ preventScroll: true });
+      return;
+    }
+
     
     var tauntP = state.players[human];
     if (tauntP && tauntP.alive && tauntP.tauntDamage > 0 &&
@@ -1289,6 +1367,25 @@
     else if (pending.after) pending.after(o);
   }
 
+  function attackTargetChosen(t) {
+    var meP = state.players[human];
+    var targetP = state.players[t];
+    if (meP.charId === 'zhulien' && targetP.hand.length > 0) {
+      menu([
+        {
+          label: 'Strike — normal damage',
+          run: function () { doApply('attack', { target: t }); }
+        },
+        {
+          label: '1 damage and steal an artifact',
+          run: function () { doApply('attack', { target: t, steal: true }); }
+        }
+      ], 'How to attack: ' + targetP.acc);
+      return;
+    }
+    doApply('attack', { target: t });
+  }
+
   function chooseAction(a) {
     var p = state.players[human];
 
@@ -1304,28 +1401,17 @@
         renderActions();
         return;
       }
+      if (visualMode) {
+        visualTargetMode = { kind: 'attack', targets: allowedTargets };
+        renderVisualBoard();
+        renderActions();
+        return;
+      }
       menu(allowedTargets.map(function (t) {
         var side = t === nbOrder[0] ? 'left' : 'right';
         return {
           label: state.players[t].name + ', ' + side + ', ' + state.players[t].hp + ' ' + healthWord(state.players[t].hp) + ' of ' + state.players[t].maxHp,
-          run: function () {
-            var meP = state.players[human];
-            var targetP = state.players[t];
-            if (meP.charId === 'zhulien' && targetP.hand.length > 0) {
-              menu([
-                {
-                  label: 'Strike — normal damage',
-                  run: function () { doApply('attack', { target: t }); }
-                },
-                {
-                  label: '1 damage and steal an artifact',
-                  run: function () { doApply('attack', { target: t, steal: true }); }
-                }
-              ], 'How to attack: ' + targetP.acc);
-              return;
-            }
-            doApply('attack', { target: t });
-          }
+          run: function () { attackTargetChosen(t); }
         };
       }), 'Who to attack?');
       return;
@@ -1699,6 +1785,8 @@
 
   function exitToMenu() {
     clearTimeout(botTimer);
+    visualTargetMode = null;
+    visualHandOpen = null;
     closeLegend();
     step = null;
     drafting = false;
@@ -2067,6 +2155,17 @@
     }
 
     if (key === 'escape') {
+      if (visualTargetMode) {
+        e.preventDefault();
+        cancelVisualTargeting();
+        return;
+      }
+      if (visualHandOpen && !step) {
+        e.preventDefault();
+        visualHandOpen = null;
+        renderVisualHand();
+        return;
+      }
       if (drafting && state && state.phase === 'pick' && picks.length) {
         e.preventDefault();
         undoLastPick();
@@ -2080,6 +2179,8 @@
       say('Current turn: ' + state.players[state.turn].name + '. Your turn comes after them.');
       return;
     }
+
+    if (visualTargetMode) return;
 
     var digit = '123456789'.indexOf(pressed);
     if (digit >= 0) {

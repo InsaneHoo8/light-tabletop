@@ -780,6 +780,35 @@ body.visual-mode #log {
   color: #baffc9;
 }
 
+.seat.passive-open {
+  z-index: 20;
+}
+
+.seat-passive-popover {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 0.55rem);
+  z-index: 30;
+  width: min(340px, 76vw);
+  padding: 0.65rem 0.75rem 0.75rem;
+  transform: translateX(-50%);
+  border: 1px solid #5b7187;
+  border-radius: 0.8rem;
+  background: #0e1a16;
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.5);
+  color: #e8eef5;
+}
+
+.seat-passive-popover .hand-panel-head {
+  max-width: none;
+  margin-bottom: 0.35rem;
+}
+
+.seat-passive-popover .visual-passive-text {
+  margin-top: 0;
+  font-size: 0.8rem;
+}
+
 .visual-passive-text {
   margin: 0.2rem 0 0;
   color: #dbe7df;

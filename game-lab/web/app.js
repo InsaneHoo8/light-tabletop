@@ -97,7 +97,6 @@
     visualHand: document.getElementById('visual-hand'),
     visualStart: document.getElementById('visual-start'),
     visualBoardAnnounce: document.getElementById('visual-board-announce'),
-    visualPassive: document.getElementById('visual-passive'),
     visualSettings: document.getElementById('visual-settings'),
     visualHotkeys: document.getElementById('visual-hotkeys'),
     hotkeysToggle: document.getElementById('hotkeys-toggle'),
@@ -1156,30 +1155,37 @@
   }
 
   function renderVisualPassive() {
-    if (!el.visualPassive) return;
+    if (!el.visualSeats) return;
     Array.prototype.forEach.call(el.visualSeats.querySelectorAll('.seat-passive'), function (btn) {
       btn.setAttribute('aria-expanded', Number(btn.getAttribute('data-seat')) === visualPassiveSeat ? 'true' : 'false');
     });
-    if (!visualMode || visualPassiveSeat === null || !state || !state.players[visualPassiveSeat]) {
-      el.visualPassive.hidden = true;
-      el.visualPassive.innerHTML = '';
-      return;
-    }
+    Array.prototype.forEach.call(el.visualSeats.querySelectorAll('.seat-passive-popover'), function (pop) {
+      pop.hidden = true;
+      pop.innerHTML = '';
+    });
+    Array.prototype.forEach.call(el.visualSeats.querySelectorAll('.seat'), function (seat) {
+      seat.classList.toggle('passive-open', Number(seat.getAttribute('data-seat')) === visualPassiveSeat);
+    });
+    if (!visualMode || visualPassiveSeat === null || !state || !state.players[visualPassiveSeat]) return;
     var q = state.players[visualPassiveSeat];
     var def = characterDefById(q.charId);
-    if (!def) {
-      el.visualPassive.hidden = true;
-      el.visualPassive.innerHTML = '';
-      return;
-    }
-    el.visualPassive.hidden = false;
+    if (!def) return;
+    var seat = el.visualSeats.querySelector('.seat[data-seat="' + visualPassiveSeat + '"]');
+    var pop = seat ? seat.querySelector('.seat-passive-popover') : null;
+    if (!pop) return;
     var passiveCloseLabel = 'Закрыть';
-    el.visualPassive.innerHTML =
+    pop.innerHTML =
       '<div class="hand-panel-head"><h4>' + escapeHtml('Пассивная способность: ' + q.name) + '</h4>' +
-      '<button type="button" class="hand-close" id="visual-passive-close">' + passiveCloseLabel + '</button></div>' +
+      '<button type="button" class="hand-close visual-passive-close">' + passiveCloseLabel + '</button></div>' +
       '<p class="visual-passive-text">' + escapeHtml(def.passive) + '</p>';
-    var closeBtn = document.getElementById('visual-passive-close');
-    if (closeBtn) closeBtn.addEventListener('click', closeVisualPassive);
+    pop.hidden = false;
+    var closeBtn = pop.querySelector('.visual-passive-close');
+    if (closeBtn) {
+      closeBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        closeVisualPassive();
+      });
+    }
   }
 
   function openVisualPassive(idx) {
@@ -1194,7 +1200,8 @@
     visualPassiveSeat = idx;
     renderVisualPassive();
     say('Пассивная способность: ' + q.name + '. ' + def.passive);
-    var closeBtn = document.getElementById('visual-passive-close');
+    var seat = el.visualSeats.querySelector('.seat[data-seat="' + idx + '"]');
+    var closeBtn = seat ? seat.querySelector('.visual-passive-close') : null;
     if (closeBtn) closeBtn.focus({ preventScroll: true });
   }
 
@@ -1273,6 +1280,7 @@
       if (q.idx === state.turn) classes.push('current');
       if (!q.alive) classes.push('dead');
       if (nb.indexOf(q.idx) >= 0) classes.push('neighbor');
+      if (visualPassiveSeat === q.idx) classes.push('passive-open');
       var targetable = visualTargetMode && visualTargetMode.targets.indexOf(q.idx) >= 0;
       if (targetable) classes.push('targetable');
       var badge = '';
@@ -1297,8 +1305,9 @@
           '</button>' +
         '</div>' +
         '<div class="seat-head"><span class="seat-name">' + escapeHtml(q.name) + '</span>' + badge + '</div>' +
+        '<div class="seat-passive-popover" id="seat-passive-' + q.idx + '" hidden></div>' +
         '<div class="seat-world">' + escapeHtml(D.WORLDS[q.world]) + '</div>' +
-        '<button type="button" class="seat-passive" data-seat="' + q.idx + '" aria-label="' + escapeHtml(passiveLabel) + '" aria-controls="visual-passive" aria-expanded="' + (visualPassiveSeat === q.idx ? 'true' : 'false') + '" title="' + escapeHtml(passiveLabel) + '">' + passiveButtonLabel + '</button>' +
+        '<button type="button" class="seat-passive" data-seat="' + q.idx + '" aria-label="' + escapeHtml(passiveLabel) + '" aria-controls="seat-passive-' + q.idx + '" aria-expanded="' + (visualPassiveSeat === q.idx ? 'true' : 'false') + '" title="' + escapeHtml(passiveLabel) + '">' + passiveButtonLabel + '</button>' +
         '<div class="seat-stats">' +
           '<span aria-label="' + escapeHtml('Здоровье ' + q.hp) + '">❤ ' + q.hp + '</span>' +
           '<span aria-label="' + escapeHtml('Менталка ' + q.mental) + '">🧠 ' + q.mental + '</span>' +
@@ -1331,6 +1340,7 @@
       seat.addEventListener('click', function (e) {
         if (e.target.closest && e.target.closest('.mini-pile')) return;
         if (e.target.closest && e.target.closest('.seat-passive')) return;
+        if (e.target.closest && e.target.closest('.seat-passive-popover')) return;
         selectVisualTarget(Number(seat.getAttribute('data-seat')));
       });
     });

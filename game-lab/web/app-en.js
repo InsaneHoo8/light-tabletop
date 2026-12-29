@@ -1677,10 +1677,19 @@
         return;
       }
       if (visualMode) {
+        var attackOptions = allowedTargets.map(function (t) {
+          var side = t === nbOrder[0] ? 'left' : 'right';
+          return {
+            idx: t,
+            label: state.players[t].name + ', ' + side + ', ' + state.players[t].hp + ' ' +
+              healthWord(state.players[t].hp) + ' of ' + state.players[t].maxHp
+          };
+        });
         visualTargetMode = {
           kind: 'attack',
           targets: allowedTargets,
-          prompt: 'Who to attack? Click a fighter on the table. Escape — cancel.',
+          options: attackOptions,
+          prompt: 'Who to attack? Click a fighter on the table or choose with a button. Escape — cancel.',
           onPick: attackTargetChosen
         };
         renderVisualBoard();

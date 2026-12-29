@@ -1720,10 +1720,19 @@
         return;
       }
       if (visualMode) {
+        var attackOptions = allowedTargets.map(function (t) {
+          var side = t === nbOrder[0] ? 'слева' : 'справа';
+          return {
+            idx: t,
+            label: state.players[t].name + ', ' + side + ', ' + state.players[t].hp + ' ' +
+              healthWord(state.players[t].hp) + ' из ' + state.players[t].maxHp
+          };
+        });
         visualTargetMode = {
           kind: 'attack',
           targets: allowedTargets,
-          prompt: 'Кого атаковать? Кликните по бойцу на столе. Escape — отмена.',
+          options: attackOptions,
+          prompt: 'Кого атаковать? Кликните по бойцу на столе или выберите кнопкой. Escape — отмена.',
           onPick: attackTargetChosen
         };
         renderVisualBoard();

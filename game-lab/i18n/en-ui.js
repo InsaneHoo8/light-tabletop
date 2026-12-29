@@ -416,6 +416,7 @@ export default {
   'Менталка, нужна для артефактов': 'Mental, needed for artifacts',
   'Энергия, нужна для способностей': 'Energy, needed for abilities',
   'Кого атаковать? Кликните по бойцу на столе. Escape — отмена.': 'Who to attack? Click a fighter on the table. Escape — cancel.',
+  'Кого атаковать? Кликните по бойцу на столе или выберите кнопкой. Escape — отмена.': 'Who to attack? Click a fighter on the table or choose with a button. Escape — cancel.',
   'Кого выбрать целью? Кликните по бойцу на столе. Escape — отмена.': 'Who to target? Click a fighter on the table. Escape — cancel.',
   'Кого выбрать целью? Кликните по бойцу на столе или выберите кнопкой. Escape — отмена.': 'Who to target? Click a fighter on the table or choose with a button. Escape — cancel.',
   'Выберите цель на столе. Escape — отмена.': 'Choose a target on the table. Escape — cancel.',

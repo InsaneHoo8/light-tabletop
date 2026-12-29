@@ -2155,6 +2155,11 @@
     }
 
     if (key === 'escape') {
+      if (el.legendPanel && !el.legendPanel.hidden) {
+        e.preventDefault();
+        closeLegend();
+        return;
+      }
       if (visualTargetMode) {
         e.preventDefault();
         cancelVisualTargeting();

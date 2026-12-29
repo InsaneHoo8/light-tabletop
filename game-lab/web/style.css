@@ -633,6 +633,20 @@ body.visual-mode #log {
   color: #c7ddce;
 }
 
+.table-pools {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.2rem 0.65rem;
+  margin-top: 0.4rem;
+  color: #d2e4d6;
+  font-size: 0.64rem;
+}
+
+.table-pools span {
+  white-space: nowrap;
+}
+
 .seat {
   position: absolute;
   left: var(--x);
@@ -830,6 +844,21 @@ body.visual-mode #log {
   font-size: 0.75rem;
   font-weight: 700;
   text-align: center;
+}
+
+.mini-key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.05rem;
+  height: 1.05rem;
+  padding: 0 0.18rem;
+  border: 1px solid #6c7d8e;
+  border-radius: 0.22rem;
+  background: rgba(0, 0, 0, 0.35);
+  color: #f5e4b0;
+  font-size: 0.58rem;
+  line-height: 1;
 }
 
 .seat-status {

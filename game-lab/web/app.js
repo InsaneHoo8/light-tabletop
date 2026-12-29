@@ -806,17 +806,33 @@
     return true;
   }
 
-  function selectVisualAttackTarget(idx) {
-    if (!visualTargetMode || visualTargetMode.kind !== 'attack') return;
-    if (visualTargetMode.targets.indexOf(idx) < 0) return;
+  function selectVisualTarget(idx) {
+    if (!visualTargetMode || visualTargetMode.targets.indexOf(idx) < 0) return;
+    var mode = visualTargetMode;
     visualTargetMode = null;
     renderVisualBoard();
-    attackTargetChosen(idx);
+    if (typeof mode.onPick === 'function') mode.onPick(idx);
   }
 
   function cancelVisualTargeting() {
     if (!visualTargetMode) return;
     visualTargetMode = null;
+    renderVisualBoard();
+    renderActions();
+  }
+
+  function startVisualTargeting(kind, options, prompt) {
+    var byIdx = {};
+    options.forEach(function (o) { byIdx[o.idx] = o; });
+    visualTargetMode = {
+      kind: kind,
+      targets: options.map(function (o) { return o.idx; }),
+      prompt: prompt,
+      onPick: function (idx) {
+        var o = byIdx[idx];
+        if (o && typeof o.run === 'function') o.run();
+      }
+    };
     renderVisualBoard();
     renderActions();
   }
@@ -855,10 +871,20 @@
     var visualYou = 'ВЫ';
     var visualTurn = 'ход';
     var visualDead = 'выбыл';
+    var ownPools = '';
+    if (state.players[human]) {
+      var own = state.players[human];
+      ownPools = '<div class="table-pools">' +
+        '<span>' + 'Свежий пул' + ': ' + own.pool.length + '</span>' +
+        '<span>' + 'Старый сброс' + ': ' + own.oldDiscard.length + '</span>' +
+        '<span>' + 'Новый сброс' + ': ' + own.newDiscard.length + '</span>' +
+        '</div>';
+    }
     el.visualCenter.innerHTML =
       '<div class="table-round">' + roundLabel + state.round + '</div>' +
       '<div class="table-turn">' + escapeHtml(centerText) + '</div>' +
-      '<div class="table-deck">' + deckLabel + state.deck.length + '</div>';
+      '<div class="table-deck">' + deckLabel + state.deck.length + '</div>' +
+      ownPools;
 
     var nb = E.neighbors(state, human);
     var html = '';
@@ -875,8 +901,7 @@
       if (q.idx === state.turn) classes.push('current');
       if (!q.alive) classes.push('dead');
       if (nb.indexOf(q.idx) >= 0) classes.push('neighbor');
-      var targetable = visualTargetMode && visualTargetMode.kind === 'attack' &&
-        visualTargetMode.targets.indexOf(q.idx) >= 0;
+      var targetable = visualTargetMode && visualTargetMode.targets.indexOf(q.idx) >= 0;
       if (targetable) classes.push('targetable');
       var badge = '';
       if (q.idx === human) badge += '<span class="seat-badge you-badge">' + visualYou + '</span>';
@@ -885,13 +910,15 @@
       var myPiles = q.idx === human;
       var abilityOff = !myPiles || abilityCount === 0;
       var artifactOff = !myPiles || q.hand.length === 0;
+      var abilityKey = myPiles ? '<span class="mini-key">A</span>' : '';
+      var artifactKey = myPiles ? '<span class="mini-key">D</span>' : '';
       html += '<div class="' + classes.join(' ') + '" data-seat="' + q.idx + '" style="--x:' + x.toFixed(2) + '%;--y:' + y.toFixed(2) + '%">' +
         '<div class="seat-piles">' +
           '<button type="button" class="mini-pile ability-pile" data-pile="abilities" data-seat="' + q.idx + '"' + (abilityOff ? ' disabled' : '') + '>' +
-            '<span class="mini-deck ability-deck"><span class="mini-deck-icon">🃏</span></span><span class="mini-count">' + abilityCount + '</span>' +
+            '<span class="mini-deck ability-deck"><span class="mini-deck-icon">🃏</span></span><span class="mini-count">' + abilityCount + '</span>' + abilityKey +
           '</button>' +
           '<button type="button" class="mini-pile artifact-pile" data-pile="artifacts" data-seat="' + q.idx + '"' + (artifactOff ? ' disabled' : '') + '>' +
-            '<span class="mini-deck artifact-deck"><span class="mini-deck-icon">🎒</span></span><span class="mini-count">' + q.hand.length + '</span>' +
+            '<span class="mini-deck artifact-deck"><span class="mini-deck-icon">🎒</span></span><span class="mini-count">' + q.hand.length + '</span>' + artifactKey +
           '</button>' +
         '</div>' +
         '<div class="seat-head"><span class="seat-name">' + escapeHtml(q.name) + '</span>' + badge + '</div>' +
@@ -915,7 +942,7 @@
     Array.prototype.forEach.call(el.visualSeats.querySelectorAll('.seat.targetable'), function (seat) {
       seat.addEventListener('click', function (e) {
         if (e.target.closest && e.target.closest('.mini-pile')) return;
-        selectVisualAttackTarget(Number(seat.getAttribute('data-seat')));
+        selectVisualTarget(Number(seat.getAttribute('data-seat')));
       });
     });
   }
@@ -1230,7 +1257,7 @@
       cancelVisual.textContent = 'Отмена';
       cancelVisual.addEventListener('click', cancelVisualTargeting);
       el.actions.appendChild(cancelVisual);
-      el.prompt.textContent = 'Кого атаковать? Кликните по бойцу на столе. Escape — отмена.';
+      el.prompt.textContent = visualTargetMode.prompt || 'Выберите цель на столе. Escape — отмена.';
       if (cancelVisual) cancelVisual.focus({ preventScroll: true });
       return;
     }
@@ -1445,7 +1472,12 @@
         return;
       }
       if (visualMode) {
-        visualTargetMode = { kind: 'attack', targets: allowedTargets };
+        visualTargetMode = {
+          kind: 'attack',
+          targets: allowedTargets,
+          prompt: 'Кого атаковать? Кликните по бойцу на столе. Escape — отмена.',
+          onPick: attackTargetChosen
+        };
         renderVisualBoard();
         renderActions();
         return;
@@ -1596,9 +1628,13 @@
             extra += ' (щит ' + rec.shield + (rec.hp > 0 ? ', здоровье ' + rec.hp : '') + ')';
           }
         }
-        return { label: t.label + ', ' + state.players[t.index].hp + ' здоровья' + extra, run: function () { doApply('ability', { ability: index, target: t.index }); } };
+        return { idx: t.index, label: t.label + ', ' + state.players[t.index].hp + ' здоровья' + extra, run: function () { doApply('ability', { ability: index, target: t.index }); } };
       });
       if (!targets.length) { say(hitsMode ? 'Нет игроков, которые наносили вам урон.' : 'Цели нет.'); renderActions(); return; }
+      if (visualMode) {
+        startVisualTargeting('ability', targets, 'Кого выбрать целью? Кликните по бойцу на столе. Escape — отмена.');
+        return;
+      }
       menu(targets, 'По кому?');
       return;
     }
@@ -1661,6 +1697,7 @@
         return true;
       }).map(function (t) {
         return {
+          idx: t.index,
           label: t.label + ', ' + state.players[t.index].hp + ' ' + healthWord(state.players[t.index].hp),
           run: function () {
             if (ab.choosePuppet && m.ops && m.ops.some(function (o) { return o.t === 'puppet'; })) {
@@ -1671,6 +1708,11 @@
           }
         };
       });
+      if (!targets.length) { say('Цели нет.'); renderActions(); return; }
+      if (visualMode) {
+        startVisualTargeting('ability', targets, 'Кого выбрать целью? Кликните по бойцу на столе. Escape — отмена.');
+        return;
+      }
       menu(targets, 'По кому?');
     } else {
       doApply('ability', { ability: index, mode: mi });
@@ -1697,10 +1739,16 @@
           note = ', артефактов ' + q.hand.length + ' — урон ' + damageNow;
         }
         return {
+          idx: t.index,
           label: t.label + ', ' + q.hp + ' здоровья' + note,
           run: function () { doApply('useArtifact', { artifact: index, target: t.index }); }
         };
       });
+      if (!targets.length) { say('Цели нет.'); renderActions(); return; }
+      if (visualMode) {
+        startVisualTargeting('artifact', targets, 'Кого выбрать целью? Кликните по бойцу на столе. Escape — отмена.');
+        return;
+      }
       menu(targets, 'На кого направить?');
       return;
     }
@@ -2084,7 +2132,7 @@
     if (/^Numpad[0-9]$/.test(code)) return code.slice(6);
 
     var letters = {
-      KeyH: 'h', KeyS: 's', KeyR: 'r', KeyN: 'n', KeyC: 'c', KeyM: 'm', KeyP: 'p', KeyQ: 'q', KeyW: 'w', KeyE: 'e'
+      KeyH: 'h', KeyS: 's', KeyR: 'r', KeyN: 'n', KeyC: 'c', KeyM: 'm', KeyP: 'p', KeyQ: 'q', KeyW: 'w', KeyE: 'e', KeyA: 'a', KeyD: 'd'
     };
     if (letters[code]) return letters[code];
     if (code === 'Space') return ' ';
@@ -2152,6 +2200,12 @@
     if (key === 'escape' && (!state || E.isOver(state)) && listOpen) {
       e.preventDefault();
       closeList(false);
+      return;
+    }
+
+    if (visualMode && state && state.phase === 'main' && !step && !visualTargetMode && !hasPendingChoice() && (key === 'a' || key === 'd')) {
+      e.preventDefault();
+      toggleVisualHand(key === 'a' ? 'abilities' : 'artifacts');
       return;
     }
 

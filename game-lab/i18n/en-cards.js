@@ -31,9 +31,9 @@ export default {
       text: 'Grigori the Great is the president of superhumanity, who has outlived several governments and one religion of his own. He no longer believes in ideology, but he remembers perfectly well how people are swayed by decrees, sanctions and firm demand.'
     },
     mag: {
-      full: 'Mad Mage',
+      full: 'Mad Mage Mednus',
       passive: 'Exchanging an artifact gives both energy and an ability under the usual rules.',
-      text: 'The Mad Mage was the first at the academy to touch what should not be touched, and survived, which surprised him more than anyone. Since then, power has obeyed him poorly but regularly, and every experiment has become a public lesson in what not to repeat.'
+      text: 'Mednus was the first at the academy to touch what should not be touched, and survived, which surprised him more than anyone. Since then, power has obeyed him poorly but regularly, and every experiment has become a public lesson in what not to repeat.'
     },
     grog: {
       full: 'Troll Berserker Grog',

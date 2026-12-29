@@ -1858,7 +1858,7 @@
   function pickExchangeMode(index) {
     var p = state.players[human];
 
-    /* Маг при обмене получает и энергию, и способность: показываем, что именно получит */
+    /* Мэднус при обмене получает и энергию, и способность: показываем, что именно получит */
     if (p.charId === 'mag') {
       var magArt = E.artifactById(p.hand[index]);
       var magNext = p.pool.length ? p.pool[p.pool.length - 1] : (p.oldDiscard.length ? p.oldDiscard[p.oldDiscard.length - 1] : null);
@@ -1866,11 +1866,11 @@
       var magHandFull = p.abilities.filter(function (ab) { return !ab.stolen; }).length >= p.handLimit;
       var magLabel;
       if (!magHandFull && magNext) {
-        magLabel = 'Обменять «' + magArt.name + '»: Маг получит энергию и способность «' + magNext.name + '» (' + magSource + ')';
+        magLabel = 'Обменять «' + magArt.name + '»: Мэднус получит энергию и способность «' + magNext.name + '» (' + magSource + ')';
       } else if (magHandFull) {
-        magLabel = 'Обменять «' + magArt.name + '»: Маг получит только энергию: рука способностей полна';
+        magLabel = 'Обменять «' + magArt.name + '»: Мэднус получит только энергию: рука способностей полна';
       } else {
-        magLabel = 'Обменять «' + magArt.name + '»: Маг получит только энергию: возвращать нечего';
+        magLabel = 'Обменять «' + magArt.name + '»: Мэднус получит только энергию: возвращать нечего';
       }
       menu([{ label: magLabel, run: function () { doApply('exchange', { artifact: index }); } }], 'Что получить за артефакт?');
       return;

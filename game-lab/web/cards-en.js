@@ -1001,11 +1001,11 @@ var CHARACTERS = [
   },
   {
     "id": "mag",
-    "name": "Mad Mage",
-    "full": "Mad Mage",
-    "gen": "Mad Mage",
-    "acc": "Mad Mage",
-    "dat": "Mad Mage",
+    "name": "Mednus",
+    "full": "Mad Mage Mednus",
+    "gen": "Mednus",
+    "acc": "Mednus",
+    "dat": "Mednus",
     "world": "fantasy",
     "hp": 26,
     "dmg": 1,
@@ -1015,7 +1015,7 @@ var CHARACTERS = [
     "artifactLimit": 999,
     "passive": "Exchanging an artifact gives both energy and an ability under the usual rules.",
     "shieldCap": 5,
-    "text": "Mad Mage",
+    "text": "Mad Mage Mednus",
     "abilities": [
       {
         "id": "vspyshka",

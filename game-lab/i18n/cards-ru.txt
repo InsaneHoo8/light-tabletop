@@ -115,7 +115,7 @@ AB|grigori|raspil|desc|сбрасывает артефакт, даёт четы�
 AB|grigori|ukaz|name|Запретительный указ
 AB|grigori|ukaz|desc|до вашего следующего хода нельзя играть способности от двух энергии и артефакты от трёх менталки
 CHAR|mag|title|
-CHAR|mag|full|Безумный Маг
+CHAR|mag|full|Безумный Маг Мэднус
 CHAR|mag|passive|Обмен артефакта даёт и энергию, и способность, причём карту маг выбирает сам.
 AB|mag|vspyshka|name|Вспышка Бездны
 AB|mag|vspyshka|desc|шесть урона цели и два себе

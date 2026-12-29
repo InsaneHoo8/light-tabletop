@@ -81,7 +81,7 @@ const SHORT = {
   borya: 'Borya',
   lyusya: 'Lyusya',
   grigori: 'Grigori',
-  mag: 'Mad Mage',
+  mag: 'Mednus',
   grog: 'Grog',
   zhulien: 'Julien',
   omnis: 'Omnis',

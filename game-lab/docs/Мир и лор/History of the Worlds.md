@@ -36,7 +36,7 @@ A world where magic beat gunpowder. There used to be great kingdoms here, but th
 
 Plenty of magic, very little food. The fields are trampled, the granaries empty, and those who survived learned to value a plain filling meal above gold. To the Schism, a sausage in dough is not a delicacy but a matter of survival.
 
-Here live the troll berserker **Grog**, who swings a club and gets angry when underfed; the thief-aristocrat **Julien**, making a living from pickpocketing and good manners; and the **Mad Mage**, whose spells work, though rarely as intended.
+Here live the troll berserker **Grog**, who swings a club and gets angry when underfed; the thief-aristocrat **Julien**, making a living from pickpocketing and good manners; and **Mednus**, whose spells work, though rarely as intended.
 
 ### Neonheim
 

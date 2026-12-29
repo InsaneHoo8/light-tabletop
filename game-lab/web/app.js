@@ -1425,7 +1425,7 @@
     }
     list.push({ id: 'ability', label: 'Способность из руки (закончит ход)', disabled: p.abilities.length === 0, kind: 'ability' });
     list.push({ id: 'artifact', label: 'Применить артефакт (закончит ход)', disabled: p.hand.length === 0, kind: 'artifact' });
-    list.push({ id: 'exchange', label: 'Обменять артефакт (ход останется у вас)', disabled: p.hand.length === 0, kind: 'exchange' });
+    list.push({ id: 'exchange', label: 'Восстановить энергию или способность. Требуется артефакт', disabled: p.hand.length === 0, kind: 'exchange' });
     list.push({
       id: 'take',
       label: p.noTakeArtifacts > 0
@@ -1464,7 +1464,7 @@
 
   function visualActionsFor(p) {
     return actionsFor(p).filter(function (a) {
-      return a.kind !== 'ability' && a.kind !== 'artifact' && a.kind !== 'exchange';
+      return a.kind !== 'ability' && a.kind !== 'artifact';
     }).map(function (a) {
       if (a.kind !== 'attack') return a;
       var copy = {};
@@ -1544,7 +1544,7 @@
     var p = state.players[human];
     var list = visualMode ? visualActionsFor(p) : actionsFor(p);
     list.forEach(function (a, i) {
-      if (visualMode && (a.kind === 'ability' || a.kind === 'artifact' || a.kind === 'exchange')) return;
+      if (visualMode && (a.kind === 'ability' || a.kind === 'artifact')) return;
       var b = document.createElement('button');
       b.type = 'button';
       b.textContent = (i + 1) + '. ' + a.label;

@@ -74,6 +74,7 @@ export default {
   'На кого направить?': 'Who to target?',
   'На столе ещё: ': 'Still at the table: ',
   'Обменять артефакт (ход останется у вас)': 'Exchange an artifact (turn stays with you)',
+  'Восстановить энергию или способность. Требуется артефакт': 'Restore energy or an ability. Requires an artifact',
   'Обычная атака наносит ': 'A normal attack deals ',
   'Партия восстановлена. Круг ': 'Game restored. Round ',
   'Персонаж: ': 'Character: ',

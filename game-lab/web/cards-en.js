@@ -22,7 +22,7 @@ var CHARACTERS = [
     "mana": 5,
     "handLimit": 4,
     "artifactLimit": 999,
-    "passive": "Once per turn, exchanges one artifact with any player without spending an action.",
+    "passive": "Once per turn, she imposes a one-sided exchange: she swaps one artifact with any player without spending an action.",
     "shieldCap": 5,
     "text": "Corporate Manipulator Mirai",
     "abilities": [

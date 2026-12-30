@@ -623,6 +623,10 @@ body.visual-mode #log {
   z-index: 1;
 }
 
+.visual-center > * {
+  pointer-events: auto;
+}
+
 .table-round {
   font-size: 0.76rem;
   letter-spacing: 0.16em;

@@ -505,7 +505,7 @@ var CHARACTERS = [
     "mana": 5,
     "handLimit": 4,
     "artifactLimit": 999,
-    "passive": "His normal attack is one point weaker. When he is two energy short, he adds one point to normal attack damage. When he is four short, he adds one more, but also takes one point more damage from any source.",
+    "passive": "When he is two energy short, he adds one point to normal attack damage. When he is four short, he adds one more, but also takes one point more damage from any source.",
     "shieldCap": 5,
     "text": "Drunkard Wizard \"Borya Zalivnoy\"",
     "abilities": [

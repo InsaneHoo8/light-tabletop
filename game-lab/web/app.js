@@ -17,6 +17,7 @@
   var autoBots = true;
   var saidOver = false;
   var soundOn = false;
+  var pendingLangResume = false;
   var history = [];        /* все применённые действия по порядку */
   var chainSnapshot = null;  /* снимок партии до начала цепочки выбора */
   var chainHistoryLen = 0;
@@ -37,6 +38,14 @@
   try {
     visualMode = new URLSearchParams(location.search).get('view') === 'visual';
   } catch (e) { visualMode = /[?&]view=visual(?:&|$)/.test(location.search); }
+  try {
+    var langSwitchState = JSON.parse(sessionStorage.getItem('light-tabletop-lang-switch') || 'null');
+    if (langSwitchState) {
+      if (langSwitchState.visual) visualMode = true;
+      pendingLangResume = !!langSwitchState.resume;
+      sessionStorage.removeItem('light-tabletop-lang-switch');
+    }
+  } catch (e) {}
   var SAVE_KEY = 'light-tabletop-save';
   var audioCtx = null;
 
@@ -2801,6 +2810,28 @@
   /* ---------- запуск ---------- */
 
   fillCharacters();
+  Array.prototype.forEach.call(document.querySelectorAll('.lang-switch a'), function (link) {
+    link.addEventListener('click', function (e) {
+      if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+      try {
+        if (state && !E.isOver(state)) {
+          saveGame();
+          sessionStorage.setItem('light-tabletop-lang-switch', JSON.stringify({
+            resume: true,
+            visual: visualMode
+          }));
+        } else {
+          sessionStorage.removeItem('light-tabletop-lang-switch');
+        }
+      } catch (err) {}
+      var target;
+      try { target = new URL(link.href, location.href); } catch (err) { return; }
+      if (visualMode) target.searchParams.set('view', 'visual');
+      else target.searchParams.delete('view');
+      e.preventDefault();
+      location.href = target.href;
+    });
+  });
   if (el.versionSighted) {
     el.versionSighted.addEventListener('click', function () { setVisualMode(true); });
   }
@@ -2865,6 +2896,10 @@
       try { localStorage.setItem('soundOn', soundOn ? '1' : '0'); } catch (e) {}
       if (soundOn) beep(600, 80);
     });
+  }
+
+  if (pendingLangResume && loadSave()) {
+    resumeGame();
   }
 
   if (location.search.indexOf('selftest') >= 0) {

@@ -1081,6 +1081,16 @@
     return n > 0 ? '+' + n : String(n);
   }
 
+  function shieldSourceText(q) {
+    if (!q.shield || !q.shieldCards || !q.shieldCards.length) return '';
+    var names = [];
+    q.shieldCards.forEach(function (c) {
+      if (c && c.value > 0 && c.source) names.push(c.source);
+    });
+    if (!names.length) return '';
+    return 'Shield: ' + names.join(' + ') + ' = ' + q.shield + ' of ' + q.shieldCap;
+  }
+
   function visualSeatLabel(q) {
     var abilityCount = q.abilities.filter(function (x) { return !x.stolen; }).length;
     var statuses = statusItems(q).map(function (s) { return s.text; }).join(', ');
@@ -1427,7 +1437,10 @@
     var list = [];
     function add(text, tone) { list.push({ text: text, tone: tone || 'neutral' }); }
 
-    if (q.shield > 0) add('shield ' + q.shield + ' of ' + q.shieldCap, 'good');
+    if (q.shield > 0) {
+      var shieldText = shieldSourceText(q);
+      add(shieldText || ('shield ' + q.shield + ' of ' + q.shieldCap), 'good');
+    }
     if (q.retal > 0) add('drunken barrier: a directed attack against you deals ' + q.retal + ' damage', 'good');
     if (q.buff > 0) add('damage +' + q.buff, 'good');
     if (q.buffAll > 0) add('damage +' + q.buffAll + ' to everyone', 'good');

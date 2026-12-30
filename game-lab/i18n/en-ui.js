@@ -161,6 +161,7 @@ export default {
   'Стол': 'Table',
   'Стол.': 'Table.',
   'Щит ': 'Shield ',
+  'Щит: ': 'Shield: ',
   'Урон ': 'Damage ',
   'Стрелки вверх и вниз — листать кнопки действий и варианты выбора.': 'Up and down arrows — scroll action buttons and choice options.',
   'Управление': 'Controls',

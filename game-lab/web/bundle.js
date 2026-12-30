@@ -749,7 +749,7 @@ function restoreCancelledHit(p, rec) {
     shieldAdded = Math.min(hr.shield, room);
     p.shield += shieldAdded;
     if (hr.broke && hr.cards && hr.cards.length && p.shieldCards.length === 0) {
-      p.shieldCards = hr.cards.map(function (c) { return { value: c.value }; });
+      p.shieldCards = hr.cards.map(function (c) { return { value: c.value, source: c.source }; });
       cardBack = true;
     }
   }
@@ -1258,7 +1258,10 @@ function applyOps(s, actor, ops, ctx, events) {
           events.push('Активная карта щита уже есть.');
           break;
         }
-        cards.push({ value: shieldVal });
+        cards.push({
+          value: shieldVal,
+          source: ctx && ctx.sourceName ? ctx.sourceName : (actor && actor.name ? actor.name : '')
+        });
         actor.shield += shieldVal;
         if (actor.shield > actor.shieldCap) {
           var over = actor.shield - actor.shieldCap;

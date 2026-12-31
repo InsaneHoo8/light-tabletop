@@ -395,6 +395,12 @@
     });
     var html = '';
     var selectedBadge = '✓ SELECTED';
+    var statHealthLabel = 'Health ';
+    var statDamageLabel = 'Damage ';
+    var statMentalLabel = 'Mental ';
+    var statEnergyLabel = 'Energy ';
+    var statHandLabel = 'Hand limit ';
+    var statShieldLabel = 'Shield capacity ';
     worldOrder.forEach(function (world) {
       var list = [];
       D.CHARACTERS.forEach(function (c, i) {
@@ -409,7 +415,14 @@
           '<span class="visual-char-head"><span class="visual-char-avatar">' + escapeHtml(c.name.charAt(0)) + '</span>' +
           '<span class="visual-char-titles"><span class="visual-char-name">' + escapeHtml(c.name) + '</span>' +
           '<span class="visual-char-role">' + escapeHtml(visualCharacterRole(c)) + '</span></span></span>' +
-          '<span class="visual-char-stats"><span>❤ ' + c.hp + '</span><span>💥 ' + c.dmg + '</span><span>🧠 ' + c.mental + '</span><span>⚡ ' + c.mana + '</span><span>🃏 ' + c.handLimit + '</span><span>🛡️ ' + (c.shieldCap || 5) + '</span></span>' +
+          '<span class="visual-char-stats">' +
+          '<span><span aria-hidden="true">❤</span><span class="visually-hidden">' + statHealthLabel + '</span>' + c.hp + '</span>' +
+          '<span><span aria-hidden="true">💥</span><span class="visually-hidden">' + statDamageLabel + '</span>' + c.dmg + '</span>' +
+          '<span><span aria-hidden="true">🧠</span><span class="visually-hidden">' + statMentalLabel + '</span>' + c.mental + '</span>' +
+          '<span><span aria-hidden="true">⚡</span><span class="visually-hidden">' + statEnergyLabel + '</span>' + c.mana + '</span>' +
+          '<span><span aria-hidden="true">🃏</span><span class="visually-hidden">' + statHandLabel + '</span>' + c.handLimit + '</span>' +
+          '<span><span aria-hidden="true">🛡️</span><span class="visually-hidden">' + statShieldLabel + '</span>' + (c.shieldCap || 5) + '</span>' +
+        '</span>' +
           '<span class="visual-char-passive">' + 'Passive ability: ' + escapeHtml(c.passive) + '</span>' +
           '</button>';
       });
@@ -421,7 +434,7 @@
     html += '<section class="world-group random-group"><div class="world-cards">' +
       '<button type="button" class="visual-char-card random' + (randomSelected ? ' selected' : '') + '" data-char-index="' + RANDOM_INDEX + '" aria-pressed="' + (randomSelected ? 'true' : 'false') + '">' +
       (randomSelected ? '<span class="visual-char-check">' + selectedBadge + '</span>' : '') +
-      '<span class="visual-char-head"><span class="visual-char-avatar">🎲</span>' +
+      '<span class="visual-char-head"><span class="visual-char-avatar" aria-hidden="true">🎲</span>' +
       '<span class="visual-char-titles"><span class="visual-char-name">' + randomTitle + '</span>' +
       '<span class="visual-char-role">' + escapeHtml('The hero will be chosen when the battle starts.') + '</span></span></span>' +
       '</button></section>';
@@ -1221,6 +1234,11 @@
     var visualYou = 'YOU';
     var visualTurn = 'turn';
     var visualDead = 'Out';
+    var seatHealthLabel = 'Health ';
+    var seatMentalLabel = 'Mental ';
+    var seatEnergyLabel = 'Energy ';
+    var seatShieldLabel = 'Shield ';
+    var seatDamageLabel = 'Damage ';
     var ownPools = '';
     if (state.players[human]) {
       var own = state.players[human];
@@ -1273,11 +1291,11 @@
       var passiveButtonLabel = 'P.A.';
       html += '<div class="' + classes.join(' ') + '" role="group" aria-label="' + escapeHtml(visualSeatLabel(q)) + '" data-seat="' + q.idx + '" style="--x:' + x.toFixed(2) + '%;--y:' + y.toFixed(2) + '%">' +
         '<div class="seat-piles">' +
-          '<button type="button" class="mini-pile ability-pile" data-pile="abilities" data-seat="' + q.idx + '"' + (abilityOff ? ' disabled' : '') + '>' +
-            '<span class="mini-deck ability-deck"><span class="mini-deck-icon">🃏</span></span><span class="mini-count">' + abilityCount + '</span>' + abilityKey +
+          '<button type="button" class="mini-pile ability-pile" data-pile="abilities" data-seat="' + q.idx + '" aria-label="' + escapeHtml('Abilities in hand' + ': ' + abilityCount) + '"' + (abilityOff ? ' disabled' : '') + '>' +
+            '<span class="mini-deck ability-deck"><span class="mini-deck-icon" aria-hidden="true">🃏</span></span><span class="mini-count">' + abilityCount + '</span>' + abilityKey +
           '</button>' +
-          '<button type="button" class="mini-pile artifact-pile" data-pile="artifacts" data-seat="' + q.idx + '"' + (artifactOff ? ' disabled' : '') + '>' +
-            '<span class="mini-deck artifact-deck"><span class="mini-deck-icon">🎒</span></span><span class="mini-count">' + q.hand.length + '</span>' + artifactKey +
+          '<button type="button" class="mini-pile artifact-pile" data-pile="artifacts" data-seat="' + q.idx + '" aria-label="' + escapeHtml('Artifacts in hand' + ': ' + q.hand.length) + '"' + (artifactOff ? ' disabled' : '') + '>' +
+            '<span class="mini-deck artifact-deck"><span class="mini-deck-icon" aria-hidden="true">🎒</span></span><span class="mini-count">' + q.hand.length + '</span>' + artifactKey +
           '</button>' +
         '</div>' +
         '<div class="seat-head"><span class="seat-name">' + escapeHtml(q.name) + '</span>' + badge + '</div>' +
@@ -1285,11 +1303,11 @@
         '<div class="seat-world">' + escapeHtml(D.WORLDS[q.world]) + '</div>' +
         '<button type="button" class="seat-passive" data-seat="' + q.idx + '" aria-label="' + escapeHtml(passiveLabel) + '" aria-controls="seat-passive-' + q.idx + '" aria-expanded="' + (visualPassiveSeat === q.idx ? 'true' : 'false') + '" title="' + escapeHtml(passiveLabel) + '">' + passiveButtonLabel + '</button>' +
         '<div class="seat-stats">' +
-          '<span aria-label="' + escapeHtml('Health ' + q.hp) + '">❤ ' + q.hp + '</span>' +
-          '<span aria-label="' + escapeHtml('Mental ' + q.mental) + '">🧠 ' + q.mental + '</span>' +
-          '<span aria-label="' + escapeHtml('Energy ' + q.mana) + '">⚡ ' + q.mana + '</span>' +
-          '<span aria-label="' + escapeHtml('Shield ' + q.shield) + '">🛡️ ' + q.shield + '</span>' +
-          '<span aria-label="' + escapeHtml('Damage ' + visualEffectiveDamage(q)) + '">💥 ' + visualEffectiveDamage(q) + '</span>' +
+          '<span aria-label="' + escapeHtml(seatHealthLabel + q.hp) + '"><span aria-hidden="true">❤</span><span class="visually-hidden">' + seatHealthLabel + '</span>' + q.hp + '</span>' +
+          '<span aria-label="' + escapeHtml(seatMentalLabel + q.mental) + '"><span aria-hidden="true">🧠</span><span class="visually-hidden">' + seatMentalLabel + '</span>' + q.mental + '</span>' +
+          '<span aria-label="' + escapeHtml(seatEnergyLabel + q.mana) + '"><span aria-hidden="true">⚡</span><span class="visually-hidden">' + seatEnergyLabel + '</span>' + q.mana + '</span>' +
+          '<span aria-label="' + escapeHtml(seatShieldLabel + q.shield) + '"><span aria-hidden="true">🛡️</span><span class="visually-hidden">' + seatShieldLabel + '</span>' + q.shield + '</span>' +
+          '<span aria-label="' + escapeHtml(seatDamageLabel + visualEffectiveDamage(q)) + '"><span aria-hidden="true">💥</span><span class="visually-hidden">' + seatDamageLabel + '</span>' + visualEffectiveDamage(q) + '</span>' +
         '</div>' +
         '<div class="seat-hpbar"><span style="width:' + hpPct + '%"></span></div>' +
         '<div class="seat-status">' + statusHtml + '</div>' +
@@ -1327,6 +1345,8 @@
     if (!el.visualHand || !visualMode || !state) return;
     el.visualHand.innerHTML = '';
     el.visualHand.classList.remove('hand-panel');
+    var energyCostLabel = 'Energy ';
+    var mentalCostLabel = 'Mental ';
 
     if (state.phase === 'pick') {
       var owner = E.pickOwner(state);
@@ -1344,7 +1364,7 @@
         var b = document.createElement('button');
         b.type = 'button';
         b.className = 'game-card pool';
-        b.innerHTML = '<span class="card-cost">⚡ ' + visualCardCost(ab) + '</span>' +
+        b.innerHTML = '<span class="card-cost"><span aria-hidden="true">⚡</span><span class="visually-hidden">' + energyCostLabel + '</span>' + visualCardCost(ab) + '</span>' +
           '<span class="card-name">' + escapeHtml(ab.name) + '</span>' +
           '<span class="card-desc">' + escapeHtml(digits(ab.desc || '')) + '</span>';
         b.addEventListener('click', function () { pickCard(i); });
@@ -1390,7 +1410,7 @@
         b.type = 'button';
         b.className = 'game-card ability' + (usable ? '' : ' unavailable');
         b.disabled = !usable;
-        b.innerHTML = '<span class="card-cost">⚡ ' + visualCardCost(ab) + '</span>' +
+        b.innerHTML = '<span class="card-cost"><span aria-hidden="true">⚡</span><span class="visually-hidden">' + energyCostLabel + '</span>' + visualCardCost(ab) + '</span>' +
           '<span class="card-name">' + escapeHtml(ab.name) + (ab.stolen ? stolenMark : '') + '</span>' +
           '<span class="card-desc">' + escapeHtml(digits(ab.desc || '')) + '</span>';
         b.addEventListener('click', function () {
@@ -1411,7 +1431,7 @@
         var div = document.createElement('div');
         div.className = 'game-card artifact' + (usable ? '' : ' unavailable');
         div.innerHTML = '<button type="button" class="card-main"' + (usable ? '' : ' disabled') + '>' +
-          '<span class="card-cost">🧠 ' + visualArtifactCost(p, art) + '</span>' +
+          '<span class="card-cost"><span aria-hidden="true">🧠</span><span class="visually-hidden">' + mentalCostLabel + '</span>' + visualArtifactCost(p, art) + '</span>' +
           '<span class="card-name">' + escapeHtml(art.name) + '</span>' +
           '<span class="card-desc">' + escapeHtml(digits(art.desc || '')) + '</span>' +
           '</button>' +

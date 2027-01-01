@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>War for the Sausage</title>
-<link rel="stylesheet" href="style.css?v=myd1d1yc">
+<link rel="stylesheet" href="style.css?v=myd24xup">
 </head>
 <body>
 <header>
@@ -149,30 +149,30 @@
     </p>
   </section>
 
-  <section id="online-panel" class="online-panel" hidden aria-labelledby="online-h">
+  <section id="online-panel" class="online-panel" hidden aria-labelledby="online-h" tabindex="-1">
     <h2 id="online-h">Play online</h2>
-    <p class="sub">Open the server address: in GitHub Codespaces it is printed in the terminal; locally it is shown by start-online.bat. All players open the same address. A Codespaces link works over the internet; a local address works only on your network.</p>
-    <p>
-      <label for="online-hero">Your character</label><br>
-      <select id="online-hero"></select>
-    </p>
-    <fieldset class="online-connect" id="online-connect">
-      <legend>Room</legend>
-      <p><button type="button" id="online-create">Create room</button></p>
-      <p>
-        <label for="online-code">Room code</label>
-        <input id="online-code" type="text" maxlength="4" autocomplete="off" style="text-transform:uppercase">
-        <button type="button" id="online-join">Join</button>
-      </p>
-    </fieldset>
+    <p id="online-status" role="status" aria-live="polite"></p>
     <div id="online-lobby" hidden>
-      <p>Room code: <strong id="online-room-code"></strong></p>
+      <p>Players in room: <strong id="online-count">0</strong></p>
+      <p>
+        <label for="online-nick">Your nickname</label>
+        <input id="online-nick" type="text" maxlength="24" autocomplete="off">
+        <button type="button" id="online-nick-save">Change nickname</button>
+      </p>
       <p>Players:</p>
       <ul id="online-player-list"></ul>
       <p><button type="button" id="online-start" hidden>Start game</button></p>
     </div>
-    <p id="online-status" role="status" aria-live="polite"></p>
     <p><button type="button" id="online-leave">Back</button></p>
+  </section>
+
+  <section id="online-draft-panel" class="online-draft-panel" hidden aria-labelledby="online-draft-h" tabindex="-1">
+    <h2 id="online-draft-h">Choose hero</h2>
+    <p id="online-draft-status" role="status" aria-live="polite"></p>
+    <h3>Pick order</h3>
+    <ol id="online-draft-order"></ol>
+    <div id="online-draft-choices"></div>
+    <p><button type="button" id="online-draft-leave">Back</button></p>
   </section>
 
   <section id="game" hidden aria-labelledby="game-h">
@@ -281,13 +281,13 @@
     </ul>
   </section>
 
-  <script src="pages-nav.js?v=myd1d1yc"></script>
+  <script src="pages-nav.js?v=myd24xup"></script>
 <p id="announce" role="status" aria-live="polite" aria-atomic="true" class="visually-hidden"></p>
 </main>
 
 <noscript><p>JavaScript is required to play.</p></noscript>
 
-<script src="bundle-en.js?v=myd1d1yc"></script>
-<script src="app-en.js?v=myd1d1yc"></script>
+<script src="bundle-en.js?v=myd24xup"></script>
+<script src="app-en.js?v=myd24xup"></script>
 </body>
 </html>

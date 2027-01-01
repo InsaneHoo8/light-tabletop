@@ -1,5 +1,5 @@
 /* Локальный онлайн-сервер «Войны за Сосиску».
-   Отдаёт статические файлы из game-lab/web и держит комнаты в памяти.
+   Отдаёт статические файлы из game-lab/web и держит один общий зал в памяти.
    Транспорт: обычный HTTP + Server-Sent Events (без внешних зависимостей). */
 
 import http from 'node:http';
@@ -21,6 +21,7 @@ const WEB_ROOT = path.resolve(__dirname, '..', 'web');
 const PORT = Number(process.env.PORT || 8787);
 const MAX_PLAYERS = 6;
 const MIN_PLAYERS = 2;
+const LOBBY_CODE = 'MAIN';
 const rooms = new Map();
 
 const MIME = {
@@ -40,15 +41,6 @@ const MIME = {
 
 function token() {
   return crypto.randomBytes(18).toString('hex');
-}
-
-function code() {
-  const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  for (;;) {
-    let out = '';
-    for (let i = 0; i < 4; i++) out += alphabet[Math.floor(Math.random() * alphabet.length)];
-    if (!rooms.has(out)) return out;
-  }
 }
 
 function sendJson(res, status, payload) {
@@ -101,18 +93,27 @@ function activePlayer(state) {
 }
 
 function payloadFor(room, idx) {
-  const st = room.state;
+  const inGame = room.phase === 'game' && !!room.state;
+  const seat = inGame && room.seatOf ? room.seatOf[idx] : idx;
+  const draft = room.phase === 'herodraft' && room.heroDraft
+    ? {
+        order: room.seatOrder.slice(),
+        current: room.seatOrder[room.heroDraft.index],
+        picks: room.players.map(function (p) { return p.charId || null; })
+      }
+    : null;
   return {
     code: room.code,
     hostIdx: room.hostIdx,
-    you: idx,
+    you: seat,
     players: room.players.map(function (p, i) {
-      return { idx: i, charId: p.charId, connected: !!p.connected };
+      return { idx: i, nick: p.nick, charId: p.charId || null, connected: !!p.connected };
     }),
-    gameStarted: !!st,
-    phase: st ? (E.isOver(st) ? 'over' : st.phase) : 'lobby',
-    active: st ? activePlayer(st) : null,
-    state: st || null,
+    gameStarted: inGame,
+    phase: room.phase,
+    active: inGame ? activePlayer(room.state) : (draft ? draft.current : null),
+    draft: draft,
+    state: inGame ? room.state : null,
     lastText: room.lastText || '',
     lastBy: room.lastBy === undefined ? null : room.lastBy,
     seq: room.seq
@@ -137,34 +138,89 @@ function broadcast(room) {
   });
 }
 
-function broadcastLobby(room) {
-  room.seq = (room.seq || 0) + 1;
-  room.clients.forEach(function (res, playerToken) {
-    const idx = playerIndex(room, playerToken);
-    if (idx < 0) return;
-    writeSse(res, payloadFor(room, idx));
-  });
-}
-
 function validateHero(charId) {
   return D.CHARACTERS.some(function (c) { return c.id === charId; });
 }
 
-function heroTaken(room, charId, exceptIdx) {
+function charById(charId) {
+  return D.CHARACTERS.find(function (c) { return c.id === charId; }) || null;
+}
+
+function heroTaken(room, charId) {
   for (let i = 0; i < room.players.length; i++) {
-    if (i === exceptIdx) continue;
     if (room.players[i].charId === charId) return true;
   }
   return false;
 }
 
+function nextDefaultNick(room) {
+  const used = new Set(room.players.map(function (p) { return String(p.nick || '').toLowerCase(); }));
+  for (let n = room.players.length + 1; ; n++) {
+    const nick = 'User ' + n;
+    if (!used.has(nick.toLowerCase())) return nick;
+  }
+}
+
 function requireRoom(input) {
-  const codeValue = String(input.code || '').toUpperCase();
-  const room = rooms.get(codeValue);
+  const room = rooms.get(String(input.code || '').toUpperCase());
   if (!room) return { error: 'Комната не найдена.' };
   const idx = playerIndex(room, input.token);
   if (idx < 0) return { error: 'Нет доступа к комнате.' };
   return { room: room, idx: idx };
+}
+
+function shuffled(list) {
+  const arr = list.slice();
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = crypto.randomInt(i + 1);
+    const tmp = arr[i];
+    arr[i] = arr[j];
+    arr[j] = tmp;
+  }
+  return arr;
+}
+
+function createLobby() {
+  return {
+    code: LOBBY_CODE,
+    hostIdx: 0,
+    players: [],
+    phase: 'lobby',
+    seatOrder: null,
+    seatOf: null,
+    heroDraft: null,
+    state: null,
+    lastText: '',
+    lastBy: null,
+    seq: 0,
+    clients: new Map()
+  };
+}
+
+function finishHeroDraft(room) {
+  const chars = room.seatOrder.map(function (roomIdx) {
+    return room.players[roomIdx].charId;
+  });
+  if (chars.some(function (c) { return !c; })) return;
+  const state = E.newGame({
+    count: chars.length,
+    seed: Math.floor(Math.random() * 1000000),
+    chars: chars,
+    humanIdx: -1,
+    humanIdxs: chars.map(function (_, i) { return i; }),
+    fairBots: true
+  });
+  room.seatOf = {};
+  room.seatOrder.forEach(function (roomIdx, seat) {
+    state.players[seat].nick = room.players[roomIdx].nick;
+    room.seatOf[roomIdx] = seat;
+  });
+  room.state = state;
+  room.phase = 'game';
+  room.heroDraft = null;
+  room.lastBy = null;
+  room.lastText = 'Герои выбраны. Сбор руки.';
+  broadcast(room);
 }
 
 async function handleApi(req, res, url) {
@@ -185,7 +241,7 @@ async function handleApi(req, res, url) {
     room.clients.set(playerToken, res);
     room.players[idx].connected = true;
     writeSse(res, payloadFor(room, idx));
-    broadcastLobby(room);
+    broadcast(room);
 
     const keep = setInterval(function () {
       try { res.write(': keepalive\n\n'); } catch (e) {}
@@ -193,8 +249,9 @@ async function handleApi(req, res, url) {
     req.on('close', function () {
       clearInterval(keep);
       room.clients.delete(playerToken);
-      room.players[idx].connected = false;
-      broadcastLobby(room);
+      const currentIdx = playerIndex(room, playerToken);
+      if (currentIdx >= 0) room.players[currentIdx].connected = false;
+      broadcast(room);
     });
     return;
   }
@@ -204,49 +261,44 @@ async function handleApi(req, res, url) {
   try { body = await readJson(req); }
   catch (e) { return sendJson(res, 400, { ok: false, error: 'Некорректный запрос.' }); }
 
-  if (url.pathname === '/api/create') {
-    const charId = body.charId;
-    if (!validateHero(charId)) return sendJson(res, 400, { ok: false, error: 'Неизвестный персонаж.' });
-    const roomCode = code();
-    const playerToken = token();
-    const room = {
-      code: roomCode,
-      hostIdx: 0,
-      players: [{ idx: 0, token: playerToken, charId: charId, connected: false }],
-      state: null,
-      lastText: '',
-      lastBy: null,
-      seq: 0,
-      clients: new Map()
-    };
-    rooms.set(roomCode, room);
-    return sendJson(res, 200, { ok: true, code: roomCode, token: playerToken, room: payloadFor(room, 0) });
-  }
-
-  if (url.pathname === '/api/join') {
-    const room = rooms.get(String(body.code || '').toUpperCase());
-    if (!room) return sendJson(res, 404, { ok: false, error: 'Комната не найдена.' });
-    if (room.state) return sendJson(res, 400, { ok: false, error: 'Игра уже началась.' });
+  if (url.pathname === '/api/enter') {
+    let room = rooms.get(LOBBY_CODE);
+    if (!room) {
+      room = createLobby();
+      rooms.set(LOBBY_CODE, room);
+    }
+    if (room.phase !== 'lobby') return sendJson(res, 400, { ok: false, error: 'Игра уже началась.' });
     if (room.players.length >= MAX_PLAYERS) return sendJson(res, 400, { ok: false, error: 'В комнате уже шесть игроков.' });
-    if (!validateHero(body.charId)) return sendJson(res, 400, { ok: false, error: 'Неизвестный персонаж.' });
-    if (heroTaken(room, body.charId, -1)) return sendJson(res, 400, { ok: false, error: 'Этот персонаж уже занят.' });
     const playerToken = token();
     const idx = room.players.length;
-    room.players.push({ idx: idx, token: playerToken, charId: body.charId, connected: false });
-    broadcastLobby(room);
+    room.players.push({
+      idx: idx,
+      token: playerToken,
+      nick: nextDefaultNick(room),
+      charId: null,
+      connected: false
+    });
+    broadcast(room);
     return sendJson(res, 200, { ok: true, code: room.code, token: playerToken, room: payloadFor(room, idx) });
   }
 
-  if (url.pathname === '/api/hero') {
+  if (url.pathname === '/api/nick') {
     const found = requireRoom(body);
     if (found.error) return sendJson(res, 404, { ok: false, error: found.error });
     const room = found.room;
     const idx = found.idx;
-    if (room.state) return sendJson(res, 400, { ok: false, error: 'Игра уже началась.' });
-    if (!validateHero(body.charId)) return sendJson(res, 400, { ok: false, error: 'Неизвестный персонаж.' });
-    if (heroTaken(room, body.charId, idx)) return sendJson(res, 400, { ok: false, error: 'Этот персонаж уже занят.' });
-    room.players[idx].charId = body.charId;
-    broadcastLobby(room);
+    const nick = String(body.nick || '').trim().replace(/\s+/g, ' ').slice(0, 24);
+    if (!nick) return sendJson(res, 400, { ok: false, error: 'Ник не может быть пустым.' });
+    const lower = nick.toLowerCase();
+    const duplicate = room.players.some(function (p, i) {
+      return i !== idx && String(p.nick || '').toLowerCase() === lower;
+    });
+    if (duplicate) return sendJson(res, 400, { ok: false, error: 'Такой ник уже занят.' });
+    room.players[idx].nick = nick;
+    if (room.phase === 'game' && room.seatOf && room.seatOf[idx] !== undefined) {
+      room.state.players[room.seatOf[idx]].nick = nick;
+    }
+    broadcast(room);
     return sendJson(res, 200, { ok: true });
   }
 
@@ -255,20 +307,47 @@ async function handleApi(req, res, url) {
     if (found.error) return sendJson(res, 404, { ok: false, error: found.error });
     const room = found.room;
     if (found.idx !== room.hostIdx) return sendJson(res, 403, { ok: false, error: 'Начать игру может только хост.' });
-    if (room.state) return sendJson(res, 400, { ok: false, error: 'Игра уже началась.' });
+    if (room.phase !== 'lobby') return sendJson(res, 400, { ok: false, error: 'Игра уже началась.' });
     if (room.players.length < MIN_PLAYERS) return sendJson(res, 400, { ok: false, error: 'Нужно хотя бы два игрока.' });
-    const chars = room.players.map(function (p) { return p.charId; });
-    room.state = E.newGame({
-      count: chars.length,
-      seed: Math.floor(Math.random() * 1000000),
-      chars: chars,
-      humanIdx: -1,
-      humanIdxs: chars.map(function (_, i) { return i; }),
-      fairBots: true
-    });
+    room.players.forEach(function (p) { p.charId = null; });
+    room.seatOrder = shuffled(room.players.map(function (_, i) { return i; }));
+    room.seatOf = null;
+    room.heroDraft = { index: 0 };
+    room.state = null;
+    room.phase = 'herodraft';
     room.lastBy = null;
-    room.lastText = 'Игра началась. Сбор руки.';
+    room.lastText = 'Хост запустил выбор героев.';
     broadcast(room);
+    return sendJson(res, 200, { ok: true });
+  }
+
+  if (url.pathname === '/api/heropick') {
+    const found = requireRoom(body);
+    if (found.error) return sendJson(res, 404, { ok: false, error: found.error });
+    const room = found.room;
+    if (room.phase !== 'herodraft' || !room.heroDraft) {
+      return sendJson(res, 400, { ok: false, error: 'Сейчас нет выбора героев.', sync: payloadFor(room, found.idx) });
+    }
+    const current = room.seatOrder[room.heroDraft.index];
+    if (found.idx !== current) {
+      return sendJson(res, 403, { ok: false, error: 'Сейчас выбирает другой игрок.', sync: payloadFor(room, found.idx) });
+    }
+    if (!validateHero(body.charId)) {
+      return sendJson(res, 400, { ok: false, error: 'Неизвестный персонаж.', sync: payloadFor(room, found.idx) });
+    }
+    if (heroTaken(room, body.charId)) {
+      return sendJson(res, 400, { ok: false, error: 'Этот персонаж уже занят.', sync: payloadFor(room, found.idx) });
+    }
+    room.players[current].charId = body.charId;
+    room.heroDraft.index++;
+    const chosen = charById(body.charId);
+    room.lastBy = found.idx;
+    room.lastText = room.players[current].nick + ' выбирает «' + (chosen ? chosen.name : body.charId) + '».';
+    if (room.heroDraft.index >= room.seatOrder.length) {
+      finishHeroDraft(room);
+    } else {
+      broadcast(room);
+    }
     return sendJson(res, 200, { ok: true });
   }
 
@@ -278,14 +357,15 @@ async function handleApi(req, res, url) {
     const room = found.room;
     if (!room.state || room.state.phase !== 'pick') return sendJson(res, 400, { ok: false, error: 'Сейчас нет сбора руки.', sync: payloadFor(room, found.idx) });
     const owner = E.pickOwner(room.state);
-    if (owner !== found.idx) return sendJson(res, 403, { ok: false, error: 'Сейчас выбирает другой игрок.', sync: payloadFor(room, found.idx) });
+    const seat = room.seatOf ? room.seatOf[found.idx] : found.idx;
+    if (owner !== seat) return sendJson(res, 403, { ok: false, error: 'Сейчас выбирает другой игрок.', sync: payloadFor(room, found.idx) });
     const before = JSON.stringify(room.state);
     const result = E.pickAbility(room.state, body.ability);
     if (!result || !result.ok) {
       room.state = JSON.parse(before);
       return sendJson(res, 400, { ok: false, error: (result && result.text) || 'Так нельзя.', sync: payloadFor(room, found.idx) });
     }
-    room.lastBy = found.idx;
+    room.lastBy = seat;
     room.lastText = result.text || '';
     broadcast(room);
     return sendJson(res, 200, { ok: true });
@@ -297,15 +377,37 @@ async function handleApi(req, res, url) {
     const room = found.room;
     if (!room.state) return sendJson(res, 400, { ok: false, error: 'Игра ещё не началась.', sync: payloadFor(room, found.idx) });
     const active = activePlayer(room.state);
-    if (active !== found.idx) return sendJson(res, 403, { ok: false, error: 'Сейчас ходит другой игрок.', sync: payloadFor(room, found.idx) });
+    const seat = room.seatOf ? room.seatOf[found.idx] : found.idx;
+    if (active !== seat) return sendJson(res, 403, { ok: false, error: 'Сейчас ходит другой игрок.', sync: payloadFor(room, found.idx) });
     const before = JSON.stringify(room.state);
     const result = E.apply(room.state, body.action, body.picks || {});
     if (!result || !result.ok) {
       room.state = JSON.parse(before);
       return sendJson(res, 400, { ok: false, error: (result && result.text) || 'Действие недоступно.', sync: payloadFor(room, found.idx) });
     }
-    room.lastBy = found.idx;
+    room.lastBy = seat;
     room.lastText = result.text || '';
+    broadcast(room);
+    return sendJson(res, 200, { ok: true });
+  }
+
+  if (url.pathname === '/api/leave') {
+    const room = rooms.get(String(body.code || '').toUpperCase());
+    if (!room) return sendJson(res, 200, { ok: true });
+    const idx = playerIndex(room, body.token);
+    if (idx < 0) return sendJson(res, 200, { ok: true });
+    if (room.phase !== 'lobby') {
+      room.players[idx].connected = false;
+      broadcast(room);
+      return sendJson(res, 200, { ok: true });
+    }
+    room.players.splice(idx, 1);
+    room.players.forEach(function (p, i) { p.idx = i; });
+    if (!room.players.length) {
+      rooms.delete(room.code);
+      return sendJson(res, 200, { ok: true });
+    }
+    room.hostIdx = 0;
     broadcast(room);
     return sendJson(res, 200, { ok: true });
   }

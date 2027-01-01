@@ -20,6 +20,7 @@
   var pendingLangResume = false;
   var onlineMode = false;
   var onlineLobbyOpen = false;
+  var onlineGameStarted = false;
   var onlineActive = null;
   var online = {
     code: null,
@@ -98,17 +99,19 @@
     startButton: document.getElementById('start-button'),
     onlineButton: document.getElementById('online-button'),
     onlinePanel: document.getElementById('online-panel'),
-    onlineHero: document.getElementById('online-hero'),
-    onlineCreate: document.getElementById('online-create'),
-    onlineCode: document.getElementById('online-code'),
-    onlineJoin: document.getElementById('online-join'),
-    onlineConnect: document.getElementById('online-connect'),
     onlineLobby: document.getElementById('online-lobby'),
-    onlineRoomCode: document.getElementById('online-room-code'),
+    onlineCount: document.getElementById('online-count'),
+    onlineNick: document.getElementById('online-nick'),
+    onlineNickSave: document.getElementById('online-nick-save'),
     onlinePlayerList: document.getElementById('online-player-list'),
     onlineStart: document.getElementById('online-start'),
     onlineStatus: document.getElementById('online-status'),
     onlineLeave: document.getElementById('online-leave'),
+    onlineDraftPanel: document.getElementById('online-draft-panel'),
+    onlineDraftStatus: document.getElementById('online-draft-status'),
+    onlineDraftOrder: document.getElementById('online-draft-order'),
+    onlineDraftChoices: document.getElementById('online-draft-choices'),
+    onlineDraftLeave: document.getElementById('online-draft-leave'),
     game: document.getElementById('game'),
     turnInfo: document.getElementById('turn-info'),
     orderInfo: document.getElementById('order-info'),
@@ -400,29 +403,19 @@
 
   /* ---------- сетевая игра ---------- */
 
+  var onlineDraftPending = false;
+
   function onlineSetStatus(text) {
     if (el.onlineStatus) el.onlineStatus.textContent = text || '';
   }
 
-  function fillOnlineHeroes(selectedId) {
-    if (!el.onlineHero) return;
-    if (!el.onlineHero.options.length) {
-      D.CHARACTERS.forEach(function (c) {
-        var opt = document.createElement('option');
-        opt.value = c.id;
-        opt.textContent = c.full || c.name;
-        el.onlineHero.appendChild(opt);
-      });
-    }
-    var current = selectedId || el.onlineHero.value;
-    if (current) el.onlineHero.value = current;
-    else if (chosenIndex >= 0 && chosenIndex < D.CHARACTERS.length) {
-      el.onlineHero.value = D.CHARACTERS[chosenIndex].id;
-    }
+  function onlineDraftSetStatus(text) {
+    if (el.onlineDraftStatus) el.onlineDraftStatus.textContent = text || '';
   }
 
-  function onlineHeroId() {
-    return el.onlineHero && el.onlineHero.value ? el.onlineHero.value : '';
+  function onlinePlayerLabel(p) {
+    if (!p) return '';
+    return p.nick ? p.nick + ' (' + p.name + ')' : p.name;
   }
 
   function onlineApi(url, body) {
@@ -447,12 +440,26 @@
     startLegendOpen = false;
     el.start.hidden = true;
     el.onlinePanel.hidden = false;
-    el.onlineConnect.hidden = false;
     el.onlineLobby.hidden = true;
+    el.onlineDraftPanel.hidden = true;
+    el.game.hidden = true;
     el.onlineStart.hidden = true;
-    onlineSetStatus('Создайте комнату или введите код.');
-    fillOnlineHeroes();
-    if (el.onlineCreate) el.onlineCreate.focus();
+    if (el.onlineNick) el.onlineNick.value = '';
+    onlineSetStatus('Подключаемся...');
+    if (el.onlinePanel) el.onlinePanel.focus();
+    onlineEnterLobby();
+  }
+
+  function onlineEnterLobby() {
+    onlineApi('/api/enter', {}).then(function (data) {
+      if (!data || !data.ok) {
+        onlineSetStatus((data && data.error) || 'Не удалось войти в комнату.');
+        return;
+      }
+      onlineSetSession(data);
+    }).catch(function () {
+      onlineSetStatus('Сервер недоступен. Запустите start-online.bat.');
+    });
   }
 
   function closeOnlineEvents() {
@@ -462,48 +469,57 @@
     }
   }
 
+  function onlineLeaveRoom() {
+    if (!online.code || !online.token) return;
+    onlineApi('/api/leave', { code: online.code, token: online.token }).catch(function () {});
+  }
+
   function closeOnlinePanel() {
+    onlineLeaveRoom();
     closeOnlineEvents();
     try { sessionStorage.removeItem('light-tabletop-online'); } catch (e) {}
     onlineLobbyOpen = false;
+    onlineMode = false;
+    onlineGameStarted = false;
+    onlineDraftPending = false;
     online.code = null;
     online.token = null;
     online.you = null;
     online.hostIdx = null;
     online.payload = null;
     online.lastSeq = -1;
+    onlineActive = null;
     el.onlinePanel.hidden = true;
     el.onlineLobby.hidden = true;
-    el.onlineConnect.hidden = false;
+    el.onlineDraftPanel.hidden = true;
+    el.game.hidden = true;
     el.start.hidden = false;
+    document.body.classList.remove('in-game');
     if (el.onlineButton) el.onlineButton.focus();
-  }
-
-  function onlineStartTargeted() {
-    if (!online.payload || !online.payload.players) return;
-    var players = online.payload.players;
-    if (el.onlineStart) {
-      el.onlineStart.hidden = online.payload.you !== online.payload.hostIdx;
-      el.onlineStart.disabled = players.length < 2;
-    }
   }
 
   function renderOnlineLobby(p) {
     if (!el.onlinePlayerList) return;
     el.onlinePlayerList.innerHTML = '';
     p.players.forEach(function (pl) {
-      var def = characterDefById(pl.charId);
       var marks = [];
       if (pl.idx === p.you) marks.push('вы');
       if (pl.idx === p.hostIdx) marks.push('хост');
       if (!pl.connected) marks.push('нет связи');
       var li = document.createElement('li');
-      li.textContent = (def ? def.name : pl.charId) + (marks.length ? ' — ' + marks.join(', ') : '');
+      li.textContent = (pl.nick || ('User ' + (pl.idx + 1))) + (marks.length ? ' — ' + marks.join(', ') : '');
       el.onlinePlayerList.appendChild(li);
     });
+    if (el.onlineCount) el.onlineCount.textContent = String(p.players.length);
     var my = p.players[p.you];
-    if (my) fillOnlineHeroes(my.charId);
-    onlineStartTargeted();
+    if (my && el.onlineNick && document.activeElement !== el.onlineNick) {
+      el.onlineNick.value = my.nick || '';
+    }
+    if (el.onlineStart) {
+      el.onlineStart.hidden = p.you !== p.hostIdx;
+      el.onlineStart.disabled = p.players.length < 2;
+    }
+    onlineSetStatus('Игроков в комнате: ' + p.players.length + '.');
   }
 
   function handleOnlinePayload(p) {
@@ -512,14 +528,25 @@
     online.you = p.you;
     online.hostIdx = p.hostIdx;
     onlineActive = p.active;
-    if (p.gameStarted && p.state) {
-      if (!onlineMode) enterOnlineGame(p);
+    if (p.phase === 'herodraft' && p.draft) {
+      showOnlineHeroDraft(p);
+      return;
+    }
+    if (p.phase === 'game' && p.state) {
+      if (!onlineGameStarted) enterOnlineGame(p);
       else applyOnlineState(p);
       return;
     }
-    el.onlineConnect.hidden = true;
+    onlineMode = false;
+    onlineGameStarted = false;
+    onlineLobbyOpen = true;
+    state = null;
+    el.onlinePanel.hidden = false;
     el.onlineLobby.hidden = false;
-    el.onlineRoomCode.textContent = p.code;
+    el.onlineDraftPanel.hidden = true;
+    el.game.hidden = true;
+    el.start.hidden = true;
+    document.body.classList.remove('in-game');
     renderOnlineLobby(p);
   }
 
@@ -547,9 +574,6 @@
     online.hostIdx = data.room.hostIdx;
     online.lastSeq = -1;
     try { sessionStorage.setItem('light-tabletop-online', JSON.stringify({ code: data.code, token: data.token })); } catch (e) {}
-    el.onlineConnect.hidden = true;
-    el.onlineLobby.hidden = false;
-    el.onlineRoomCode.textContent = data.code;
     onlineSetStatus('');
     connectOnlineEvents();
     handleOnlinePayload(data.room);
@@ -568,46 +592,19 @@
     onlineLobbyOpen = true;
     el.start.hidden = true;
     el.onlinePanel.hidden = false;
-    el.onlineConnect.hidden = true;
-    el.onlineLobby.hidden = false;
+    el.onlineLobby.hidden = true;
+    el.onlineDraftPanel.hidden = true;
     onlineSetStatus('Переподключение...');
     connectOnlineEvents();
     return true;
   }
 
-  function onlineCreateRoom() {
-    var charId = onlineHeroId();
-    if (!charId) { onlineSetStatus('Сначала выберите персонажа.'); return; }
-    onlineSetStatus('Создаём комнату...');
-    onlineApi('/api/create', { charId: charId }).then(function (data) {
-      onlineSetSession(data);
-    }).catch(function () {
-      onlineSetStatus('Сервер недоступен. Запустите start-online.bat.');
-    });
-  }
-
-  function onlineJoinRoom() {
-    var codeValue = el.onlineCode ? el.onlineCode.value.trim().toUpperCase() : '';
-    var charId = onlineHeroId();
-    if (!codeValue) { onlineSetStatus('Введите код комнаты.'); return; }
-    if (!charId) { onlineSetStatus('Сначала выберите персонажа.'); return; }
-    onlineSetStatus('Подключаемся...');
-    onlineApi('/api/join', { code: codeValue, charId: charId }).then(function (data) {
-      onlineSetSession(data);
-    }).catch(function () {
-      onlineSetStatus('Сервер недоступен. Запустите start-online.bat.');
-    });
-  }
-
-  function onlineHeroChanged() {
-    if (!online.code || !online.token || !online.payload || online.payload.gameStarted) return;
-    var charId = onlineHeroId();
-    onlineApi('/api/hero', { code: online.code, token: online.token, charId: charId }).then(function (data) {
-      if (!data || !data.ok) {
-        var my = online.payload && online.payload.players ? online.payload.players[online.payload.you] : null;
-        if (my) fillOnlineHeroes(my.charId);
-        onlineSetStatus((data && data.error) || 'Не удалось выбрать персонажа.');
-      }
+  function onlineNickSave() {
+    if (!online.code || !online.token) return;
+    var nick = el.onlineNick ? el.onlineNick.value.trim() : '';
+    if (!nick) { onlineSetStatus('Ник не может быть пустым.'); return; }
+    onlineApi('/api/nick', { code: online.code, token: online.token, nick: nick }).then(function (data) {
+      if (!data || !data.ok) onlineSetStatus((data && data.error) || 'Не удалось сменить ник.');
     }).catch(function () {
       onlineSetStatus('Связь с сервером потеряна.');
     });
@@ -622,8 +619,99 @@
     });
   }
 
+  function showOnlineHeroDraft(p) {
+    var firstShow = el.onlineDraftPanel.hidden;
+    onlineMode = true;
+    onlineGameStarted = false;
+    onlineLobbyOpen = false;
+    onlineActive = p.active;
+    online.you = p.you;
+    state = null;
+    human = p.you;
+    step = null;
+    picks = [];
+    chainSnapshot = null;
+    drafting = false;
+    visualTargetMode = null;
+    visualHandOpen = null;
+    visualPassiveSeat = null;
+    el.onlinePanel.hidden = true;
+    el.onlineLobby.hidden = true;
+    el.onlineDraftPanel.hidden = false;
+    el.game.hidden = true;
+    el.start.hidden = true;
+    document.body.classList.add('in-game');
+    renderOnlineHeroDraft(p);
+    if (firstShow) {
+      var firstChoice = el.onlineDraftChoices && el.onlineDraftChoices.querySelector('button');
+      if (firstChoice) firstChoice.focus();
+      else if (el.onlineDraftPanel) el.onlineDraftPanel.focus();
+    }
+  }
+
+  function renderOnlineHeroDraft(p) {
+    if (!p.draft) return;
+    var draft = p.draft;
+    var current = draft.current;
+    var currentPlayer = p.players[current];
+    if (el.onlineDraftOrder) {
+      el.onlineDraftOrder.innerHTML = '';
+      draft.order.forEach(function (roomIdx) {
+        var pl = p.players[roomIdx];
+        var charId = draft.picks[roomIdx];
+        var def = charId ? characterDefById(charId) : null;
+        var info;
+        if (def) info = 'герой: ' + def.name;
+        else if (roomIdx === current) info = 'выбирает героя';
+        else info = 'ждёт очереди';
+        var marks = [];
+        if (roomIdx === p.you) marks.push('вы');
+        if (roomIdx === p.hostIdx) marks.push('хост');
+        var li = document.createElement('li');
+        li.textContent = (pl.nick || ('User ' + (roomIdx + 1))) +
+          (marks.length ? ' (' + marks.join(', ') + ')' : '') + ' — ' + info;
+        el.onlineDraftOrder.appendChild(li);
+      });
+    }
+    if (current === p.you) {
+      onlineDraftSetStatus('Вы выбираете героя.');
+      if (el.onlineDraftChoices) {
+        el.onlineDraftChoices.innerHTML = '';
+        D.CHARACTERS.forEach(function (c) {
+          if (draft.picks.indexOf(c.id) >= 0) return;
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'draft-hero';
+          btn.textContent = c.full || c.name;
+          btn.addEventListener('click', function () { onlinePickHero(c.id); });
+          el.onlineDraftChoices.appendChild(btn);
+        });
+      }
+    } else {
+      onlineDraftSetStatus('Сейчас выбирает героя: ' +
+        ((currentPlayer && currentPlayer.nick) || 'игрок') + '.');
+      if (el.onlineDraftChoices) el.onlineDraftChoices.innerHTML = '';
+    }
+  }
+
+  function onlinePickHero(charId) {
+    if (onlineDraftPending || !online.code || !online.token) return;
+    onlineDraftPending = true;
+    onlineApi('/api/heropick', { code: online.code, token: online.token, charId: charId }).then(function (data) {
+      onlineDraftPending = false;
+      if (!data || !data.ok) {
+        if (data && data.sync) handleOnlinePayload(data.sync);
+        onlineDraftSetStatus((data && data.error) || 'Герой не выбран.');
+      }
+    }).catch(function () {
+      onlineDraftPending = false;
+      onlineDraftSetStatus('Связь с сервером потеряна.');
+    });
+  }
+
   function enterOnlineGame(p) {
     onlineMode = true;
+    onlineGameStarted = true;
     clearTimeout(botTimer);
     online.lastSeq = p.seq;
     onlineActive = p.active;
@@ -639,12 +727,14 @@
     visualHandOpen = null;
     visualPassiveSeat = null;
     el.onlinePanel.hidden = true;
+    el.onlineDraftPanel.hidden = true;
     el.start.hidden = true;
     el.game.hidden = false;
     document.body.classList.add('in-game');
     el.log.innerHTML = '';
     saidOver = false;
-    say('Онлайн-партия. Вы играете за ' + state.players[human].name + '.');
+    showMyCharacter();
+    say('Онлайн-партия. Вы играете за ' + onlinePlayerLabel(state.players[human]) + '.');
     render();
     if (state.phase === 'pick') renderDraft();
     else maybeStep();
@@ -658,6 +748,7 @@
     state = p.state;
     human = p.you;
     online.you = p.you;
+    onlineGameStarted = true;
     drafting = state.phase === 'pick';
     if (seqChanged && text && p.lastBy !== human) {
       say(text);
@@ -706,11 +797,14 @@
   }
 
   function onlineLeaveToMenu() {
+    onlineLeaveRoom();
     clearTimeout(botTimer);
     closeOnlineEvents();
     try { sessionStorage.removeItem('light-tabletop-online'); } catch (e) {}
     onlineMode = false;
     onlineLobbyOpen = false;
+    onlineGameStarted = false;
+    onlineDraftPending = false;
     onlineActive = null;
     online.code = null;
     online.token = null;
@@ -720,6 +814,8 @@
     online.lastSeq = -1;
     state = null;
     el.onlinePanel.hidden = true;
+    el.onlineLobby.hidden = true;
+    el.onlineDraftPanel.hidden = true;
     el.game.hidden = true;
     el.start.hidden = false;
     document.body.classList.remove('in-game');
@@ -1047,7 +1143,9 @@
     if (!c) return;
     var line = document.getElementById('my-character');
     if (!line) return;
-    line.textContent = 'Вы играете за ' + c.full + '. Здоровье ' + c.hp + ', урон обычной атаки ' +
+    var p = state && state.players ? state.players[human] : null;
+    var who = p && p.nick ? p.nick + ' (' + c.full + ')' : c.full;
+    line.textContent = 'Вы играете за ' + who + '. Здоровье ' + c.hp + ', урон обычной атаки ' +
       c.dmg + ', энергия ' + c.mana + ', рука ' + c.handLimit + ', ёмкость щита ' + (c.shieldCap || 5) +
       '. Пассивка: ' + c.passive;
   }
@@ -1254,7 +1352,7 @@
       var da = (a.idx - startSeat + state.players.length) % state.players.length;
       var db = (b.idx - startSeat + state.players.length) % state.players.length;
       return da - db;
-    }).map(function (q) { return q.name; });
+    }).map(function (q) { return onlinePlayerLabel(q); });
     return 'Порядок хода: ' + list.map(function (name, i) { return (i + 1) + ') ' + name; }).join(', ') + '. ';
   }
 
@@ -1265,10 +1363,10 @@
   function neighborsInfoText() {
     var nb = E.neighbors(state, human);
     if (nb.length === 2) {
-      return 'Соседи: слева ' + state.players[nb[0]].name + ', справа ' + state.players[nb[1]].name + '.';
+      return 'Соседи: слева ' + onlinePlayerLabel(state.players[nb[0]]) + ', справа ' + onlinePlayerLabel(state.players[nb[1]]) + '.';
     }
     if (nb.length === 1) {
-      return 'Сосед: ' + state.players[nb[0]].name + '.';
+      return 'Сосед: ' + onlinePlayerLabel(state.players[nb[0]]) + '.';
     }
     return '';
   }
@@ -1520,7 +1618,7 @@
   function visualSeatLabel(q) {
     var abilityCount = q.abilities.filter(function (x) { return !x.stolen; }).length;
     var statuses = statusItems(q).map(function (s) { return s.text; }).join(', ');
-    return q.name + (q.idx === human ? ' (вы)' : '') + '. ' + D.WORLDS[q.world] + '. ' +
+    return (q.nick ? q.nick + ', ' + q.name : q.name) + (q.idx === human ? ' (вы)' : '') + '. ' + D.WORLDS[q.world] + '. ' +
       'Здоровье ' + q.hp + ' из ' + q.maxHp + '. ' +
       'Менталка ' + q.mental + ' из ' + q.maxMental + '. ' +
       'Энергия ' + q.mana + ' из ' + q.maxMana + '. ' +
@@ -1711,7 +1809,8 @@
             '<span class="mini-deck artifact-deck"><span class="mini-deck-icon" aria-hidden="true">🎒</span></span><span class="mini-count">' + q.hand.length + '</span>' + artifactKey +
           '</button>' +
         '</div>' +
-        '<div class="seat-head"><span class="seat-name">' + escapeHtml(q.name) + '</span>' + badge + '</div>' +
+        '<div class="seat-head"><span class="seat-name">' + escapeHtml(q.name) + '</span>' +
+          (q.nick ? '<span class="seat-player">' + escapeHtml(q.nick) + '</span>' : '') + badge + '</div>' +
         '<div class="seat-passive-popover" id="seat-passive-' + q.idx + '" hidden></div>' +
         '<div class="seat-world">' + escapeHtml(D.WORLDS[q.world]) + '</div>' +
         '<button type="button" class="seat-passive" data-seat="' + q.idx + '" aria-label="' + escapeHtml(passiveLabel) + '" aria-controls="seat-passive-' + q.idx + '" aria-expanded="' + (visualPassiveSeat === q.idx ? 'true' : 'false') + '" title="' + escapeHtml(passiveLabel) + '">' + passiveButtonLabel + '</button>' +
@@ -3073,6 +3172,10 @@
       return;
     }
 
+    if (el.onlineDraftPanel && !el.onlineDraftPanel.hidden) {
+      return;
+    }
+
     if (pressed === 'arrowup' || pressed === 'arrowdown') {
       var delta = pressed === 'arrowdown' ? 1 : -1;
       if (!state || E.isOver(state)) {
@@ -3264,11 +3367,16 @@
     el.versionBlind.addEventListener('click', function () { setVisualMode(false); });
   }
   if (el.onlineButton) el.onlineButton.addEventListener('click', openOnlinePanel);
-  if (el.onlineCreate) el.onlineCreate.addEventListener('click', onlineCreateRoom);
-  if (el.onlineJoin) el.onlineJoin.addEventListener('click', onlineJoinRoom);
   if (el.onlineLeave) el.onlineLeave.addEventListener('click', closeOnlinePanel);
   if (el.onlineStart) el.onlineStart.addEventListener('click', onlineStartGame);
-  if (el.onlineHero) el.onlineHero.addEventListener('change', onlineHeroChanged);
+  if (el.onlineNickSave) el.onlineNickSave.addEventListener('click', onlineNickSave);
+  if (el.onlineNick) el.onlineNick.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      onlineNickSave();
+    }
+  });
+  if (el.onlineDraftLeave) el.onlineDraftLeave.addEventListener('click', onlineLeaveToMenu);
   if (el.settingsToggle) el.settingsToggle.addEventListener('click', openSettings);
   if (el.hotkeysToggle) el.hotkeysToggle.addEventListener('click', openHotkeys);
   if (el.hotkeysClose) el.hotkeysClose.addEventListener('click', closeHotkeys);

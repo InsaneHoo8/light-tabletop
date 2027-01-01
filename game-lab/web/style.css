@@ -26,18 +26,43 @@ header h1 {
 
 .sub, .info { color: var(--muted); }
 
-#online-panel {
+#online-panel,
+#online-draft-panel {
   max-width: 760px;
   margin: 1.5rem auto;
 }
 
-#online-panel .online-connect {
-  margin: 0.8rem 0;
+#online-panel input[type="text"],
+#online-draft-panel input[type="text"] {
+  padding: 0.3rem 0.5rem;
 }
 
-#online-panel input[type="text"],
-#online-panel select {
-  padding: 0.3rem 0.5rem;
+#online-nick {
+  width: 12rem;
+}
+
+#online-draft-status {
+  min-height: 1.4rem;
+}
+
+#online-draft-order {
+  padding-left: 1.4rem;
+}
+
+#online-draft-order li {
+  margin-bottom: 0.25rem;
+}
+
+#online-draft-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 1rem 0;
+}
+
+#online-draft-choices .draft-hero {
+  min-width: 12rem;
+  text-align: left;
 }
 
 #online-status {
@@ -53,7 +78,8 @@ header h1 {
   margin-bottom: 0.25rem;
 }
 
-body.visual-mode #online-panel {
+body.visual-mode #online-panel,
+body.visual-mode #online-draft-panel {
   background:
     radial-gradient(circle at 50% 0%, rgba(58, 110, 77, 0.55), transparent 65%),
     #121a15;
@@ -766,6 +792,11 @@ body.visual-mode #log {
   font-size: 0.95rem;
   font-weight: 700;
   color: #ffffff;
+}
+
+.seat-player {
+  font-size: 0.8rem;
+  color: var(--muted);
 }
 
 .seat-badge {

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Война за Сосиску — браузерная игра</title>
-<link rel="stylesheet" href="style.css?v=myd1d1t1">
+<link rel="stylesheet" href="style.css?v=myd24xpc">
 </head>
 <body>
 <header>
@@ -149,30 +149,30 @@
     </p>
   </section>
 
-  <section id="online-panel" class="online-panel" hidden aria-labelledby="online-h">
+  <section id="online-panel" class="online-panel" hidden aria-labelledby="online-h" tabindex="-1">
     <h2 id="online-h">Игра по сети</h2>
-    <p class="sub">Откройте адрес сервера: в GitHub Codespaces он напечатан в терминале, локально — в окне start-online.bat. Все игроки открывают один и тот же адрес. Ссылка Codespaces работает через интернет; локальный адрес — только в вашей сети.</p>
-    <p>
-      <label for="online-hero">Ваш персонаж</label><br>
-      <select id="online-hero"></select>
-    </p>
-    <fieldset class="online-connect" id="online-connect">
-      <legend>Комната</legend>
-      <p><button type="button" id="online-create">Создать комнату</button></p>
-      <p>
-        <label for="online-code">Код комнаты</label>
-        <input id="online-code" type="text" maxlength="4" autocomplete="off" style="text-transform:uppercase">
-        <button type="button" id="online-join">Войти</button>
-      </p>
-    </fieldset>
+    <p id="online-status" role="status" aria-live="polite"></p>
     <div id="online-lobby" hidden>
-      <p>Код комнаты: <strong id="online-room-code"></strong></p>
+      <p>Игроков в комнате: <strong id="online-count">0</strong></p>
+      <p>
+        <label for="online-nick">Ваш ник</label>
+        <input id="online-nick" type="text" maxlength="24" autocomplete="off">
+        <button type="button" id="online-nick-save">Сменить ник</button>
+      </p>
       <p>Игроки:</p>
       <ul id="online-player-list"></ul>
       <p><button type="button" id="online-start" hidden>Начать игру</button></p>
     </div>
-    <p id="online-status" role="status" aria-live="polite"></p>
     <p><button type="button" id="online-leave">Назад</button></p>
+  </section>
+
+  <section id="online-draft-panel" class="online-draft-panel" hidden aria-labelledby="online-draft-h" tabindex="-1">
+    <h2 id="online-draft-h">Выбор героя</h2>
+    <p id="online-draft-status" role="status" aria-live="polite"></p>
+    <h3>Очередь выбора</h3>
+    <ol id="online-draft-order"></ol>
+    <div id="online-draft-choices"></div>
+    <p><button type="button" id="online-draft-leave">Назад</button></p>
   </section>
 
   <section id="game" hidden aria-labelledby="game-h">
@@ -281,13 +281,13 @@
     </ul>
   </section>
 
-  <script src="pages-nav.js?v=myd1d1t1"></script>
+  <script src="pages-nav.js?v=myd24xpc"></script>
 <p id="announce" role="status" aria-live="polite" aria-atomic="true" class="visually-hidden"></p>
 </main>
 
 <noscript><p>Для игры нужен JavaScript.</p></noscript>
 
-<script src="bundle.js?v=myd1d1t1"></script>
-<script src="app.js?v=myd1d1t1"></script>
+<script src="bundle.js?v=myd24xpc"></script>
+<script src="app.js?v=myd24xpc"></script>
 </body>
 </html>

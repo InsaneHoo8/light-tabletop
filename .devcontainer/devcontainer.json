@@ -1,0 +1,11 @@
+{
+  "name": "Light Tabletop Online",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:1-22-bookworm",
+  "forwardPorts": [8787],
+  "portsAttributes": {
+    "8787": {
+      "label": "Light Tabletop Online",
+      "onAutoForward": "notify"
+    }
+  }
+}

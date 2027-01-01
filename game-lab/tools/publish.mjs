@@ -61,6 +61,7 @@ console.log('--- коммит');
 /* в коммит попадают только файлы проекта: посторонние файлы в рабочей папке не мешают */
 run(['add', 'game-lab']);
 run(['add', '.github']);
+run(['add', '.devcontainer']);
 run(['add', 'README.md', 'CHANGELOG.md', 'AGENTS.md', '.gitignore', '.gitattributes']);
 const status = run(['status', '--porcelain'], true).trim();
 if (!status) {

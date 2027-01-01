@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import crypto from 'node:crypto';
+import readline from 'node:readline';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 
@@ -358,5 +359,42 @@ server.listen(PORT, '0.0.0.0', function () {
       }
     });
   });
-  console.log('Остановить сервер: Ctrl+C.');
+  console.log('Остановить сервер: Q (Ctrl+C отключён).');
 });
+
+let shuttingDown = false;
+
+function shutdownServer() {
+  if (shuttingDown) return;
+  shuttingDown = true;
+  console.log('\nОстановка онлайн-сервера...');
+  rooms.forEach(function (room) {
+    room.clients.forEach(function (res) {
+      try { res.end(); } catch (e) {}
+    });
+  });
+  try {
+    if (process.stdin.isTTY) process.stdin.setRawMode(false);
+  } catch (e) {}
+  server.close(function () { process.exit(0); });
+  setTimeout(function () { process.exit(0); }, 1000).unref();
+}
+
+process.on('SIGINT', function () {
+  console.log('\nCtrl+C отключён. Для остановки нажмите Q.');
+});
+process.on('SIGTERM', shutdownServer);
+
+if (process.stdin.isTTY) {
+  readline.emitKeypressEvents(process.stdin);
+  process.stdin.setRawMode(true);
+  process.stdin.resume();
+  process.stdin.on('keypress', function (str, key) {
+    if (!key) return;
+    if (key.name === 'q') {
+      shutdownServer();
+    } else if (key.ctrl && key.name === 'c') {
+      console.log('\nCtrl+C отключён. Для остановки нажмите Q.');
+    }
+  });
+}

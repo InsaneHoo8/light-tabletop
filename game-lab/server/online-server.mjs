@@ -8,6 +8,7 @@ import path from 'node:path';
 import os from 'node:os';
 import crypto from 'node:crypto';
 import readline from 'node:readline';
+import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 
@@ -359,6 +360,22 @@ server.listen(PORT, '0.0.0.0', function () {
       }
     });
   });
+  if (process.env.CODESPACE_NAME) {
+    const csUrl = 'https://' + process.env.CODESPACE_NAME + '-' + PORT + '.app.github.dev/';
+    console.log('Ссылка для игроков (Codespaces): ' + csUrl);
+    setTimeout(function () {
+      try {
+        execFileSync('gh', [
+          'codespace', 'ports', 'visibility',
+          PORT + ':public',
+          '-c', process.env.CODESPACE_NAME
+        ], { stdio: 'ignore' });
+        console.log('Порт ' + PORT + ' открыт публично.');
+      } catch (e) {
+        console.log('Не удалось открыть порт автоматически: в панели Ports сделайте ' + PORT + ' публичным.');
+      }
+    }, 1500);
+  }
   console.log('Остановить сервер: Q (Ctrl+C отключён).');
 });
 

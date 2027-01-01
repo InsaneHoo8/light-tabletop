@@ -160,7 +160,7 @@ export default {
   'Список персонажей': 'Character list',
   'Стол': 'Table',
   'Игра по сети': 'Play online',
-  'Запустите сервер командой start-online.bat и откройте его адрес. Все игроки должны быть в одной локальной сети.': 'Run the server with start-online.bat and open its address. All players must be on the same local network.',
+  'Откройте адрес сервера: в GitHub Codespaces он напечатан в терминале, локально — в окне start-online.bat. Все игроки открывают один и тот же адрес. Ссылка Codespaces работает через интернет; локальный адрес — только в вашей сети.': 'Open the server address: in GitHub Codespaces it is printed in the terminal; locally it is shown by start-online.bat. All players open the same address. A Codespaces link works over the internet; a local address works only on your network.',
   'Ваш персонаж': 'Your character',
   'Комната': 'Room',
   'Создать комнату': 'Create room',

@@ -5,6 +5,11 @@ var D = require('./cards.js');
 
 var MAX_HAND_ARTIFACTS = 99;
 
+function isHumanPlayer(s, idx) {
+  if (s && Array.isArray(s.humanIdxs)) return s.humanIdxs.indexOf(idx) >= 0;
+  return Boolean(s && s.humanIdx === idx);
+}
+
 /* ---------- случайность ---------- */
 
 function rand(s) {
@@ -88,6 +93,7 @@ function newGame(opts) {
     pickOrder: [],
     pickIndex: 0,
     humanIdx: opts.humanIdx === undefined ? -1 : opts.humanIdx,
+    humanIdxs: Array.isArray(opts.humanIdxs) ? opts.humanIdxs.slice() : null,
     pendingSkip: null,
     pendingChoice: null,
     pendingDiscard: null,
@@ -1133,7 +1139,7 @@ function applyOps(s, actor, ops, ctx, events) {
           break;
         }
 
-        if (s.humanIdx === actor.idx) {
+        if (isHumanPlayer(s, actor.idx)) {
           s.pendingAbility = { actor: actor.idx, take: wantCount, chosen: 0, excludeId: null };
           events.push(actor.name + ' смотрит, какие способности можно взять.');
           break;
@@ -1278,7 +1284,7 @@ function applyOps(s, actor, ops, ctx, events) {
           if (bi === actor.idx || bi === reflectSrc || !s.players[bi].alive) continue;
           bounceTargets.push(bi);
         }
-        if (s.humanIdx === actor.idx && bounceTargets.length > 0) {
+        if (isHumanPlayer(s, actor.idx) && bounceTargets.length > 0) {
           s.pendingPyanaya = { actor: actor.idx, source: reflectSrc, amount: reflectDmg, candidates: bounceTargets };
           break;
         }
@@ -1442,7 +1448,7 @@ function applyOps(s, actor, ops, ctx, events) {
 
         events.push(actor.name + ' подчиняет: ' + controlled.map(function (i) { return s.players[i].name; }).join(', ') + '.');
 
-        if (s.humanIdx === actor.idx) {
+        if (isHumanPlayer(s, actor.idx)) {
           s.pendingPsyhoz = { actor: actor.idx, remaining: controlled, total: controlled.length };
           break;
         }
@@ -1577,7 +1583,7 @@ function applyOps(s, actor, ops, ctx, events) {
           break;
         }
 
-        if (s.humanIdx === actor.idx) {
+        if (isHumanPlayer(s, actor.idx)) {
           s.pendingDeck = { actor: actor.idx, cards: topCards, take: takeCountCD, chosen: 0, name: op.cardName || 'выбор из колоды' };
           events.push(actor.name + ' смотрит верх колоды: ' +
             topCards.map(function (id) { return artifactById(id).name; }).join(', ') + '.');
@@ -2191,7 +2197,7 @@ function apply(s, actionId, picks) {
     if (p.charId === 'etkora' && ab.stolen) totalCost = Math.max(0, totalCost - 1);
       if (p.mana < totalCost) return { ok: false, text: 'Не хватает энергии: нужно ' + totalCost + ', есть ' + p.mana + '.' };
 
-    if (ab.choosePuppet && s.humanIdx === p.idx && (def.ops || []).some(function (o) { return o.t === 'puppet'; })) {
+    if (ab.choosePuppet && isHumanPlayer(s, p.idx) && (def.ops || []).some(function (o) { return o.t === 'puppet'; })) {
       var victimsForChoice = s.players.filter(function (q) {
         return q.alive && q.idx !== p.idx && q.idx !== picks.target;
       });
@@ -2233,7 +2239,7 @@ function apply(s, actionId, picks) {
       (ab.modes && !byTarget ? ' — ' + def.label : '') + '.');
     if (fallbackPuppet) events.push('Бить некого: срабатывает вариант с уроном и кражей.');
 
-    if (ab.chooseDiscard && s.humanIdx === p.idx && p.hand.length > 1) {
+    if (ab.chooseDiscard && isHumanPlayer(s, p.idx) && p.hand.length > 1) {
       /* карта уже оплачена и убрана, осталось выбрать артефакт для сброса */
       var cdAt = p.abilities.indexOf(ab);
       if (cdAt >= 0) {
@@ -2255,7 +2261,7 @@ function apply(s, actionId, picks) {
       return { ok: true, text: events.join(' ') + ' Выберите артефакт для сброса.' };
     }
 
-    if (ab.chooseTargetDiscard && s.humanIdx === p.idx && picks.target !== undefined && picks.target !== null) {
+    if (ab.chooseTargetDiscard && isHumanPlayer(s, p.idx) && picks.target !== undefined && picks.target !== null) {
       var tgtPD = s.players[picks.target];
       if (tgtPD && tgtPD.hand.length > 1) {
         var pdAt = p.abilities.indexOf(ab);
@@ -2317,7 +2323,7 @@ function apply(s, actionId, picks) {
           events.push(tgtCard.name + ' не может отдать ресурсы: только шесть урона.');
           applyOps(s, p, ab.modes[forcedMode].ops, { target: picks.target }, events);
         }
-      } else if (s.humanIdx === picks.target) {
+      } else if (isHumanPlayer(s, picks.target)) {
         s.pendingChoice = { actor: p.idx, target: picks.target, modes: ab.modes, name: ab.name, available: choiceAvailable };
         s.events = events;
         return { ok: true, text: events.join(' ') + ' Цель решает: отдать ресурсы или получить шесть урона.' };
@@ -2938,7 +2944,7 @@ function endTurn(s, events) {
   if (cur.skipNext > 0) {
     var purgeChoice = findSkipPurge(s, cur);
 
-    if (purgeChoice && s.humanIdx === cur.idx) {
+    if (purgeChoice && isHumanPlayer(s, cur.idx)) {
       /* человек решает сам: сыграть карту против пропуска или пропустить */
       s.pendingSkip = { idx: cur.idx, choice: purgeChoice };
       events.push(cur.name + ': ход под пропуском, есть карта против пропуска.');

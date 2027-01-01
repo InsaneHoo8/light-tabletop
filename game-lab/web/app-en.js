@@ -15,6 +15,18 @@
   var saidOver = false;
   var soundOn = false;
   var pendingLangResume = false;
+  var onlineMode = false;
+  var onlineLobbyOpen = false;
+  var onlineActive = null;
+  var online = {
+    code: null,
+    token: null,
+    you: null,
+    hostIdx: null,
+    es: null,
+    payload: null,
+    lastSeq: -1
+  };
   var history = [];        
   var chainSnapshot = null;  
   var chainHistoryLen = 0;
@@ -81,6 +93,19 @@
     charToggle: document.getElementById('char-toggle'),
     charInfo: document.getElementById('char-info'),
     startButton: document.getElementById('start-button'),
+    onlineButton: document.getElementById('online-button'),
+    onlinePanel: document.getElementById('online-panel'),
+    onlineHero: document.getElementById('online-hero'),
+    onlineCreate: document.getElementById('online-create'),
+    onlineCode: document.getElementById('online-code'),
+    onlineJoin: document.getElementById('online-join'),
+    onlineConnect: document.getElementById('online-connect'),
+    onlineLobby: document.getElementById('online-lobby'),
+    onlineRoomCode: document.getElementById('online-room-code'),
+    onlinePlayerList: document.getElementById('online-player-list'),
+    onlineStart: document.getElementById('online-start'),
+    onlineStatus: document.getElementById('online-status'),
+    onlineLeave: document.getElementById('online-leave'),
     game: document.getElementById('game'),
     turnInfo: document.getElementById('turn-info'),
     orderInfo: document.getElementById('order-info'),
@@ -150,6 +175,7 @@
   }
 
   function saveGame() {
+    if (onlineMode) return;
     if (!state || E.isOver(state)) return;
     try {
       localStorage.setItem(SAVE_KEY, JSON.stringify({
@@ -327,6 +353,315 @@
     var c = D.CHARACTERS[index];
     el.charInfo.textContent = fullLine(c);
     if (!quiet) say(fullLine(c));
+  }
+
+  
+
+  function onlineSetStatus(text) {
+    if (el.onlineStatus) el.onlineStatus.textContent = text || '';
+  }
+
+  function fillOnlineHeroes(selectedId) {
+    if (!el.onlineHero) return;
+    if (!el.onlineHero.options.length) {
+      D.CHARACTERS.forEach(function (c) {
+        var opt = document.createElement('option');
+        opt.value = c.id;
+        opt.textContent = c.full || c.name;
+        el.onlineHero.appendChild(opt);
+      });
+    }
+    var current = selectedId || el.onlineHero.value;
+    if (current) el.onlineHero.value = current;
+    else if (chosenIndex >= 0 && chosenIndex < D.CHARACTERS.length) {
+      el.onlineHero.value = D.CHARACTERS[chosenIndex].id;
+    }
+  }
+
+  function onlineHeroId() {
+    return el.onlineHero && el.onlineHero.value ? el.onlineHero.value : '';
+  }
+
+  function onlineApi(url, body) {
+    return fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body || {})
+    }).then(function (response) {
+      return response.text().then(function (text) {
+        try { return JSON.parse(text); }
+        catch (e) { return { ok: false, error: 'Server not found or returned an error.' }; }
+      });
+    });
+  }
+
+  function openOnlinePanel() {
+    if (state) return;
+    onlineLobbyOpen = true;
+    settingsOpen = false;
+    settingsDraft = null;
+    hotkeysOpen = false;
+    startLegendOpen = false;
+    el.start.hidden = true;
+    el.onlinePanel.hidden = false;
+    el.onlineConnect.hidden = false;
+    el.onlineLobby.hidden = true;
+    el.onlineStart.hidden = true;
+    onlineSetStatus('Create a room or enter a code.');
+    fillOnlineHeroes();
+    if (el.onlineCreate) el.onlineCreate.focus();
+  }
+
+  function closeOnlineEvents() {
+    if (online.es) {
+      online.es.close();
+      online.es = null;
+    }
+  }
+
+  function closeOnlinePanel() {
+    closeOnlineEvents();
+    onlineLobbyOpen = false;
+    online.code = null;
+    online.token = null;
+    online.you = null;
+    online.hostIdx = null;
+    online.payload = null;
+    online.lastSeq = -1;
+    el.onlinePanel.hidden = true;
+    el.onlineLobby.hidden = true;
+    el.onlineConnect.hidden = false;
+    el.start.hidden = false;
+    if (el.onlineButton) el.onlineButton.focus();
+  }
+
+  function onlineStartTargeted() {
+    if (!online.payload || !online.payload.players) return;
+    var players = online.payload.players;
+    if (el.onlineStart) {
+      el.onlineStart.hidden = online.payload.you !== online.payload.hostIdx;
+      el.onlineStart.disabled = players.length < 2;
+    }
+  }
+
+  function renderOnlineLobby(p) {
+    if (!el.onlinePlayerList) return;
+    el.onlinePlayerList.innerHTML = '';
+    p.players.forEach(function (pl) {
+      var def = characterDefById(pl.charId);
+      var marks = [];
+      if (pl.idx === p.you) marks.push('you');
+      if (pl.idx === p.hostIdx) marks.push('host');
+      if (!pl.connected) marks.push('offline');
+      var li = document.createElement('li');
+      li.textContent = (def ? def.name : pl.charId) + (marks.length ? ' — ' + marks.join(', ') : '');
+      el.onlinePlayerList.appendChild(li);
+    });
+    var my = p.players[p.you];
+    if (my) fillOnlineHeroes(my.charId);
+    onlineStartTargeted();
+  }
+
+  function handleOnlinePayload(p) {
+    if (!p || p.code !== online.code) return;
+    online.payload = p;
+    online.you = p.you;
+    online.hostIdx = p.hostIdx;
+    onlineActive = p.active;
+    if (p.gameStarted && p.state) {
+      if (!onlineMode) enterOnlineGame(p);
+      else applyOnlineState(p);
+      return;
+    }
+    el.onlineConnect.hidden = true;
+    el.onlineLobby.hidden = false;
+    el.onlineRoomCode.textContent = p.code;
+    renderOnlineLobby(p);
+  }
+
+  function connectOnlineEvents() {
+    closeOnlineEvents();
+    if (!online.code || !online.token) return;
+    online.es = new EventSource('/api/events?code=' + encodeURIComponent(online.code) +
+      '&token=' + encodeURIComponent(online.token));
+    online.es.onmessage = function (e) {
+      try { handleOnlinePayload(JSON.parse(e.data)); } catch (err) {}
+    };
+    online.es.onerror = function () {
+      if (online.code) onlineSetStatus('Connection to the server lost. Reconnecting...');
+    };
+  }
+
+  function onlineSetSession(data) {
+    if (!data || !data.ok) {
+      onlineSetStatus((data && data.error) || 'Could not join the room.');
+      return;
+    }
+    online.code = data.code;
+    online.token = data.token;
+    online.you = data.room.you;
+    online.hostIdx = data.room.hostIdx;
+    online.lastSeq = -1;
+    el.onlineConnect.hidden = true;
+    el.onlineLobby.hidden = false;
+    el.onlineRoomCode.textContent = data.code;
+    onlineSetStatus('');
+    connectOnlineEvents();
+    handleOnlinePayload(data.room);
+  }
+
+  function onlineCreateRoom() {
+    var charId = onlineHeroId();
+    if (!charId) { onlineSetStatus('Choose a character first.'); return; }
+    onlineSetStatus('Creating a room...');
+    onlineApi('/api/create', { charId: charId }).then(function (data) {
+      onlineSetSession(data);
+    }).catch(function () {
+      onlineSetStatus('Server unavailable. Run start-online.bat.');
+    });
+  }
+
+  function onlineJoinRoom() {
+    var codeValue = el.onlineCode ? el.onlineCode.value.trim().toUpperCase() : '';
+    var charId = onlineHeroId();
+    if (!codeValue) { onlineSetStatus('Enter the room code.'); return; }
+    if (!charId) { onlineSetStatus('Choose a character first.'); return; }
+    onlineSetStatus('Connecting...');
+    onlineApi('/api/join', { code: codeValue, charId: charId }).then(function (data) {
+      onlineSetSession(data);
+    }).catch(function () {
+      onlineSetStatus('Server unavailable. Run start-online.bat.');
+    });
+  }
+
+  function onlineHeroChanged() {
+    if (!online.code || !online.token || !online.payload || online.payload.gameStarted) return;
+    var charId = onlineHeroId();
+    onlineApi('/api/hero', { code: online.code, token: online.token, charId: charId }).then(function (data) {
+      if (!data || !data.ok) {
+        var my = online.payload && online.payload.players ? online.payload.players[online.payload.you] : null;
+        if (my) fillOnlineHeroes(my.charId);
+        onlineSetStatus((data && data.error) || 'Could not choose a character.');
+      }
+    }).catch(function () {
+      onlineSetStatus('Connection to the server lost.');
+    });
+  }
+
+  function onlineStartGame() {
+    if (!online.code || !online.token) return;
+    onlineApi('/api/start', { code: online.code, token: online.token }).then(function (data) {
+      if (!data || !data.ok) onlineSetStatus((data && data.error) || 'Could not start the game.');
+    }).catch(function () {
+      onlineSetStatus('Connection to the server lost.');
+    });
+  }
+
+  function enterOnlineGame(p) {
+    onlineMode = true;
+    clearTimeout(botTimer);
+    online.lastSeq = p.seq;
+    onlineActive = p.active;
+    state = p.state;
+    human = p.you;
+    online.you = p.you;
+    onlineLobbyOpen = false;
+    step = null;
+    picks = [];
+    chainSnapshot = null;
+    drafting = state.phase === 'pick';
+    visualTargetMode = null;
+    visualHandOpen = null;
+    visualPassiveSeat = null;
+    el.onlinePanel.hidden = true;
+    el.start.hidden = true;
+    el.game.hidden = false;
+    document.body.classList.add('in-game');
+    el.log.innerHTML = '';
+    saidOver = false;
+    say('Online game. You play as ' + state.players[human].name + '.');
+    render();
+    if (state.phase === 'pick') renderDraft();
+    else maybeStep();
+  }
+
+  function applyOnlineState(p) {
+    var text = p.lastText || '';
+    var seqChanged = p.seq !== online.lastSeq;
+    online.lastSeq = p.seq;
+    onlineActive = p.active;
+    state = p.state;
+    human = p.you;
+    online.you = p.you;
+    if (seqChanged && text && p.lastBy !== human) {
+      say(text);
+      addLog(text);
+    }
+    step = null;
+    visualTargetMode = null;
+    render();
+    if (state.phase === 'pick') renderDraft();
+    else maybeStep();
+  }
+
+  function onlineSendAction(action, picksValue) {
+    if (!onlineMode || !online.code || !online.token) return;
+    onlineApi('/api/action', {
+      code: online.code,
+      token: online.token,
+      action: action,
+      picks: picksValue || {}
+    }).then(function (data) {
+      if (!data || !data.ok) {
+        if (data && data.sync) handleOnlinePayload(data.sync);
+        say('Online: ' + ((data && data.error) || 'action rejected.'));
+      }
+    }).catch(function () {
+      say('Connection to the server lost.');
+    });
+  }
+
+  function onlineSendPick(abilityId) {
+    if (!onlineMode || !online.code || !online.token) return;
+    onlineApi('/api/pick', {
+      code: online.code,
+      token: online.token,
+      ability: abilityId
+    }).then(function (data) {
+      if (!data || !data.ok) {
+        if (data && data.sync) handleOnlinePayload(data.sync);
+        say('Online: ' + ((data && data.error) || 'choice rejected.'));
+      }
+    }).catch(function () {
+      say('Connection to the server lost.');
+    });
+  }
+
+  function onlineLeaveToMenu() {
+    clearTimeout(botTimer);
+    closeOnlineEvents();
+    onlineMode = false;
+    onlineLobbyOpen = false;
+    onlineActive = null;
+    online.code = null;
+    online.token = null;
+    online.you = null;
+    online.hostIdx = null;
+    online.payload = null;
+    online.lastSeq = -1;
+    state = null;
+    el.onlinePanel.hidden = true;
+    el.game.hidden = true;
+    el.start.hidden = false;
+    document.body.classList.remove('in-game');
+    el.status.textContent = '';
+    el.log.innerHTML = '';
+    el.actions.innerHTML = '';
+    el.options.innerHTML = '';
+    el.prompt.textContent = '';
+    el.turnInfo.textContent = '';
+    say('Main menu.');
+    if (el.onlineButton) el.onlineButton.focus();
   }
 
   function fillCharacters() {
@@ -702,6 +1037,13 @@
         renderVisualBoard();
         renderVisualHand();
       }
+      if (onlineMode) {
+        el.actions.innerHTML = '';
+        el.options.innerHTML = '';
+        el.prompt.textContent = '';
+        el.turnInfo.textContent = 'Now choosing: ' + state.players[owner].name + '.';
+        return;
+      }
       E.runBotsPick(state, human);
       setTimeout(renderDraft, 250);
       return;
@@ -726,7 +1068,7 @@
       el.actions.appendChild(b);
     });
 
-    if (picks.length) {
+    if (picks.length && !onlineMode) {
       var lastUndo = E.abilityById(picks[picks.length - 1]);
       var undoBtn = document.createElement('button');
       undoBtn.type = 'button';
@@ -753,6 +1095,7 @@
   }
 
   function undoLastPick() {
+    if (onlineMode) return;
     if (!state || state.phase !== 'pick' || !picks.length) {
       say('Nothing to undo yet.');
       return;
@@ -792,7 +1135,8 @@
     var res = E.pickAbility(state, ab.id);
     if (!res.ok) { say('Not allowed: ' + res.text); renderDraft(); return; }
     picks.push(ab.id);
-    saveGame();
+    if (onlineMode) onlineSendPick(ab.id);
+    else saveGame();
 
     say('Taken: ' + ab.name + '. In hand ' + state.players[human].abilities.length + ' of ' + state.players[human].handLimit + '.');
     render();
@@ -1371,7 +1715,7 @@
         draftRow.appendChild(b);
       });
       el.visualHand.appendChild(draftRow);
-      if (picks.length) {
+      if (picks.length && !onlineMode) {
         var undo = document.createElement('button');
         undo.type = 'button';
         undo.className = 'visual-undo';
@@ -1592,7 +1936,8 @@
   
 
   function currentTurnMine() {
-    return state && !E.isOver(state) && state.turn === human;
+    if (!state || E.isOver(state)) return false;
+    return onlineMode ? onlineActive === human : state.turn === human;
   }
 
   function actionsFor(p) {
@@ -1713,7 +2058,7 @@
     }
 
     
-    if (step && state && !E.isOver(state) && state.turn === human) {
+    if (step && state && !E.isOver(state) && currentTurnMine()) {
       renderStepPanel();
       return;
     }
@@ -2273,7 +2618,8 @@
     var res = E.apply(state, action, picks);
     if (res && res.ok) {
       history.push({ a: action, p: picks });
-      saveGame();
+      if (onlineMode) onlineSendAction(action, picks);
+      else saveGame();
 
       if (!chainSnapshot && snapshotBefore && hasPendingChoice()) {
         chainSnapshot = snapshotBefore;
@@ -2317,6 +2663,7 @@
   }
 
   function exitToMenu() {
+    if (onlineMode) { onlineLeaveToMenu(); return; }
     clearTimeout(botTimer);
     visualTargetMode = null;
     visualHandOpen = null;
@@ -2519,7 +2866,7 @@
       return;
     }
 
-    if (state.turn === human) {
+    if (currentTurnMine()) {
       renderActions();
       var me = state.players[human];
       lastTurnSaid = human;
@@ -2542,15 +2889,16 @@
       lastTurnSaid = state.turn;
       say('Turn: ' + state.players[state.turn].name + '.');
     }
-    if (autoBots) {
+    if (autoBots && !onlineMode) {
       clearTimeout(botTimer);
       botTimer = setTimeout(botTurn, 450);
-    } else {
+    } else if (!onlineMode) {
       el.prompt.textContent = 'Space — give the turn to the bot.';
     }
   }
 
   function botTurn() {
+    if (onlineMode) return;
     if (!state || E.isOver(state)) return;
     if (state.turn === human) { maybeStep(); return; }
     var mv = E.botMove(state, 0.2);
@@ -2642,6 +2990,15 @@
       return;
     }
 
+    if (onlineLobbyOpen) {
+      if (pressed === 'escape') {
+        e.preventDefault();
+        closeOnlinePanel();
+        return;
+      }
+      return;
+    }
+
     if (pressed === 'arrowup' || pressed === 'arrowdown') {
       var delta = pressed === 'arrowdown' ? 1 : -1;
       if (!state || E.isOver(state)) {
@@ -2657,7 +3014,7 @@
           }
         }
       }
-      if (state && !E.isOver(state) && state.turn === human) {
+      if (currentTurnMine()) {
         if (moveFocus(delta)) { e.preventDefault(); return; }
       }
     }
@@ -2723,17 +3080,18 @@
     }
     if (key === 's' && state) { statusSummary(); return; }
     if (key === 'r') { repeat(); return; }
-    if (key === 'c' && !state) {
+    if (key === 'c' && !state && !onlineMode) {
       resumeGame();
       return;
     }
 
-    if (key === 'n') { el.start.hidden = false; el.game.hidden = true; document.body.classList.remove('in-game'); if (listOpen) closeList(false); el.charToggle.focus(); say('Character selection. ' + el.charToggle.textContent); return; }
+    if (key === 'n' && !onlineMode) { el.start.hidden = false; el.game.hidden = true; document.body.classList.remove('in-game'); if (listOpen) closeList(false); el.charToggle.focus(); say('Character selection. ' + el.charToggle.textContent); return; }
 
     if (!state || E.isOver(state)) return;
 
     if (key === ' ' || key === 'spacebar') {
       e.preventDefault();
+      if (onlineMode) return;
       if (state.turn !== human) botTurn();
       return;
     }
@@ -2769,8 +3127,12 @@
       return;
     }
 
-    if (state.turn !== human) {
-      say('Current turn: ' + state.players[state.turn].name + '. Your turn comes after them.');
+    if (!currentTurnMine()) {
+      if (onlineMode && onlineActive !== null && state.players[onlineActive]) {
+        say('Current turn: ' + state.players[onlineActive].name + '.');
+      } else {
+        say('Current turn: ' + state.players[state.turn].name + '. Your turn comes after them.');
+      }
       return;
     }
 
@@ -2827,6 +3189,12 @@
   if (el.versionBlind) {
     el.versionBlind.addEventListener('click', function () { setVisualMode(false); });
   }
+  if (el.onlineButton) el.onlineButton.addEventListener('click', openOnlinePanel);
+  if (el.onlineCreate) el.onlineCreate.addEventListener('click', onlineCreateRoom);
+  if (el.onlineJoin) el.onlineJoin.addEventListener('click', onlineJoinRoom);
+  if (el.onlineLeave) el.onlineLeave.addEventListener('click', closeOnlinePanel);
+  if (el.onlineStart) el.onlineStart.addEventListener('click', onlineStartGame);
+  if (el.onlineHero) el.onlineHero.addEventListener('change', onlineHeroChanged);
   if (el.settingsToggle) el.settingsToggle.addEventListener('click', openSettings);
   if (el.hotkeysToggle) el.hotkeysToggle.addEventListener('click', openHotkeys);
   if (el.hotkeysClose) el.hotkeysClose.addEventListener('click', closeHotkeys);
@@ -2898,7 +3266,9 @@
       resume: function () { resumeGame(); },
       seat: function () { return human; },
       step: function () { maybeStep(); },
-      save: function () { saveGame(); }
+      save: function () { saveGame(); },
+      online: function () { return online; },
+      closeOnline: closeOnlineEvents
     };
   }
 

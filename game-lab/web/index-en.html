@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>War for the Sausage</title>
-<link rel="stylesheet" href="style.css?v=myb22s9c">
+<link rel="stylesheet" href="style.css?v=mycxqu1y">
 </head>
 <body>
 <header>
@@ -145,7 +145,34 @@
     <p id="start-actions">
       <button type="button" id="start-button">Start fight</button>
       <button type="button" id="resume-button" hidden>Continue fight</button>
+      <button type="button" id="online-button">Play online</button>
     </p>
+  </section>
+
+  <section id="online-panel" class="online-panel" hidden aria-labelledby="online-h">
+    <h2 id="online-h">Play online</h2>
+    <p class="sub">Run the server with start-online.bat and open its address. All players must be on the same local network.</p>
+    <p>
+      <label for="online-hero">Your character</label><br>
+      <select id="online-hero"></select>
+    </p>
+    <fieldset class="online-connect" id="online-connect">
+      <legend>Room</legend>
+      <p><button type="button" id="online-create">Create room</button></p>
+      <p>
+        <label for="online-code">Room code</label>
+        <input id="online-code" type="text" maxlength="4" autocomplete="off" style="text-transform:uppercase">
+        <button type="button" id="online-join">Join</button>
+      </p>
+    </fieldset>
+    <div id="online-lobby" hidden>
+      <p>Room code: <strong id="online-room-code"></strong></p>
+      <p>Players:</p>
+      <ul id="online-player-list"></ul>
+      <p><button type="button" id="online-start" hidden>Start game</button></p>
+    </div>
+    <p id="online-status" role="status" aria-live="polite"></p>
+    <p><button type="button" id="online-leave">Back</button></p>
   </section>
 
   <section id="game" hidden aria-labelledby="game-h">
@@ -254,13 +281,13 @@
     </ul>
   </section>
 
-  <script src="pages-nav.js?v=myb22s9c"></script>
+  <script src="pages-nav.js?v=mycxqu1y"></script>
 <p id="announce" role="status" aria-live="polite" aria-atomic="true" class="visually-hidden"></p>
 </main>
 
 <noscript><p>JavaScript is required to play.</p></noscript>
 
-<script src="bundle-en.js?v=myb22s9c"></script>
-<script src="app-en.js?v=myb22s9c"></script>
+<script src="bundle-en.js?v=mycxqu1y"></script>
+<script src="app-en.js?v=mycxqu1y"></script>
 </body>
 </html>

@@ -26,6 +26,40 @@ header h1 {
 
 .sub, .info { color: var(--muted); }
 
+#online-panel {
+  max-width: 760px;
+  margin: 1.5rem auto;
+}
+
+#online-panel .online-connect {
+  margin: 0.8rem 0;
+}
+
+#online-panel input[type="text"],
+#online-panel select {
+  padding: 0.3rem 0.5rem;
+}
+
+#online-status {
+  min-height: 1.4rem;
+  color: #d6e7d8;
+}
+
+#online-player-list {
+  padding-left: 1.2rem;
+}
+
+#online-player-list li {
+  margin-bottom: 0.25rem;
+}
+
+body.visual-mode #online-panel {
+  background:
+    radial-gradient(circle at 50% 0%, rgba(58, 110, 77, 0.55), transparent 65%),
+    #121a15;
+  border-color: #435a49;
+}
+
 section {
   margin: 1.4rem 0;
   padding: 1rem 1.2rem;

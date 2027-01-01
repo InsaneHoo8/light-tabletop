@@ -464,6 +464,7 @@
 
   function closeOnlinePanel() {
     closeOnlineEvents();
+    try { sessionStorage.removeItem('light-tabletop-online'); } catch (e) {}
     onlineLobbyOpen = false;
     online.code = null;
     online.token = null;
@@ -545,12 +546,33 @@
     online.you = data.room.you;
     online.hostIdx = data.room.hostIdx;
     online.lastSeq = -1;
+    try { sessionStorage.setItem('light-tabletop-online', JSON.stringify({ code: data.code, token: data.token })); } catch (e) {}
     el.onlineConnect.hidden = true;
     el.onlineLobby.hidden = false;
     el.onlineRoomCode.textContent = data.code;
     onlineSetStatus('');
     connectOnlineEvents();
     handleOnlinePayload(data.room);
+  }
+
+  function restoreOnlineSession() {
+    var raw;
+    try { raw = sessionStorage.getItem('light-tabletop-online'); } catch (e) { return false; }
+    if (!raw) return false;
+    var saved;
+    try { saved = JSON.parse(raw); } catch (e) { return false; }
+    if (!saved || !saved.code || !saved.token) return false;
+    online.code = saved.code;
+    online.token = saved.token;
+    online.lastSeq = -1;
+    onlineLobbyOpen = true;
+    el.start.hidden = true;
+    el.onlinePanel.hidden = false;
+    el.onlineConnect.hidden = true;
+    el.onlineLobby.hidden = false;
+    onlineSetStatus('Переподключение...');
+    connectOnlineEvents();
+    return true;
   }
 
   function onlineCreateRoom() {
@@ -636,11 +658,14 @@
     state = p.state;
     human = p.you;
     online.you = p.you;
+    drafting = state.phase === 'pick';
     if (seqChanged && text && p.lastBy !== human) {
       say(text);
       addLog(text);
     }
     step = null;
+    chainSnapshot = null;
+    chainHistoryLen = 0;
     visualTargetMode = null;
     render();
     if (state.phase === 'pick') renderDraft();
@@ -683,6 +708,7 @@
   function onlineLeaveToMenu() {
     clearTimeout(botTimer);
     closeOnlineEvents();
+    try { sessionStorage.removeItem('light-tabletop-online'); } catch (e) {}
     onlineMode = false;
     onlineLobbyOpen = false;
     onlineActive = null;
@@ -2670,6 +2696,10 @@
       } else if (chainSnapshot && !hasPendingChoice()) {
         chainSnapshot = null;
       }
+      if (onlineMode) {
+        chainSnapshot = null;
+        chainHistoryLen = 0;
+      }
     }
     if (!res || !res.ok) {
       say('Так нельзя: ' + (res && res.text ? res.text : 'действие недоступно'));
@@ -3209,7 +3239,7 @@
     link.addEventListener('click', function (e) {
       if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
       try {
-        if (state && !E.isOver(state)) {
+        if (state && !E.isOver(state) && !onlineMode) {
           saveGame();
           sessionStorage.setItem('light-tabletop-lang-switch', JSON.stringify({
             resume: true,
@@ -3299,7 +3329,8 @@
     });
   }
 
-  if (pendingLangResume && loadSave()) {
+  var onlineRestored = restoreOnlineSession();
+  if (!onlineRestored && pendingLangResume && loadSave()) {
     resumeGame();
   }
 

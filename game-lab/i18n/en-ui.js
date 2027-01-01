@@ -185,6 +185,7 @@ export default {
   'Подключаемся...': 'Connecting...',
   'Не удалось выбрать персонажа.': 'Could not choose a character.',
   'Связь с сервером потеряна.': 'Connection to the server lost.',
+  'Переподключение...': 'Reconnecting...',
   'Сейчас выбирает ': 'Now choosing: ',
   'Не удалось начать игру.': 'Could not start the game.',
   'Онлайн-партия. Вы играете за ': 'Online game. You play as ',

@@ -477,7 +477,7 @@ function abilityById(id) {
 
 function newGame(opts) {
   opts = opts || {};
-  var count = Math.max(2, Math.min(6, opts.count || 4));
+  var count = Math.max(1, Math.min(6, opts.count || 4));
   var seed = opts.seed;
   if (seed === undefined || seed === null || !isFinite(seed)) seed = Math.floor(Math.random() * 900000) + 100000;
   seed = Math.abs(Math.floor(seed)) % 1000000000;
@@ -3483,7 +3483,7 @@ function nextAlive(s, from) {
 function checkWinner(s) {
   var alive = [];
   for (var i = 0; i < s.players.length; i++) if (s.players[i].alive) alive.push(i);
-  if (alive.length === 1) {
+  if (alive.length === 1 && s.players.length > 1) {
     s.winner = alive[0];
     s.phase = 'over';
   } else if (alive.length === 0) {

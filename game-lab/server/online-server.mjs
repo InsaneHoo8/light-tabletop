@@ -20,7 +20,6 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const WEB_ROOT = path.resolve(__dirname, '..', 'web');
 const PORT = Number(process.env.PORT || 8787);
 const MAX_PLAYERS = 6;
-const MIN_PLAYERS = 2;
 const LOBBY_CODE = 'MAIN';
 const rooms = new Map();
 
@@ -308,7 +307,6 @@ async function handleApi(req, res, url) {
     const room = found.room;
     if (found.idx !== room.hostIdx) return sendJson(res, 403, { ok: false, error: 'Начать игру может только хост.' });
     if (room.phase !== 'lobby') return sendJson(res, 400, { ok: false, error: 'Игра уже началась.' });
-    if (room.players.length < MIN_PLAYERS) return sendJson(res, 400, { ok: false, error: 'Нужно хотя бы два игрока.' });
     room.players.forEach(function (p) { p.charId = null; });
     room.seatOrder = shuffled(room.players.map(function (_, i) { return i; }));
     room.seatOf = null;

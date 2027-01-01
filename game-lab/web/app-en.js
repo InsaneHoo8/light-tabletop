@@ -474,7 +474,7 @@
     }
     if (el.onlineStart) {
       el.onlineStart.hidden = p.you !== p.hostIdx;
-      el.onlineStart.disabled = p.players.length < 2;
+      el.onlineStart.disabled = p.players.length < 1;
     }
     onlineSetStatus('Players in room: ' + p.players.length + '.');
   }

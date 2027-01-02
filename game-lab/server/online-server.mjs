@@ -330,17 +330,29 @@ async function handleApi(req, res, url) {
     if (found.idx !== current) {
       return sendJson(res, 403, { ok: false, error: 'Сейчас выбирает другой игрок.', sync: payloadFor(room, found.idx) });
     }
-    if (!validateHero(body.charId)) {
-      return sendJson(res, 400, { ok: false, error: 'Неизвестный персонаж.', sync: payloadFor(room, found.idx) });
+    let charId = body.charId;
+    const randomPick = !!body.random;
+    if (randomPick) {
+      const available = D.CHARACTERS.filter(function (c) { return !heroTaken(room, c.id); });
+      if (!available.length) {
+        return sendJson(res, 400, { ok: false, error: 'Свободных героев нет.', sync: payloadFor(room, found.idx) });
+      }
+      charId = available[crypto.randomInt(available.length)].id;
+    } else {
+      if (!validateHero(charId)) {
+        return sendJson(res, 400, { ok: false, error: 'Неизвестный персонаж.', sync: payloadFor(room, found.idx) });
+      }
+      if (heroTaken(room, charId)) {
+        return sendJson(res, 400, { ok: false, error: 'Этот персонаж уже занят.', sync: payloadFor(room, found.idx) });
+      }
     }
-    if (heroTaken(room, body.charId)) {
-      return sendJson(res, 400, { ok: false, error: 'Этот персонаж уже занят.', sync: payloadFor(room, found.idx) });
-    }
-    room.players[current].charId = body.charId;
+    room.players[current].charId = charId;
     room.heroDraft.index++;
-    const chosen = charById(body.charId);
+    const chosen = charById(charId);
     room.lastBy = found.idx;
-    room.lastText = room.players[current].nick + ' выбирает «' + (chosen ? chosen.name : body.charId) + '».';
+    room.lastText = room.players[current].nick +
+      (randomPick ? ' выбирает случайно «' : ' выбирает «') +
+      (chosen ? chosen.name : charId) + '».';
     if (room.heroDraft.index >= room.seatOrder.length) {
       finishHeroDraft(room);
     } else {

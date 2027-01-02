@@ -473,6 +473,7 @@ export default {
   'Пассивная способность': 'Passive ability',
   'П.С.': 'P.A.',
   'Герой выберется при начале боя.': 'The hero will be chosen when the battle starts.',
+  'Герой выберется случайно из свободных.': 'The hero will be chosen randomly from the available heroes.',
   'раскрыть способности': 'reveal abilities',
   'раскрыть артефакты': 'reveal artifacts',
   'Менталка, нужна для артефактов': 'Mental, needed for artifacts',

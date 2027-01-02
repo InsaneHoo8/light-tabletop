@@ -705,6 +705,13 @@
         btn.addEventListener('click', function () { onlinePickHero(c.id); });
         el.onlineDraftChoices.appendChild(btn);
       });
+      var randomBtn = document.createElement('button');
+      randomBtn.type = 'button';
+      randomBtn.className = 'draft-hero';
+      randomBtn.textContent = 'Случайный персонаж';
+      randomBtn.title = 'Герой выберется случайно из свободных.';
+      randomBtn.addEventListener('click', function () { onlinePickHero(null, true); });
+      el.onlineDraftChoices.appendChild(randomBtn);
     }
   }
 
@@ -737,19 +744,26 @@
       });
       html += '</div></section>';
     });
+    html += '<section class="world-group random-group"><div class="world-cards">' +
+      visualRandomCardHtml(false, '', current !== p.you, 'Герой выберется случайно из свободных.') +
+      '</div></section>';
     el.onlineDraftChoices.innerHTML = html;
     Array.prototype.forEach.call(el.onlineDraftChoices.querySelectorAll('.visual-char-card'), function (btn) {
       if (btn.disabled) return;
       btn.addEventListener('click', function () {
-        onlinePickHero(D.CHARACTERS[Number(btn.getAttribute('data-char-index'))].id);
+        if (btn.classList.contains('random')) onlinePickHero(null, true);
+        else onlinePickHero(D.CHARACTERS[Number(btn.getAttribute('data-char-index'))].id);
       });
     });
   }
 
-  function onlinePickHero(charId) {
+  function onlinePickHero(charId, isRandom) {
     if (onlineDraftPending || !online.code || !online.token) return;
     onlineDraftPending = true;
-    onlineApi('/api/heropick', { code: online.code, token: online.token, charId: charId }).then(function (data) {
+    var payload = { code: online.code, token: online.token };
+    if (isRandom) payload.random = true;
+    else payload.charId = charId;
+    onlineApi('/api/heropick', payload).then(function (data) {
       onlineDraftPending = false;
       if (!data || !data.ok) {
         if (data && data.sync) handleOnlinePayload(data.sync);
@@ -964,6 +978,18 @@
       '</button>';
   }
 
+  function visualRandomCardHtml(selected, badgeText, disabled, description) {
+    var selectedBadge = badgeText || '✓ ВЫБРАН';
+    var randomTitle = 'Случайный персонаж';
+    var randomDesc = description || 'Герой выберется при начале боя.';
+    return '<button type="button" class="visual-char-card random' + (selected ? ' selected' : '') + '" data-char-index="' + RANDOM_INDEX + '" data-random="true" aria-pressed="' + (selected ? 'true' : 'false') + '"' + (disabled ? ' disabled' : '') + '>' +
+      (selected ? '<span class="visual-char-check">' + escapeHtml(selectedBadge) + '</span>' : '') +
+      '<span class="visual-char-head"><span class="visual-char-avatar" aria-hidden="true">🎲</span>' +
+      '<span class="visual-char-titles"><span class="visual-char-name">' + randomTitle + '</span>' +
+      '<span class="visual-char-role">' + escapeHtml(randomDesc) + '</span></span></span>' +
+      '</button>';
+  }
+
   function renderVisualCharacters() {
     if (!el.visualStart || !visualMode) return;
     el.visualStart.innerHTML = '';
@@ -988,14 +1014,9 @@
     });
 
     var randomSelected = chosenIndex === RANDOM_INDEX;
-    var randomTitle = 'Случайный персонаж';
     html += '<section class="world-group random-group"><div class="world-cards">' +
-      '<button type="button" class="visual-char-card random' + (randomSelected ? ' selected' : '') + '" data-char-index="' + RANDOM_INDEX + '" aria-pressed="' + (randomSelected ? 'true' : 'false') + '">' +
-      (randomSelected ? '<span class="visual-char-check">' + selectedBadge + '</span>' : '') +
-      '<span class="visual-char-head"><span class="visual-char-avatar" aria-hidden="true">🎲</span>' +
-      '<span class="visual-char-titles"><span class="visual-char-name">' + randomTitle + '</span>' +
-      '<span class="visual-char-role">' + escapeHtml('Герой выберется при начале боя.') + '</span></span></span>' +
-      '</button></section>';
+      visualRandomCardHtml(randomSelected, selectedBadge, false) +
+      '</div></section>';
 
     el.visualStart.innerHTML = html;
     Array.prototype.forEach.call(el.visualStart.querySelectorAll('.visual-char-card'), function (btn) {

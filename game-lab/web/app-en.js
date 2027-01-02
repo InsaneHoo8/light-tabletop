@@ -19,11 +19,13 @@
   var onlineLobbyOpen = false;
   var onlineGameStarted = false;
   var onlineActive = null;
+  var spectator = false;
   var online = {
     code: null,
     token: null,
     you: null,
     hostIdx: null,
+    role: null,
     es: null,
     payload: null,
     lastSeq: -1
@@ -98,6 +100,9 @@
     onlinePanel: document.getElementById('online-panel'),
     onlineLobby: document.getElementById('online-lobby'),
     onlineCount: document.getElementById('online-count'),
+    onlineSpectatorCount: document.getElementById('online-spectator-count'),
+    onlineRole: document.getElementById('online-role'),
+    onlineRoleSave: document.getElementById('online-role-save'),
     onlineNick: document.getElementById('online-nick'),
     onlineNickSave: document.getElementById('online-nick-save'),
     onlinePlayerList: document.getElementById('online-player-list'),
@@ -406,6 +411,8 @@
     el.game.hidden = true;
     el.onlineStart.hidden = true;
     if (el.onlineNick) el.onlineNick.value = '';
+    spectator = false;
+    online.role = null;
     onlineSetStatus('Connecting...');
     if (el.onlinePanel) el.onlinePanel.focus();
     if (onlineWebsiteOnly()) {
@@ -415,13 +422,18 @@
     onlineEnterLobby();
   }
 
-  function onlineEnterLobby() {
-    onlineApi('/api/enter', {}).then(function (data) {
+  function onlineEnterLobby(role) {
+    onlineApi('/api/enter', role ? { role: role } : {}).then(function (data) {
       if (!data || !data.ok) {
+        if (!role && data && data.code === 'PLAYERS_FULL') {
+          onlineEnterLobby('spectator');
+          return;
+        }
         onlineSetStatus((data && data.error) || 'Could not join the room.');
         return;
       }
       onlineSetSession(data);
+      if (role === 'spectator') onlineSetStatus('There are already six players — you joined as a spectator.');
     }).catch(function () {
       onlineSetStatus('Server unavailable. Run start-online.bat.');
     });
@@ -447,6 +459,8 @@
     onlineMode = false;
     onlineGameStarted = false;
     onlineDraftPending = false;
+    spectator = false;
+    online.role = null;
     online.code = null;
     online.token = null;
     online.you = null;
@@ -466,25 +480,40 @@
   function renderOnlineLobby(p) {
     if (!el.onlinePlayerList) return;
     el.onlinePlayerList.innerHTML = '';
+    var playerCount = 0;
+    var spectatorCount = 0;
     p.players.forEach(function (pl) {
       var marks = [];
+      if (pl.role === 'spectator') {
+        spectatorCount++;
+        marks.push('spectator');
+      } else {
+        playerCount++;
+        marks.push('player');
+      }
       if (pl.idx === p.you) marks.push('you');
       if (pl.idx === p.hostIdx) marks.push('host');
       if (!pl.connected) marks.push('offline');
       var li = document.createElement('li');
-      li.textContent = (pl.nick || ('User ' + (pl.idx + 1))) + (marks.length ? ' — ' + marks.join(', ') : '');
+      li.textContent = (pl.nick || ('User ' + (pl.idx + 1))) + ' — ' + marks.join(', ');
       el.onlinePlayerList.appendChild(li);
     });
-    if (el.onlineCount) el.onlineCount.textContent = String(p.players.length);
+    if (el.onlineCount) el.onlineCount.textContent = String(playerCount);
+    if (el.onlineSpectatorCount) el.onlineSpectatorCount.textContent = String(spectatorCount);
     var my = p.players[p.you];
-    if (my && el.onlineNick && document.activeElement !== el.onlineNick) {
-      el.onlineNick.value = my.nick || '';
+    if (my) {
+      if (el.onlineNick && document.activeElement !== el.onlineNick) {
+        el.onlineNick.value = my.nick || '';
+      }
+      if (el.onlineRole && document.activeElement !== el.onlineRole) {
+        el.onlineRole.value = my.role === 'spectator' ? 'spectator' : 'player';
+      }
     }
     if (el.onlineStart) {
       el.onlineStart.hidden = p.you !== p.hostIdx;
-      el.onlineStart.disabled = p.players.length < 1;
+      el.onlineStart.disabled = playerCount < 1;
     }
-    onlineSetStatus('Players in room: ' + p.players.length + '.');
+    onlineSetStatus('Players: ' + playerCount + ', spectators: ' + spectatorCount + '.');
   }
 
   function handleOnlinePayload(p) {
@@ -492,6 +521,8 @@
     online.payload = p;
     online.you = p.you;
     online.hostIdx = p.hostIdx;
+    online.role = p.role || 'player';
+    spectator = online.role === 'spectator';
     onlineActive = p.active;
     if (p.phase === 'herodraft' && p.draft) {
       showOnlineHeroDraft(p);
@@ -575,6 +606,16 @@
     });
   }
 
+  function onlineRoleSave() {
+    if (!online.code || !online.token || !el.onlineRole) return;
+    var role = el.onlineRole.value === 'spectator' ? 'spectator' : 'player';
+    onlineApi('/api/role', { code: online.code, token: online.token, role: role }).then(function (data) {
+      if (!data || !data.ok) onlineSetStatus((data && data.error) || 'Could not change role.');
+    }).catch(function () {
+      onlineSetStatus('Connection to the server lost.');
+    });
+  }
+
   function onlineStartGame() {
     if (!online.code || !online.token) return;
     onlineApi('/api/start', { code: online.code, token: online.token }).then(function (data) {
@@ -592,7 +633,7 @@
     onlineActive = p.active;
     online.you = p.you;
     state = null;
-    human = p.you;
+    human = spectator ? -1 : p.you;
     step = null;
     picks = [];
     chainSnapshot = null;
@@ -739,7 +780,9 @@
     online.lastSeq = p.seq;
     onlineActive = p.active;
     state = p.state;
-    human = p.you;
+    online.role = p.role || 'player';
+    spectator = online.role === 'spectator';
+    human = spectator ? -1 : p.you;
     online.you = p.you;
     onlineLobbyOpen = false;
     step = null;
@@ -757,7 +800,11 @@
     el.log.innerHTML = '';
     saidOver = false;
     showMyCharacter();
-    say('Online game. You play as ' + onlinePlayerLabel(state.players[human]) + '.');
+    if (spectator) {
+      say('Online game. You are a spectator.');
+    } else {
+      say('Online game. You play as ' + onlinePlayerLabel(state.players[human]) + '.');
+    }
     render();
     if (state.phase === 'pick') renderDraft();
     else maybeStep();
@@ -769,7 +816,9 @@
     online.lastSeq = p.seq;
     onlineActive = p.active;
     state = p.state;
-    human = p.you;
+    online.role = p.role || 'player';
+    spectator = online.role === 'spectator';
+    human = spectator ? -1 : p.you;
     online.you = p.you;
     onlineGameStarted = true;
     drafting = state.phase === 'pick';
@@ -828,6 +877,8 @@
     onlineLobbyOpen = false;
     onlineGameStarted = false;
     onlineDraftPending = false;
+    spectator = false;
+    online.role = null;
     onlineActive = null;
     online.code = null;
     online.token = null;
@@ -1175,10 +1226,14 @@
   }
 
   function showMyCharacter() {
-    var c = currentCharacterDef();
-    if (!c) return;
     var line = document.getElementById('my-character');
     if (!line) return;
+    if (spectator) {
+      line.textContent = 'You are a spectator. You are watching the game.';
+      return;
+    }
+    var c = currentCharacterDef();
+    if (!c) return;
     var p = state && state.players ? state.players[human] : null;
     var who = p && p.nick ? p.nick + ' (' + c.full + ')' : c.full;
     line.textContent = 'You play as ' + who + '. Health ' + c.hp + ', normal attack damage ' +
@@ -1368,6 +1423,15 @@
   }
 
   function showResult() {
+    if (spectator) {
+      var sLines = [];
+      sLines.push(state.winner === null ? 'Everyone is out, it\'s a draw.' : 'Winner: ' + state.players[state.winner].name + '.');
+      sLines.push('Rounds: ' + state.round + '.');
+      var sSurvived = state.players.filter(function (q) { return q.alive; });
+      if (sSurvived.length) sLines.push('Still at the table: ' + sSurvived.map(function (q) { return q.name + ' ' + q.hp; }).join(', ') + '.');
+      say(sLines.join(' '));
+      return;
+    }
     var p = state.players[human];
     var lines = [];
     lines.push(state.winner === human ? 'You won.' : (state.winner === null ? 'Everyone is out, it\'s a draw.' : 'Winner: ' + state.players[state.winner].name + '.'));
@@ -1397,6 +1461,7 @@
   }
 
   function neighborsInfoText() {
+    if (human < 0) return '';
     var nb = E.neighbors(state, human);
     if (nb.length === 2) {
       return 'Neighbors: left ' + onlinePlayerLabel(state.players[nb[0]]) + ', right ' + onlinePlayerLabel(state.players[nb[1]]) + '.';
@@ -1802,7 +1867,7 @@
       '<div class="table-discard">' + discardLabel + artifactDiscardTotal + '</div>' +
       ownPools;
 
-    var nb = E.neighbors(state, human);
+    var nb = human < 0 ? [] : E.neighbors(state, human);
     var html = '';
     el.visualBoard.classList.toggle('visual-targeting', !!visualTargetMode);
     state.players.forEach(function (q) {
@@ -1893,6 +1958,7 @@
     if (!el.visualHand || !visualMode || !state) return;
     el.visualHand.innerHTML = '';
     el.visualHand.classList.remove('hand-panel');
+    if (spectator) return;
     var energyCostLabel = 'Energy ';
     var mentalCostLabel = 'Mental ';
 
@@ -2091,6 +2157,10 @@
 
     if (!el.poolsMine) return;
     var me = state.players[human];
+    if (!me) {
+      el.poolsMine.textContent = 'You are a spectator. You are watching the game.';
+      return;
+    }
     var names = function (arr) {
       return arr.length ? arr.map(function (a) { return a.name; }).join(', ') : 'empty';
     };
@@ -2117,6 +2187,19 @@
   }
 
   function statusSummary() {
+    if (spectator || !state.players[human]) {
+      var sParts = ['You are a spectator.'];
+      sParts.push('In the game: ' + state.players.map(function (q) {
+        return q.alive ? onlinePlayerLabel(q) + ', ' + q.hp + ' ' + healthWord(q.hp) : onlinePlayerLabel(q) + ', ' + 'Out';
+      }).join('; ') + '.');
+      if (E.isOver(state)) {
+        sParts.push(state.winner === null ? 'Game over, a draw.' : 'Game over, winner: ' + onlinePlayerLabel(state.players[state.winner]) + '.');
+      } else {
+        sParts.push('Current turn: ' + onlinePlayerLabel(state.players[state.turn]) + '.');
+      }
+      say(sParts.join(' '));
+      return;
+    }
     var p = state.players[human];
     var parts = [];
     parts.push('You: health ' + p.hp + ' of ' + p.maxHp + ', mental ' + p.mental + ' of ' + p.maxMental +
@@ -2140,7 +2223,7 @@
   
 
   function currentTurnMine() {
-    if (!state || E.isOver(state)) return false;
+    if (!state || E.isOver(state) || spectator) return false;
     return onlineMode ? onlineActive === human : state.turn === human;
   }
 
@@ -2213,6 +2296,22 @@
     el.actions.hidden = false;
     el.options.hidden = false;
     if (visualMode) renderVisualHand();
+
+    if (spectator) {
+      el.actions.innerHTML = '';
+      el.options.innerHTML = '';
+      el.prompt.textContent = '';
+      if (state && E.isOver(state)) {
+        if (!saidOver) {
+          saidOver = true;
+          showResult();
+        }
+        el.turnInfo.textContent = 'The fight is over.';
+      } else if (state) {
+        el.turnInfo.textContent = 'Current turn: ' + state.players[state.turn].name + '.';
+      }
+      return;
+    }
 
     if (visualMode && visualTargetMode) {
       el.actions.innerHTML = '';
@@ -3001,7 +3100,7 @@
     }
 
     
-    if (state.pendingDiscard && !step) {
+    if (state.pendingDiscard && state.pendingDiscard.actor === human && !step) {
       var pd = state.pendingDiscard;
       var pdOwner = pd.pickFrom !== undefined && pd.pickFrom !== null ? state.players[pd.pickFrom] : state.players[human];
       var pdTaken = pd.chosenIndices || [];
@@ -3059,7 +3158,7 @@
     }
 
     
-    if (state.pendingSkip && !step) {
+    if (state.pendingSkip && state.pendingSkip.idx === human && !step) {
       var skipChoice = state.pendingSkip.choice;
       menu([
         {
@@ -3081,6 +3180,15 @@
       say('Health ' + me.hp + ' of ' + me.maxHp + ', energy ' + me.mana + ' of ' + me.maxMana +
         ', shield ' + (me.shield || 0) + '. Abilities in hand: ' + me.abilities.length +
         ', artifacts ' + me.hand.length + '.');
+      return;
+    }
+
+    if (spectator) {
+      renderActions();
+      if (lastTurnSaid !== state.turn) {
+        lastTurnSaid = state.turn;
+        say('Turn: ' + state.players[state.turn].name + '.');
+      }
       return;
     }
 
@@ -3258,7 +3366,7 @@
       return;
     }
 
-    if (visualMode && state && state.phase === 'main' && !step && !visualTargetMode && !hasPendingChoice() && (key === 'a' || key === 'd')) {
+    if (visualMode && state && !spectator && state.phase === 'main' && !step && !visualTargetMode && !hasPendingChoice() && (key === 'a' || key === 'd')) {
       e.preventDefault();
       toggleVisualHand(key === 'a' ? 'abilities' : 'artifacts');
       return;
@@ -3274,6 +3382,10 @@
     }
 
     if (key === 'p' && state) {
+      if (spectator) {
+        say('You are a spectator. Press S to hear the state of the game.');
+        return;
+      }
       var myCharP = currentCharacterDef();
       if (myCharP) {
         say('You play as ' + myCharP.full + '. Passive: ' + myCharP.passive +
@@ -3284,6 +3396,10 @@
 
     if (key === 'h') { document.getElementById('help').scrollIntoView(); say('Help opened.'); return; }
     if ((key === 'q' || key === 'w' || key === 'e') && state) {
+      if (spectator) {
+        say('You are a spectator. Press S to hear the state of the game.');
+        return;
+      }
       var statP = state.players[human];
       if (key === 'q') say('Health ' + statP.hp + ' of ' + statP.maxHp + '.');
       else if (key === 'w') say('Mental ' + statP.mental + ' of ' + statP.maxMental + '.');
@@ -3404,6 +3520,7 @@
   if (el.onlineButton) el.onlineButton.addEventListener('click', openOnlinePanel);
   if (el.onlineLeave) el.onlineLeave.addEventListener('click', closeOnlinePanel);
   if (el.onlineStart) el.onlineStart.addEventListener('click', onlineStartGame);
+  if (el.onlineRoleSave) el.onlineRoleSave.addEventListener('click', onlineRoleSave);
   if (el.onlineNickSave) el.onlineNickSave.addEventListener('click', onlineNickSave);
   if (el.onlineNick) el.onlineNick.addEventListener('keydown', function (e) {
     if (e.key === 'Enter') {

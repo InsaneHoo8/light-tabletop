@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Война за Сосиску — браузерная игра</title>
-<link rel="stylesheet" href="style.css?v=mydx5r7h">
+<link rel="stylesheet" href="style.css?v=mye9yn8i">
 </head>
 <body>
 <header>
@@ -153,7 +153,15 @@
     <h2 id="online-h">Игра по сети</h2>
     <p id="online-status" role="status" aria-live="polite"></p>
     <div id="online-lobby" hidden>
-      <p>Игроков в комнате: <strong id="online-count">0</strong></p>
+      <p>Игроков: <strong id="online-count">0</strong>, зрителей: <strong id="online-spectator-count">0</strong></p>
+      <p>
+        <label for="online-role">Ваша роль</label>
+        <select id="online-role">
+          <option value="player">Игрок</option>
+          <option value="spectator">Зритель</option>
+        </select>
+        <button type="button" id="online-role-save">Применить</button>
+      </p>
       <p>
         <label for="online-nick">Ваш ник</label>
         <input id="online-nick" type="text" maxlength="24" autocomplete="off">
@@ -281,13 +289,13 @@
     </ul>
   </section>
 
-  <script src="pages-nav.js?v=mydx5r7h"></script>
+  <script src="pages-nav.js?v=mye9yn8i"></script>
 <p id="announce" role="status" aria-live="polite" aria-atomic="true" class="visually-hidden"></p>
 </main>
 
 <noscript><p>Для игры нужен JavaScript.</p></noscript>
 
-<script src="bundle.js?v=mydx5r7h"></script>
-<script src="app.js?v=mydx5r7h"></script>
+<script src="bundle.js?v=mye9yn8i"></script>
+<script src="app.js?v=mye9yn8i"></script>
 </body>
 </html>

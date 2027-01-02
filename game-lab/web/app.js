@@ -22,11 +22,13 @@
   var onlineLobbyOpen = false;
   var onlineGameStarted = false;
   var onlineActive = null;
+  var spectator = false;
   var online = {
     code: null,
     token: null,
     you: null,
     hostIdx: null,
+    role: null,
     es: null,
     payload: null,
     lastSeq: -1
@@ -101,6 +103,9 @@
     onlinePanel: document.getElementById('online-panel'),
     onlineLobby: document.getElementById('online-lobby'),
     onlineCount: document.getElementById('online-count'),
+    onlineSpectatorCount: document.getElementById('online-spectator-count'),
+    onlineRole: document.getElementById('online-role'),
+    onlineRoleSave: document.getElementById('online-role-save'),
     onlineNick: document.getElementById('online-nick'),
     onlineNickSave: document.getElementById('online-nick-save'),
     onlinePlayerList: document.getElementById('online-player-list'),
@@ -449,6 +454,8 @@
     el.game.hidden = true;
     el.onlineStart.hidden = true;
     if (el.onlineNick) el.onlineNick.value = '';
+    spectator = false;
+    online.role = null;
     onlineSetStatus('Подключаемся...');
     if (el.onlinePanel) el.onlinePanel.focus();
     if (onlineWebsiteOnly()) {
@@ -458,13 +465,18 @@
     onlineEnterLobby();
   }
 
-  function onlineEnterLobby() {
-    onlineApi('/api/enter', {}).then(function (data) {
+  function onlineEnterLobby(role) {
+    onlineApi('/api/enter', role ? { role: role } : {}).then(function (data) {
       if (!data || !data.ok) {
+        if (!role && data && data.code === 'PLAYERS_FULL') {
+          onlineEnterLobby('spectator');
+          return;
+        }
         onlineSetStatus((data && data.error) || 'Не удалось войти в комнату.');
         return;
       }
       onlineSetSession(data);
+      if (role === 'spectator') onlineSetStatus('Игроков уже шесть — вы вошли зрителем.');
     }).catch(function () {
       onlineSetStatus('Сервер недоступен. Запустите start-online.bat.');
     });
@@ -490,6 +502,8 @@
     onlineMode = false;
     onlineGameStarted = false;
     onlineDraftPending = false;
+    spectator = false;
+    online.role = null;
     online.code = null;
     online.token = null;
     online.you = null;
@@ -509,25 +523,40 @@
   function renderOnlineLobby(p) {
     if (!el.onlinePlayerList) return;
     el.onlinePlayerList.innerHTML = '';
+    var playerCount = 0;
+    var spectatorCount = 0;
     p.players.forEach(function (pl) {
       var marks = [];
+      if (pl.role === 'spectator') {
+        spectatorCount++;
+        marks.push('зритель');
+      } else {
+        playerCount++;
+        marks.push('игрок');
+      }
       if (pl.idx === p.you) marks.push('вы');
       if (pl.idx === p.hostIdx) marks.push('хост');
       if (!pl.connected) marks.push('нет связи');
       var li = document.createElement('li');
-      li.textContent = (pl.nick || ('User ' + (pl.idx + 1))) + (marks.length ? ' — ' + marks.join(', ') : '');
+      li.textContent = (pl.nick || ('User ' + (pl.idx + 1))) + ' — ' + marks.join(', ');
       el.onlinePlayerList.appendChild(li);
     });
-    if (el.onlineCount) el.onlineCount.textContent = String(p.players.length);
+    if (el.onlineCount) el.onlineCount.textContent = String(playerCount);
+    if (el.onlineSpectatorCount) el.onlineSpectatorCount.textContent = String(spectatorCount);
     var my = p.players[p.you];
-    if (my && el.onlineNick && document.activeElement !== el.onlineNick) {
-      el.onlineNick.value = my.nick || '';
+    if (my) {
+      if (el.onlineNick && document.activeElement !== el.onlineNick) {
+        el.onlineNick.value = my.nick || '';
+      }
+      if (el.onlineRole && document.activeElement !== el.onlineRole) {
+        el.onlineRole.value = my.role === 'spectator' ? 'spectator' : 'player';
+      }
     }
     if (el.onlineStart) {
       el.onlineStart.hidden = p.you !== p.hostIdx;
-      el.onlineStart.disabled = p.players.length < 1;
+      el.onlineStart.disabled = playerCount < 1;
     }
-    onlineSetStatus('Игроков в комнате: ' + p.players.length + '.');
+    onlineSetStatus('Игроков: ' + playerCount + ', зрителей: ' + spectatorCount + '.');
   }
 
   function handleOnlinePayload(p) {
@@ -535,6 +564,8 @@
     online.payload = p;
     online.you = p.you;
     online.hostIdx = p.hostIdx;
+    online.role = p.role || 'player';
+    spectator = online.role === 'spectator';
     onlineActive = p.active;
     if (p.phase === 'herodraft' && p.draft) {
       showOnlineHeroDraft(p);
@@ -618,6 +649,16 @@
     });
   }
 
+  function onlineRoleSave() {
+    if (!online.code || !online.token || !el.onlineRole) return;
+    var role = el.onlineRole.value === 'spectator' ? 'spectator' : 'player';
+    onlineApi('/api/role', { code: online.code, token: online.token, role: role }).then(function (data) {
+      if (!data || !data.ok) onlineSetStatus((data && data.error) || 'Не удалось сменить роль.');
+    }).catch(function () {
+      onlineSetStatus('Связь с сервером потеряна.');
+    });
+  }
+
   function onlineStartGame() {
     if (!online.code || !online.token) return;
     onlineApi('/api/start', { code: online.code, token: online.token }).then(function (data) {
@@ -635,7 +676,7 @@
     onlineActive = p.active;
     online.you = p.you;
     state = null;
-    human = p.you;
+    human = spectator ? -1 : p.you;
     step = null;
     picks = [];
     chainSnapshot = null;
@@ -782,7 +823,9 @@
     online.lastSeq = p.seq;
     onlineActive = p.active;
     state = p.state;
-    human = p.you;
+    online.role = p.role || 'player';
+    spectator = online.role === 'spectator';
+    human = spectator ? -1 : p.you;
     online.you = p.you;
     onlineLobbyOpen = false;
     step = null;
@@ -800,7 +843,11 @@
     el.log.innerHTML = '';
     saidOver = false;
     showMyCharacter();
-    say('Онлайн-партия. Вы играете за ' + onlinePlayerLabel(state.players[human]) + '.');
+    if (spectator) {
+      say('Онлайн-партия. Вы зритель.');
+    } else {
+      say('Онлайн-партия. Вы играете за ' + onlinePlayerLabel(state.players[human]) + '.');
+    }
     render();
     if (state.phase === 'pick') renderDraft();
     else maybeStep();
@@ -812,7 +859,9 @@
     online.lastSeq = p.seq;
     onlineActive = p.active;
     state = p.state;
-    human = p.you;
+    online.role = p.role || 'player';
+    spectator = online.role === 'spectator';
+    human = spectator ? -1 : p.you;
     online.you = p.you;
     onlineGameStarted = true;
     drafting = state.phase === 'pick';
@@ -871,6 +920,8 @@
     onlineLobbyOpen = false;
     onlineGameStarted = false;
     onlineDraftPending = false;
+    spectator = false;
+    online.role = null;
     onlineActive = null;
     online.code = null;
     online.token = null;
@@ -1218,10 +1269,14 @@
   }
 
   function showMyCharacter() {
-    var c = currentCharacterDef();
-    if (!c) return;
     var line = document.getElementById('my-character');
     if (!line) return;
+    if (spectator) {
+      line.textContent = 'Вы зритель. Наблюдаете за партией.';
+      return;
+    }
+    var c = currentCharacterDef();
+    if (!c) return;
     var p = state && state.players ? state.players[human] : null;
     var who = p && p.nick ? p.nick + ' (' + c.full + ')' : c.full;
     line.textContent = 'Вы играете за ' + who + '. Здоровье ' + c.hp + ', урон обычной атаки ' +
@@ -1411,6 +1466,15 @@
   }
 
   function showResult() {
+    if (spectator) {
+      var sLines = [];
+      sLines.push(state.winner === null ? 'Все выбыли, ничья.' : 'Победил ' + state.players[state.winner].name + '.');
+      sLines.push('Кругов: ' + state.round + '.');
+      var sSurvived = state.players.filter(function (q) { return q.alive; });
+      if (sSurvived.length) sLines.push('На столе ещё: ' + sSurvived.map(function (q) { return q.name + ' ' + q.hp; }).join(', ') + '.');
+      say(sLines.join(' '));
+      return;
+    }
     var p = state.players[human];
     var lines = [];
     lines.push(state.winner === human ? 'Вы победили.' : (state.winner === null ? 'Все выбыли, ничья.' : 'Победил ' + state.players[state.winner].name + '.'));
@@ -1440,6 +1504,7 @@
   }
 
   function neighborsInfoText() {
+    if (human < 0) return '';
     var nb = E.neighbors(state, human);
     if (nb.length === 2) {
       return 'Соседи: слева ' + onlinePlayerLabel(state.players[nb[0]]) + ', справа ' + onlinePlayerLabel(state.players[nb[1]]) + '.';
@@ -1845,7 +1910,7 @@
       '<div class="table-discard">' + discardLabel + artifactDiscardTotal + '</div>' +
       ownPools;
 
-    var nb = E.neighbors(state, human);
+    var nb = human < 0 ? [] : E.neighbors(state, human);
     var html = '';
     el.visualBoard.classList.toggle('visual-targeting', !!visualTargetMode);
     state.players.forEach(function (q) {
@@ -1936,6 +2001,7 @@
     if (!el.visualHand || !visualMode || !state) return;
     el.visualHand.innerHTML = '';
     el.visualHand.classList.remove('hand-panel');
+    if (spectator) return;
     var energyCostLabel = 'Энергия ';
     var mentalCostLabel = 'Менталка ';
 
@@ -2134,6 +2200,10 @@
 
     if (!el.poolsMine) return;
     var me = state.players[human];
+    if (!me) {
+      el.poolsMine.textContent = 'Вы зритель. Наблюдаете за партией.';
+      return;
+    }
     var names = function (arr) {
       return arr.length ? arr.map(function (a) { return a.name; }).join(', ') : 'пусто';
     };
@@ -2160,6 +2230,19 @@
   }
 
   function statusSummary() {
+    if (spectator || !state.players[human]) {
+      var sParts = ['Вы зритель.'];
+      sParts.push('В партии: ' + state.players.map(function (q) {
+        return q.alive ? onlinePlayerLabel(q) + ', ' + q.hp + ' ' + healthWord(q.hp) : onlinePlayerLabel(q) + ', ' + 'выбыл';
+      }).join('; ') + '.');
+      if (E.isOver(state)) {
+        sParts.push(state.winner === null ? 'Партия окончена, ничья.' : 'Партия окончена, победил ' + onlinePlayerLabel(state.players[state.winner]) + '.');
+      } else {
+        sParts.push('Сейчас ходит ' + onlinePlayerLabel(state.players[state.turn]) + '.');
+      }
+      say(sParts.join(' '));
+      return;
+    }
     var p = state.players[human];
     var parts = [];
     parts.push('Вы: здоровье ' + p.hp + ' из ' + p.maxHp + ', менталка ' + p.mental + ' из ' + p.maxMental +
@@ -2183,7 +2266,7 @@
   /* ---------- действия ---------- */
 
   function currentTurnMine() {
-    if (!state || E.isOver(state)) return false;
+    if (!state || E.isOver(state) || spectator) return false;
     return onlineMode ? onlineActive === human : state.turn === human;
   }
 
@@ -2256,6 +2339,22 @@
     el.actions.hidden = false;
     el.options.hidden = false;
     if (visualMode) renderVisualHand();
+
+    if (spectator) {
+      el.actions.innerHTML = '';
+      el.options.innerHTML = '';
+      el.prompt.textContent = '';
+      if (state && E.isOver(state)) {
+        if (!saidOver) {
+          saidOver = true;
+          showResult();
+        }
+        el.turnInfo.textContent = 'Бой окончен.';
+      } else if (state) {
+        el.turnInfo.textContent = 'Сейчас ходит ' + state.players[state.turn].name + '.';
+      }
+      return;
+    }
 
     if (visualMode && visualTargetMode) {
       el.actions.innerHTML = '';
@@ -3044,7 +3143,7 @@
     }
 
     /* выбор артефакта для сброса (Распил бюджета) */
-    if (state.pendingDiscard && !step) {
+    if (state.pendingDiscard && state.pendingDiscard.actor === human && !step) {
       var pd = state.pendingDiscard;
       var pdOwner = pd.pickFrom !== undefined && pd.pickFrom !== null ? state.players[pd.pickFrom] : state.players[human];
       var pdTaken = pd.chosenIndices || [];
@@ -3102,7 +3201,7 @@
     }
 
     /* ход под пропуском: спрашиваем, играть ли карту против пропуска */
-    if (state.pendingSkip && !step) {
+    if (state.pendingSkip && state.pendingSkip.idx === human && !step) {
       var skipChoice = state.pendingSkip.choice;
       menu([
         {
@@ -3124,6 +3223,15 @@
       say('Здоровье ' + me.hp + ' из ' + me.maxHp + ', энергия ' + me.mana + ' из ' + me.maxMana +
         ', щит ' + (me.shield || 0) + '. В руке способностей ' + me.abilities.length +
         ', артефактов ' + me.hand.length + '.');
+      return;
+    }
+
+    if (spectator) {
+      renderActions();
+      if (lastTurnSaid !== state.turn) {
+        lastTurnSaid = state.turn;
+        say('Ходит ' + state.players[state.turn].name + '.');
+      }
       return;
     }
 
@@ -3302,7 +3410,7 @@
       return;
     }
 
-    if (visualMode && state && state.phase === 'main' && !step && !visualTargetMode && !hasPendingChoice() && (key === 'a' || key === 'd')) {
+    if (visualMode && state && !spectator && state.phase === 'main' && !step && !visualTargetMode && !hasPendingChoice() && (key === 'a' || key === 'd')) {
       e.preventDefault();
       toggleVisualHand(key === 'a' ? 'abilities' : 'artifacts');
       return;
@@ -3318,6 +3426,10 @@
     }
 
     if (key === 'p' && state) {
+      if (spectator) {
+        say('Вы зритель. Нажмите S, чтобы услышать состояние партии.');
+        return;
+      }
       var myCharP = currentCharacterDef();
       if (myCharP) {
         say('Вы играете за ' + myCharP.full + '. Пассивка: ' + myCharP.passive +
@@ -3328,6 +3440,10 @@
 
     if (key === 'h') { document.getElementById('help').scrollIntoView(); say('Помощь открыта.'); return; }
     if ((key === 'q' || key === 'w' || key === 'e') && state) {
+      if (spectator) {
+        say('Вы зритель. Нажмите S, чтобы услышать состояние партии.');
+        return;
+      }
       var statP = state.players[human];
       if (key === 'q') say('Здоровье ' + statP.hp + ' из ' + statP.maxHp + '.');
       else if (key === 'w') say('Менталка ' + statP.mental + ' из ' + statP.maxMental + '.');
@@ -3448,6 +3564,7 @@
   if (el.onlineButton) el.onlineButton.addEventListener('click', openOnlinePanel);
   if (el.onlineLeave) el.onlineLeave.addEventListener('click', closeOnlinePanel);
   if (el.onlineStart) el.onlineStart.addEventListener('click', onlineStartGame);
+  if (el.onlineRoleSave) el.onlineRoleSave.addEventListener('click', onlineRoleSave);
   if (el.onlineNickSave) el.onlineNickSave.addEventListener('click', onlineNickSave);
   if (el.onlineNick) el.onlineNick.addEventListener('keydown', function (e) {
     if (e.key === 'Enter') {

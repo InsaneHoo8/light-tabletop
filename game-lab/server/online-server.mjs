@@ -20,6 +20,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const WEB_ROOT = path.resolve(__dirname, '..', 'web');
 const PORT = Number(process.env.PORT || 8787);
 const MAX_PLAYERS = 6;
+const MAX_SPECTATORS = 20;
 const LOBBY_CODE = 'MAIN';
 const rooms = new Map();
 
@@ -93,7 +94,12 @@ function activePlayer(state) {
 
 function payloadFor(room, idx) {
   const inGame = room.phase === 'game' && !!room.state;
-  const seat = inGame && room.seatOf ? room.seatOf[idx] : idx;
+  const me = room.players[idx];
+  const role = me && me.role === 'spectator' ? 'spectator' : 'player';
+  let seat;
+  if (!inGame) seat = idx;
+  else if (role === 'player' && room.seatOf && room.seatOf[idx] !== undefined) seat = room.seatOf[idx];
+  else seat = -1;
   const draft = room.phase === 'herodraft' && room.heroDraft
     ? {
         order: room.seatOrder.slice(),
@@ -105,8 +111,15 @@ function payloadFor(room, idx) {
     code: room.code,
     hostIdx: room.hostIdx,
     you: seat,
+    role: role,
     players: room.players.map(function (p, i) {
-      return { idx: i, nick: p.nick, charId: p.charId || null, connected: !!p.connected };
+      return {
+        idx: i,
+        nick: p.nick,
+        role: p.role === 'spectator' ? 'spectator' : 'player',
+        charId: p.charId || null,
+        connected: !!p.connected
+      };
     }),
     gameStarted: inGame,
     phase: room.phase,
@@ -182,7 +195,7 @@ function shuffled(list) {
 function createLobby() {
   return {
     code: LOBBY_CODE,
-    hostIdx: 0,
+    hostIdx: -1,
     players: [],
     phase: 'lobby',
     seatOrder: null,
@@ -267,16 +280,24 @@ async function handleApi(req, res, url) {
       rooms.set(LOBBY_CODE, room);
     }
     if (room.phase !== 'lobby') return sendJson(res, 400, { ok: false, error: 'Игра уже началась.' });
-    if (room.players.length >= MAX_PLAYERS) return sendJson(res, 400, { ok: false, error: 'В комнате уже шесть игроков.' });
+    const role = body.role === 'spectator' ? 'spectator' : 'player';
+    const playerCount = room.players.filter(function (p) { return p.role === 'player'; }).length;
+    const spectatorCount = room.players.filter(function (p) { return p.role === 'spectator'; }).length;
+    if (role === 'player' && playerCount >= MAX_PLAYERS) return sendJson(res, 400, { ok: false, error: 'В комнате уже шесть игроков.', code: 'PLAYERS_FULL' });
+    if (role === 'spectator' && spectatorCount >= MAX_SPECTATORS) return sendJson(res, 400, { ok: false, error: 'В комнате уже двадцать зрителей.', code: 'SPECTATORS_FULL' });
     const playerToken = token();
     const idx = room.players.length;
     room.players.push({
       idx: idx,
       token: playerToken,
       nick: nextDefaultNick(room),
+      role: role,
       charId: null,
       connected: false
     });
+    if (role === 'player' && (room.hostIdx < 0 || !room.players[room.hostIdx] || room.players[room.hostIdx].role !== 'player')) {
+      room.hostIdx = idx;
+    }
     broadcast(room);
     return sendJson(res, 200, { ok: true, code: room.code, token: playerToken, room: payloadFor(room, idx) });
   }
@@ -301,14 +322,38 @@ async function handleApi(req, res, url) {
     return sendJson(res, 200, { ok: true });
   }
 
+  if (url.pathname === '/api/role') {
+    const found = requireRoom(body);
+    if (found.error) return sendJson(res, 404, { ok: false, error: found.error });
+    const room = found.room;
+    const idx = found.idx;
+    if (room.phase !== 'lobby') return sendJson(res, 400, { ok: false, error: 'Роль можно менять только до старта.' });
+    const role = body.role === 'spectator' ? 'spectator' : 'player';
+    if (room.players[idx].role === role) return sendJson(res, 200, { ok: true });
+    const playerCount = room.players.filter(function (p) { return p.role === 'player'; }).length;
+    const spectatorCount = room.players.filter(function (p) { return p.role === 'spectator'; }).length;
+    if (role === 'player' && playerCount >= MAX_PLAYERS) return sendJson(res, 400, { ok: false, error: 'В комнате уже шесть игроков.', code: 'PLAYERS_FULL' });
+    if (role === 'spectator' && spectatorCount >= MAX_SPECTATORS) return sendJson(res, 400, { ok: false, error: 'В комнате уже двадцать зрителей.', code: 'SPECTATORS_FULL' });
+    room.players[idx].role = role;
+    if (role === 'spectator') room.players[idx].charId = null;
+    room.hostIdx = room.players.findIndex(function (p) { return p.role === 'player'; });
+    broadcast(room);
+    return sendJson(res, 200, { ok: true });
+  }
+
   if (url.pathname === '/api/start') {
     const found = requireRoom(body);
     if (found.error) return sendJson(res, 404, { ok: false, error: found.error });
     const room = found.room;
+    if (room.hostIdx < 0) return sendJson(res, 400, { ok: false, error: 'Нужен хотя бы один игрок.' });
     if (found.idx !== room.hostIdx) return sendJson(res, 403, { ok: false, error: 'Начать игру может только хост.' });
     if (room.phase !== 'lobby') return sendJson(res, 400, { ok: false, error: 'Игра уже началась.' });
+    const playerIdxs = room.players
+      .map(function (p, i) { return p.role === 'player' ? i : -1; })
+      .filter(function (i) { return i >= 0; });
+    if (!playerIdxs.length) return sendJson(res, 400, { ok: false, error: 'Нужен хотя бы один игрок.' });
     room.players.forEach(function (p) { p.charId = null; });
-    room.seatOrder = shuffled(room.players.map(function (_, i) { return i; }));
+    room.seatOrder = shuffled(playerIdxs);
     room.seatOf = null;
     room.heroDraft = { index: 0 };
     room.state = null;
@@ -417,7 +462,7 @@ async function handleApi(req, res, url) {
       rooms.delete(room.code);
       return sendJson(res, 200, { ok: true });
     }
-    room.hostIdx = 0;
+    room.hostIdx = room.players.findIndex(function (p) { return p.role === 'player'; });
     broadcast(room);
     return sendJson(res, 200, { ok: true });
   }

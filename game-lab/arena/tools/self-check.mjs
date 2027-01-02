@@ -33,12 +33,41 @@ check('по шесть артефактов на мир', Object.keys(D.WORLDS).
 {
   const s = E.newGame({ count: 4, seed: 1 });
   check('партия начинается с выбора руки', s.phase === 'pick', s.phase);
-  const p = s.players[s.pickOrder[s.pickIndex]];
+  const p = s.players[E.pickOwner(s)];
   check('пул полный до выбора', p.pool.length === 8, String(p.pool.length));
   E.runBotsPick(s, -1);
   check('после выбора начинается игра', s.phase === 'main', s.phase);
   check('рука не больше лимита', s.players.every((x) => x.abilities.length <= x.handLimit), '');
   check('все начинают без артефактов', s.players.every((x) => x.hand.length === 0), '');
+}
+{
+  const s = E.newGame({ count: 2, seed: 7, chars: ['hrom', 'zhulien'] });
+  const other = 1;
+  const pool = E.pickOptions(s, other);
+  const r = E.pickAbility(s, pool[0].id, other);
+  check('выбор руки не ждёт очереди', r.ok && s.players[other].abilities.length === 1, r.text);
+  check('после чужого выбора партия ещё в сборе руки', s.phase === 'pick', s.phase);
+  let guard = 0;
+  while (s.phase === 'pick' && guard++ < 50) {
+    const who = E.pickOwner(s);
+    const r2 = E.pickAbility(s, s.players[who].pool[0].id, who);
+    if (!r2.ok) break;
+  }
+  check('бой начинается, когда руку собрали все', s.phase === 'main', s.phase);
+  check('каждый собрал руку по лимиту', s.players.every((x) => x.abilities.length === x.handLimit), '');
+}
+{
+  const s = E.newGame({ count: 4, seed: 11, humanIdx: 2 });
+  E.runBotsPick(s, 2);
+  check('боты собирают руку, не дожидаясь игрока',
+    s.phase === 'pick' && [0, 1, 3].every((i) => s.players[i].abilities.length === s.players[i].handLimit), s.phase);
+  check('рука игрока ещё не тронута', s.players[2].abilities.length === 0, String(s.players[2].abilities.length));
+  let guard = 0;
+  while (s.phase === 'pick' && guard++ < 50) {
+    const r = E.pickAbility(s, s.players[2].pool[0].id, 2);
+    if (!r.ok) break;
+  }
+  check('после выбора игрока бой начинается', s.phase === 'main', s.phase);
 }
 
 /* --- атака --- */

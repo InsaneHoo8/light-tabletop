@@ -2756,28 +2756,40 @@ function nextExchangeCard(p) {
   return null;
 }
 
-function pickOptions(s) {
+function pickRemaining(p) {
+  return Math.max(0, p.handLimit - nativeHandCount(p));
+}
+
+/* Руку каждый игрок собирает сам, без очереди.
+   pickOwner возвращает первого, кому ещё есть что взять (старому коду хватает);
+   кому именно взять — третий аргумент pickAbility. */
+function pickOwner(s) {
+  if (s.phase !== 'pick') return -1;
+  for (var i = 0; i < s.players.length; i++) {
+    if (pickRemaining(s.players[i]) > 0) return i;
+  }
+  return -1;
+}
+
+function pickOptions(s, playerIdx) {
   if (s.phase !== 'pick') return [];
-  var p = s.players[s.pickOrder[s.pickIndex]];
+  var who = playerIdx === undefined || playerIdx === null ? pickOwner(s) : playerIdx;
+  var p = s.players[who];
   return p ? p.pool.slice() : [];
 }
 
-function pickOwner(s) {
-  return s.phase === 'pick' ? s.pickOrder[s.pickIndex] : -1;
-}
-
-function pickAbility(s, abilityId) {
+function pickAbility(s, abilityId, playerIdx) {
   if (s.phase !== 'pick') return { ok: false, text: 'Выбор уже закончен.' };
-  var p = s.players[s.pickOrder[s.pickIndex]];
+  var who = playerIdx === undefined || playerIdx === null ? pickOwner(s) : playerIdx;
+  var p = s.players[who];
   if (!p) return { ok: false, text: 'Некому выбирать.' };
+  if (pickRemaining(p) <= 0) return { ok: false, text: 'Рука заполнена.' };
   var idx = -1;
   for (var i = 0; i < p.pool.length; i++) if (p.pool[i].id === abilityId) { idx = i; break; }
   if (idx < 0) return { ok: false, text: 'Такой способности нет в вашем пуле.' };
-  if (nativeHandCount(p) >= p.handLimit) return { ok: false, text: 'Рука заполнена.' };
   var ab = p.pool.splice(idx, 1)[0];
   p.abilities.push(ab);
-  s.pickIndex++;
-  if (s.pickIndex >= s.pickOrder.length) {
+  if (pickOwner(s) < 0) {
     s.phase = 'main';
     s.turn = 0;
     dealStartArtifacts(s);
@@ -6051,13 +6063,19 @@ function botPickChoice(s, p) {
 }
 
 function runBotsPick(s, humanIdx) {
+  /* Идём по прежнему круговому порядку, но записи человека пропускаем:
+     бот добирает руку сразу, не дожидаясь живого игрока. */
   var guard = 0;
-  while (s.phase === 'pick' && guard++ < 200) {
+  while (s.phase === 'pick' && guard++ < 400) {
+    if (s.pickIndex >= s.pickOrder.length) break;
     var who = s.pickOrder[s.pickIndex];
-    if (who === humanIdx) break;
-    var choice = botPickChoice(s, s.players[who]);
+    s.pickIndex++;
+    if (who === humanIdx) continue;
+    var p = s.players[who];
+    if (!p || pickRemaining(p) <= 0) continue;
+    var choice = botPickChoice(s, p);
     if (!choice) break;
-    var r = pickAbility(s, choice);
+    var r = pickAbility(s, choice, who);
     if (!r.ok) break;
   }
   return [];

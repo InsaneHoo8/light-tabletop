@@ -437,11 +437,12 @@ async function handleApi(req, res, url) {
     if (found.error) return sendJson(res, 404, { ok: false, error: found.error });
     const room = found.room;
     if (!room.state || room.state.phase !== 'pick') return sendJson(res, 400, { ok: false, error: 'Сейчас нет сбора руки.', sync: payloadFor(room, found.idx) });
-    const owner = E.pickOwner(room.state);
     const seat = room.seatOf ? room.seatOf[found.idx] : found.idx;
-    if (owner !== seat) return sendJson(res, 403, { ok: false, error: 'Сейчас выбирает другой игрок.', sync: payloadFor(room, found.idx) });
+    if (seat === undefined || seat === null || !room.state.players[seat]) {
+      return sendJson(res, 400, { ok: false, error: 'Не удалось определить место игрока.', sync: payloadFor(room, found.idx) });
+    }
     const before = JSON.stringify(room.state);
-    const result = E.pickAbility(room.state, body.ability);
+    const result = E.pickAbility(room.state, body.ability, seat);
     if (!result || !result.ok) {
       room.state = JSON.parse(before);
       return sendJson(res, 400, { ok: false, error: (result && result.text) || 'Так нельзя.', sync: payloadFor(room, found.idx) });

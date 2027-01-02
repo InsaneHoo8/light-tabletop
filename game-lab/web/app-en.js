@@ -232,17 +232,13 @@
 
     
     var pickGuard = 0;
-    while (state.phase === 'pick' && pickGuard++ < 200) {
-      var owner = E.pickOwner(state);
-      if (owner === human) {
-        var nextId = data.picks[picks.length];
-        if (!nextId) break;
-        var pr = E.pickAbility(state, nextId);
-        if (!pr.ok) break;
-        picks.push(nextId);
-      } else {
-        E.runBotsPick(state, human);
-      }
+    while (state.phase === 'pick' && pickGuard++ < 300) {
+      E.runBotsPick(state, human);
+      var nextId = data.picks[picks.length];
+      if (!nextId) break;
+      var pr = E.pickAbility(state, nextId, human);
+      if (!pr.ok) break;
+      picks.push(nextId);
     }
 
     drafting = false;
@@ -261,7 +257,12 @@
     el.log.innerHTML = '';
     say('Game restored. Round ' + state.round + '.');
     render();
-    maybeStep();
+    if (state.phase === 'pick') {
+      lastDraftNote = '';
+      renderDraft();
+    } else {
+      maybeStep();
+    }
   }
 
   
@@ -776,6 +777,7 @@
   function enterOnlineGame(p) {
     onlineMode = true;
     onlineGameStarted = true;
+    lastDraftNote = '';
     clearTimeout(botTimer);
     online.lastSeq = p.seq;
     onlineActive = p.active;
@@ -1207,6 +1209,12 @@
 
   
   var drafting = false;
+  var lastDraftNote = '';
+  function sayDraft(text) {
+    if (lastDraftNote === text) return;
+    lastDraftNote = text;
+    say(text);
+  }
 
   function characterDefById(id) {
     for (var ci = 0; ci < D.CHARACTERS.length; ci++) {
@@ -1256,6 +1264,7 @@
 
   function beginDraft() {
     drafting = true;
+    lastDraftNote = '';
     visualTargetMode = null;
     visualHandOpen = null;
     visualPassiveSeat = null;
@@ -1270,9 +1279,22 @@
     renderDraft();
   }
 
+  function draftRemaining(p) {
+    return Math.max(0, p.handLimit - p.abilities.length);
+  }
+
+  function draftReadyCount() {
+    var ready = 0;
+    state.players.forEach(function (pl) {
+      if (draftRemaining(pl) <= 0) ready++;
+    });
+    return ready;
+  }
+
   function renderDraft() {
     if (!state || state.phase !== 'pick') {
       drafting = false;
+      lastDraftNote = '';
       applyStartSeat();
       say('Hands are built. The fight begins. First to act: ' + state.players[state.turn].name + '.');
       render();
@@ -1286,35 +1308,39 @@
       el.options.hidden = false;
     }
 
-    var owner = E.pickOwner(state);
-    if (owner !== human) {
-      el.turnInfo.textContent = 'Opponents are choosing abilities.';
+    
+    if (!onlineMode) E.runBotsPick(state, human);
+
+    var me = human >= 0 ? state.players[human] : null;
+    var left = me ? draftRemaining(me) : 0;
+
+    if (!me || left <= 0) {
+      var waitingText = (spectator || !me)
+        ? 'Players are choosing abilities.'
+        : 'You have chosen your hand. Waiting for the other players.';
+      el.turnInfo.textContent = onlineMode
+        ? 'Hands ready: ' + draftReadyCount() + ' of ' + state.players.length + '.'
+        : waitingText;
+      el.actions.innerHTML = '';
+      el.options.innerHTML = '';
+      el.prompt.textContent = waitingText;
       if (visualMode) {
         el.actions.hidden = true;
         el.options.hidden = true;
         renderVisualBoard();
         renderVisualHand();
       }
-      if (onlineMode) {
-        el.actions.innerHTML = '';
-        el.options.innerHTML = '';
-        el.prompt.textContent = '';
-        el.turnInfo.textContent = 'Now choosing: ' + state.players[owner].name + '.';
-        return;
-      }
-      E.runBotsPick(state, human);
-      setTimeout(renderDraft, 250);
+      sayDraft(waitingText);
       return;
     }
 
-    var me = state.players[human];
-    var options = E.pickOptions(state);
+    var options = E.pickOptions(state, human);
 
     el.actions.innerHTML = '';
     el.options.innerHTML = '';
     el.prompt.textContent = 'Your hand: ' + me.abilities.length + ' of ' + me.handLimit +
       '. Choose a card from the pool: a number or the arrows with Enter.' +
-      (picks.length ? ' Escape — undo the last pick.' : '');
+      (picks.length && !onlineMode ? ' Escape — undo the last pick.' : '');
 
     options.forEach(function (ab, i) {
       var b = document.createElement('button');
@@ -1347,8 +1373,10 @@
     }
 
     el.turnHeading.textContent = 'Hand draft';
-    el.turnInfo.textContent = 'Abilities left to pick: ' + (me.handLimit - me.abilities.length) + '.';
-    say('Drafting a hand. Left to take: ' + (me.handLimit - me.abilities.length) +
+    el.turnInfo.textContent = onlineMode
+      ? 'Hands ready: ' + draftReadyCount() + ' of ' + state.players.length + '.'
+      : 'Abilities left to pick: ' + left + '.';
+    sayDraft('Drafting a hand. Left to take: ' + left +
       '. In the pool: ' + options.length + ' cards. A number selects, arrows scroll, Enter confirms.');
   }
 
@@ -1364,17 +1392,13 @@
 
     
     var fresh = E.newGame({ count: charsUsed && charsUsed.length ? charsUsed.length : 4, seed: seedUsed, chars: charsUsed, fairBots: true, humanIdx: human });
+    E.runBotsPick(fresh, human);
     var xi = 0;
     var guard = 0;
     while (fresh.phase === 'pick' && guard++ < 300) {
-      var owner = E.pickOwner(fresh);
-      if (owner === human) {
-        if (xi >= picks.length) break;
-        var pr = E.pickAbility(fresh, picks[xi++]);
-        if (!pr.ok) break;
-      } else {
-        E.runBotsPick(fresh, human);
-      }
+      if (xi >= picks.length) break;
+      var pr = E.pickAbility(fresh, picks[xi++], human);
+      if (!pr.ok) break;
     }
 
     state = fresh;
@@ -1387,10 +1411,11 @@
   }
 
   function pickCard(index) {
-    var options = E.pickOptions(state);
+    if (!state || state.phase !== 'pick' || human < 0) return;
+    var options = E.pickOptions(state, human);
     var ab = options[index];
     if (!ab) { say('No such card.'); return; }
-    var res = E.pickAbility(state, ab.id);
+    var res = E.pickAbility(state, ab.id, human);
     if (!res.ok) { say('Not allowed: ' + res.text); renderDraft(); return; }
     picks.push(ab.id);
     if (onlineMode) onlineSendPick(ab.id);
@@ -1963,15 +1988,17 @@
     var mentalCostLabel = 'Mental ';
 
     if (state.phase === 'pick') {
-      var owner = E.pickOwner(state);
-      if (owner !== human) {
+      var picker = human >= 0 ? state.players[human] : null;
+      if (!picker || draftRemaining(picker) <= 0) {
         var waiting = document.createElement('p');
         waiting.className = 'hand-hint';
-        waiting.textContent = 'Opponents are choosing abilities.';
+        waiting.textContent = (!picker || spectator)
+          ? 'Players are choosing abilities.'
+          : 'You have chosen your hand. Waiting for the other players.';
         el.visualHand.appendChild(waiting);
         return;
       }
-      var options = E.pickOptions(state);
+      var options = E.pickOptions(state, human);
       var draftRow = document.createElement('div');
       draftRow.className = 'cards-row';
       options.forEach(function (ab, i) {
@@ -2224,6 +2251,11 @@
 
   function currentTurnMine() {
     if (!state || E.isOver(state) || spectator) return false;
+    
+    if (state.phase === 'pick') {
+      var me = state.players[human];
+      return !!me && draftRemaining(me) > 0;
+    }
     return onlineMode ? onlineActive === human : state.turn === human;
   }
 
@@ -3419,7 +3451,7 @@
 
     if (key === ' ' || key === 'spacebar') {
       e.preventDefault();
-      if (onlineMode) return;
+      if (onlineMode || drafting) return;
       if (state.turn !== human) botTurn();
       return;
     }
@@ -3456,6 +3488,10 @@
     }
 
     if (!currentTurnMine()) {
+      if (state.phase === 'pick') {
+        say(spectator ? 'Hand draft in progress.' : 'You have already chosen your hand. Waiting for the other players.');
+        return;
+      }
       if (onlineMode && onlineActive !== null && state.players[onlineActive]) {
         say('Current turn: ' + state.players[onlineActive].name + '.');
       } else {

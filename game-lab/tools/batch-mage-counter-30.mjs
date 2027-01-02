@@ -21,8 +21,8 @@ function playGame(seed) {
   const picks = {};
   for (const id of Object.keys(HANDS)) picks[id] = HANDS[id].slice();
   while (s.phase === 'pick') {
-    const who = s.players[s.pickOrder[s.pickIndex]];
-    const r = E.pickAbility(s, picks[who.charId].shift());
+    const who = s.players[E.pickOwner(s)];
+    const r = E.pickAbility(s, picks[who.charId].shift(), who.idx);
     if (!r.ok) throw new Error('draft: ' + r.text);
   }
   s.turn = Math.abs(seed) % 4;

@@ -23,7 +23,7 @@ Each character has their own maximum energy and mental. Recovery above the cap d
 
 ## Start of the game
 
-Each character has a personal pool of 8 abilities. Before the game, players take turns building a hand from their pool up to the limit shown on their card. The order goes around the table.
+Each character has a personal pool of 8 abilities. Before the game, every player builds a hand from their pool up to the limit shown on their card. There is no queue: players choose at the same time and at their own pace, and the battle starts when everyone has built their hand.
 
 Nobody starts with artifacts: the first one is taken during play.
 

@@ -16,9 +16,9 @@ const s = E.newGame({ count: 4, seed: SEED, chars: CHARS, humanIdx: -1 });
 const pendingPicks = {};
 for (const id of Object.keys(HANDS)) pendingPicks[id] = HANDS[id].slice();
 while (s.phase === 'pick') {
-  const who = s.players[s.pickOrder[s.pickIndex]];
+  const who = s.players[E.pickOwner(s)];
   const id = pendingPicks[who.charId].shift();
-  const r = E.pickAbility(s, id);
+  const r = E.pickAbility(s, id, who.idx);
   if (!r.ok) throw new Error('draft: ' + r.text);
 }
 const startSeat = Math.abs(SEED) % 4;

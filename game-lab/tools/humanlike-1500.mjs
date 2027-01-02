@@ -918,11 +918,11 @@ function scoreAndPick(s, p, rng, log) {
 
 function pickStartHands(s) {
   while (s.phase === 'pick') {
-    const p = s.players[s.pickOrder[s.pickIndex]];
+    const p = s.players[E.pickOwner(s)];
     const list = HANDS[p.charId];
     if (!list) throw new Error('нет стартовой руки для ' + p.charId);
     const id = list.shift();
-    const r = E.pickAbility(s, id);
+    const r = E.pickAbility(s, id, p.idx);
     if (!r.ok) throw new Error('драфт ' + p.charId + ' ' + id + ': ' + r.text);
   }
 }
@@ -957,9 +957,9 @@ function playOneGame(seed, chars, startSeat, policySeed, logGame) {
   for (const c of chars) hands[c] = HANDS[c].slice();
   // pickStartHands uses global HANDS mutated; use local copy via a wrapper
   while (s.phase === 'pick') {
-    const p = s.players[s.pickOrder[s.pickIndex]];
+    const p = s.players[E.pickOwner(s)];
     const id = hands[p.charId].shift();
-    const r = E.pickAbility(s, id);
+    const r = E.pickAbility(s, id, p.idx);
     if (!r.ok) throw new Error('драфт ' + p.charId + ' ' + id + ': ' + r.text);
   }
   s.turn = startSeat;

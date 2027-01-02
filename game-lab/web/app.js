@@ -275,17 +275,13 @@
 
     /* повторяем сбор руки: боты выбирают сами, ваши выборы берём из сохранения */
     var pickGuard = 0;
-    while (state.phase === 'pick' && pickGuard++ < 200) {
-      var owner = E.pickOwner(state);
-      if (owner === human) {
-        var nextId = data.picks[picks.length];
-        if (!nextId) break;
-        var pr = E.pickAbility(state, nextId);
-        if (!pr.ok) break;
-        picks.push(nextId);
-      } else {
-        E.runBotsPick(state, human);
-      }
+    while (state.phase === 'pick' && pickGuard++ < 300) {
+      E.runBotsPick(state, human);
+      var nextId = data.picks[picks.length];
+      if (!nextId) break;
+      var pr = E.pickAbility(state, nextId, human);
+      if (!pr.ok) break;
+      picks.push(nextId);
     }
 
     drafting = false;
@@ -304,7 +300,12 @@
     el.log.innerHTML = '';
     say('Партия восстановлена. Круг ' + state.round + '.');
     render();
-    maybeStep();
+    if (state.phase === 'pick') {
+      lastDraftNote = '';
+      renderDraft();
+    } else {
+      maybeStep();
+    }
   }
 
   /* ---------- старт ---------- */
@@ -819,6 +820,7 @@
   function enterOnlineGame(p) {
     onlineMode = true;
     onlineGameStarted = true;
+    lastDraftNote = '';
     clearTimeout(botTimer);
     online.lastSeq = p.seq;
     onlineActive = p.active;
@@ -1250,6 +1252,12 @@
 
   /* ---------- сбор руки ---------- */
   var drafting = false;
+  var lastDraftNote = '';
+  function sayDraft(text) {
+    if (lastDraftNote === text) return;
+    lastDraftNote = text;
+    say(text);
+  }
 
   function characterDefById(id) {
     for (var ci = 0; ci < D.CHARACTERS.length; ci++) {
@@ -1299,6 +1307,7 @@
 
   function beginDraft() {
     drafting = true;
+    lastDraftNote = '';
     visualTargetMode = null;
     visualHandOpen = null;
     visualPassiveSeat = null;
@@ -1313,9 +1322,22 @@
     renderDraft();
   }
 
+  function draftRemaining(p) {
+    return Math.max(0, p.handLimit - p.abilities.length);
+  }
+
+  function draftReadyCount() {
+    var ready = 0;
+    state.players.forEach(function (pl) {
+      if (draftRemaining(pl) <= 0) ready++;
+    });
+    return ready;
+  }
+
   function renderDraft() {
     if (!state || state.phase !== 'pick') {
       drafting = false;
+      lastDraftNote = '';
       applyStartSeat();
       say('Рука собрана. Бой начинается. Первым ходит ' + state.players[state.turn].name + '.');
       render();
@@ -1329,35 +1351,39 @@
       el.options.hidden = false;
     }
 
-    var owner = E.pickOwner(state);
-    if (owner !== human) {
-      el.turnInfo.textContent = 'Соперники выбирают способности.';
+    /* боты не ждут очереди: каждый сразу добирает свою руку */
+    if (!onlineMode) E.runBotsPick(state, human);
+
+    var me = human >= 0 ? state.players[human] : null;
+    var left = me ? draftRemaining(me) : 0;
+
+    if (!me || left <= 0) {
+      var waitingText = (spectator || !me)
+        ? 'Игроки собирают способности.'
+        : 'Вы выбрали руку. Ждём остальных игроков.';
+      el.turnInfo.textContent = onlineMode
+        ? 'Выбрали руку: ' + draftReadyCount() + ' из ' + state.players.length + '.'
+        : waitingText;
+      el.actions.innerHTML = '';
+      el.options.innerHTML = '';
+      el.prompt.textContent = waitingText;
       if (visualMode) {
         el.actions.hidden = true;
         el.options.hidden = true;
         renderVisualBoard();
         renderVisualHand();
       }
-      if (onlineMode) {
-        el.actions.innerHTML = '';
-        el.options.innerHTML = '';
-        el.prompt.textContent = '';
-        el.turnInfo.textContent = 'Сейчас выбирает ' + state.players[owner].name + '.';
-        return;
-      }
-      E.runBotsPick(state, human);
-      setTimeout(renderDraft, 250);
+      sayDraft(waitingText);
       return;
     }
 
-    var me = state.players[human];
-    var options = E.pickOptions(state);
+    var options = E.pickOptions(state, human);
 
     el.actions.innerHTML = '';
     el.options.innerHTML = '';
     el.prompt.textContent = 'Ваша рука: ' + me.abilities.length + ' из ' + me.handLimit +
       '. Выберите карту из пула: цифра или стрелки с Enter.' +
-      (picks.length ? ' Escape — вернуть последний выбор.' : '');
+      (picks.length && !onlineMode ? ' Escape — вернуть последний выбор.' : '');
 
     options.forEach(function (ab, i) {
       var b = document.createElement('button');
@@ -1390,8 +1416,10 @@
     }
 
     el.turnHeading.textContent = 'Сбор руки';
-    el.turnInfo.textContent = 'Осталось взять способностей: ' + (me.handLimit - me.abilities.length) + '.';
-    say('Сбор руки. Осталось взять ' + (me.handLimit - me.abilities.length) +
+    el.turnInfo.textContent = onlineMode
+      ? 'Выбрали руку: ' + draftReadyCount() + ' из ' + state.players.length + '.'
+      : 'Осталось взять способностей: ' + left + '.';
+    sayDraft('Сбор руки. Осталось взять ' + left +
       '. В пуле ' + options.length + ' карт. Цифра выбирает, стрелки листают, Enter подтверждает.');
   }
 
@@ -1407,17 +1435,13 @@
 
     /* пересобираем партию с тем же зерном и повторяем все выборы, кроме последнего */
     var fresh = E.newGame({ count: charsUsed && charsUsed.length ? charsUsed.length : 4, seed: seedUsed, chars: charsUsed, fairBots: true, humanIdx: human });
+    E.runBotsPick(fresh, human);
     var xi = 0;
     var guard = 0;
     while (fresh.phase === 'pick' && guard++ < 300) {
-      var owner = E.pickOwner(fresh);
-      if (owner === human) {
-        if (xi >= picks.length) break;
-        var pr = E.pickAbility(fresh, picks[xi++]);
-        if (!pr.ok) break;
-      } else {
-        E.runBotsPick(fresh, human);
-      }
+      if (xi >= picks.length) break;
+      var pr = E.pickAbility(fresh, picks[xi++], human);
+      if (!pr.ok) break;
     }
 
     state = fresh;
@@ -1430,10 +1454,11 @@
   }
 
   function pickCard(index) {
-    var options = E.pickOptions(state);
+    if (!state || state.phase !== 'pick' || human < 0) return;
+    var options = E.pickOptions(state, human);
     var ab = options[index];
     if (!ab) { say('Такой карты нет.'); return; }
-    var res = E.pickAbility(state, ab.id);
+    var res = E.pickAbility(state, ab.id, human);
     if (!res.ok) { say('Так нельзя: ' + res.text); renderDraft(); return; }
     picks.push(ab.id);
     if (onlineMode) onlineSendPick(ab.id);
@@ -2006,15 +2031,17 @@
     var mentalCostLabel = 'Менталка ';
 
     if (state.phase === 'pick') {
-      var owner = E.pickOwner(state);
-      if (owner !== human) {
+      var picker = human >= 0 ? state.players[human] : null;
+      if (!picker || draftRemaining(picker) <= 0) {
         var waiting = document.createElement('p');
         waiting.className = 'hand-hint';
-        waiting.textContent = 'Соперники выбирают способности.';
+        waiting.textContent = (!picker || spectator)
+          ? 'Игроки собирают способности.'
+          : 'Вы выбрали руку. Ждём остальных игроков.';
         el.visualHand.appendChild(waiting);
         return;
       }
-      var options = E.pickOptions(state);
+      var options = E.pickOptions(state, human);
       var draftRow = document.createElement('div');
       draftRow.className = 'cards-row';
       options.forEach(function (ab, i) {
@@ -2267,6 +2294,11 @@
 
   function currentTurnMine() {
     if (!state || E.isOver(state) || spectator) return false;
+    /* во время сбора руки очередь не нужна: главное — ваша рука ещё не полна */
+    if (state.phase === 'pick') {
+      var me = state.players[human];
+      return !!me && draftRemaining(me) > 0;
+    }
     return onlineMode ? onlineActive === human : state.turn === human;
   }
 
@@ -3463,7 +3495,7 @@
 
     if (key === ' ' || key === 'spacebar') {
       e.preventDefault();
-      if (onlineMode) return;
+      if (onlineMode || drafting) return;
       if (state.turn !== human) botTurn();
       return;
     }
@@ -3500,6 +3532,10 @@
     }
 
     if (!currentTurnMine()) {
+      if (state.phase === 'pick') {
+        say(spectator ? 'Идёт сбор руки.' : 'Вы уже выбрали руку. Жду остальных игроков.');
+        return;
+      }
       if (onlineMode && onlineActive !== null && state.players[onlineActive]) {
         say('Сейчас ходит ' + state.players[onlineActive].name + '.');
       } else {

@@ -431,6 +431,10 @@
     });
   }
 
+  function onlineWebsiteOnly() {
+    try { return /(^|\.)github\.io$/i.test(location.hostname); } catch (e) { return false; }
+  }
+
   function openOnlinePanel() {
     if (state) return;
     onlineLobbyOpen = true;
@@ -447,6 +451,10 @@
     if (el.onlineNick) el.onlineNick.value = '';
     onlineSetStatus('Подключаемся...');
     if (el.onlinePanel) el.onlinePanel.focus();
+    if (onlineWebsiteOnly()) {
+      onlineSetStatus('Это GitHub Pages: здесь сервер не запущен. Откройте онлайн-игру по ссылке из Codespaces или от локального сервера.');
+      return;
+    }
     onlineEnterLobby();
   }
 

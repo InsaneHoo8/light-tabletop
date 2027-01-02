@@ -388,6 +388,10 @@
     });
   }
 
+  function onlineWebsiteOnly() {
+    try { return /(^|\.)github\.io$/i.test(location.hostname); } catch (e) { return false; }
+  }
+
   function openOnlinePanel() {
     if (state) return;
     onlineLobbyOpen = true;
@@ -404,6 +408,10 @@
     if (el.onlineNick) el.onlineNick.value = '';
     onlineSetStatus('Connecting...');
     if (el.onlinePanel) el.onlinePanel.focus();
+    if (onlineWebsiteOnly()) {
+      onlineSetStatus('This is GitHub Pages: no server runs here. Open the online game via the Codespaces link or a local server.');
+      return;
+    }
     onlineEnterLobby();
   }
 

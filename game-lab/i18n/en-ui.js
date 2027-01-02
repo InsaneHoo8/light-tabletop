@@ -190,6 +190,7 @@ export default {
   'Сервер не найден или ответил ошибкой.': 'Server not found or returned an error.',
   'Создайте комнату или введите код.': 'Create a room or enter a code.',
   'Главное меню.': 'Main menu.',
+  'Это GitHub Pages: здесь сервер не запущен. Откройте онлайн-игру по ссылке из Codespaces или от локального сервера.': 'This is GitHub Pages: no server runs here. Open the online game via the Codespaces link or a local server.',
   'Связь с сервером потеряна. Переподключение...': 'Connection to the server lost. Reconnecting...',
   'Не удалось войти в комнату.': 'Could not join the room.',
   'Сначала выберите персонажа.': 'Choose a character first.',

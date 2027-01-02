@@ -7,5 +7,7 @@
       "label": "Light Tabletop Online",
       "onAutoForward": "notify"
     }
-  }
+  },
+  "postStartCommand": "bash game-lab/codespace-autostart.sh",
+  "postAttachCommand": "bash game-lab/codespace-url.sh"
 }

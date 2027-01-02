@@ -268,6 +268,32 @@ async function handleApi(req, res, url) {
     return;
   }
 
+  /* Состояние сервера: по нему автообновление решает, можно ли перезапускаться. */
+  if (req.method === 'GET' && url.pathname === '/api/status') {
+    let players = 0;
+    let spectators = 0;
+    let connected = 0;
+    let busyGames = 0;
+    rooms.forEach(function (room) {
+      let anyoneConnected = false;
+      room.players.forEach(function (p) {
+        if (p.role === 'spectator') spectators++; else players++;
+        if (p.connected) { connected++; anyoneConnected = true; }
+      });
+      const finished = !!(room.state && E.isOver(room.state));
+      if (anyoneConnected && room.phase !== 'lobby' && !finished) busyGames++;
+    });
+    return sendJson(res, 200, {
+      ok: true,
+      rooms: rooms.size,
+      players: players,
+      spectators: spectators,
+      connected: connected,
+      busyGames: busyGames,
+      uptimeSeconds: Math.round(process.uptime())
+    });
+  }
+
   if (req.method !== 'POST') return sendJson(res, 404, { ok: false, error: 'Не найдено.' });
   let body;
   try { body = await readJson(req); }

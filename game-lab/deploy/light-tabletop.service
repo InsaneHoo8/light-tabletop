@@ -1,0 +1,20 @@
+[Unit]
+Description=Light Tabletop - online server with auto-update
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=lighttabletop
+Group=lighttabletop
+Environment=HOME=/var/lib/lighttabletop
+Environment=PORT=8787
+Environment=UPDATE_INTERVAL_SECONDS=60
+WorkingDirectory=/opt/light-tabletop
+ExecStart=/usr/bin/node game-lab/deploy/auto-update.mjs
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=15
+
+[Install]
+WantedBy=multi-user.target

@@ -60,6 +60,18 @@ header h1 {
   margin: 1rem 0;
 }
 
+#online-draft-choices.online-draft-visual {
+  display: block;
+}
+
+.visual-char-card:disabled {
+  cursor: not-allowed;
+}
+
+.visual-char-card.selected:disabled {
+  opacity: 0.8;
+}
+
 #online-draft-choices .draft-hero {
   min-width: 12rem;
   text-align: left;
@@ -84,6 +96,10 @@ body.visual-mode #online-draft-panel {
     radial-gradient(circle at 50% 0%, rgba(58, 110, 77, 0.55), transparent 65%),
     #121a15;
   border-color: #435a49;
+}
+
+body.visual-mode #online-draft-panel {
+  max-width: 1000px;
 }
 
 section {

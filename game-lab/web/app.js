@@ -651,7 +651,7 @@
     document.body.classList.add('in-game');
     renderOnlineHeroDraft(p);
     if (firstShow) {
-      var firstChoice = el.onlineDraftChoices && el.onlineDraftChoices.querySelector('button');
+      var firstChoice = el.onlineDraftChoices && el.onlineDraftChoices.querySelector('button:not(:disabled)');
       if (firstChoice) firstChoice.focus();
       else if (el.onlineDraftPanel) el.onlineDraftPanel.focus();
     }
@@ -683,23 +683,67 @@
     }
     if (current === p.you) {
       onlineDraftSetStatus('Вы выбираете героя.');
-      if (el.onlineDraftChoices) {
-        el.onlineDraftChoices.innerHTML = '';
-        D.CHARACTERS.forEach(function (c) {
-          if (draft.picks.indexOf(c.id) >= 0) return;
-          var btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'draft-hero';
-          btn.textContent = c.full || c.name;
-          btn.addEventListener('click', function () { onlinePickHero(c.id); });
-          el.onlineDraftChoices.appendChild(btn);
-        });
-      }
     } else {
       onlineDraftSetStatus('Сейчас выбирает героя: ' +
         ((currentPlayer && currentPlayer.nick) || 'игрок') + '.');
-      if (el.onlineDraftChoices) el.onlineDraftChoices.innerHTML = '';
     }
+    if (!el.onlineDraftChoices) return;
+    if (visualMode) {
+      el.onlineDraftChoices.classList.add('online-draft-visual');
+      renderOnlineVisualHeroDraft(p);
+      return;
+    }
+    el.onlineDraftChoices.classList.remove('online-draft-visual');
+    el.onlineDraftChoices.innerHTML = '';
+    if (current === p.you) {
+      D.CHARACTERS.forEach(function (c) {
+        if (draft.picks.indexOf(c.id) >= 0) return;
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'draft-hero';
+        btn.textContent = c.full || c.name;
+        btn.addEventListener('click', function () { onlinePickHero(c.id); });
+        el.onlineDraftChoices.appendChild(btn);
+      });
+    }
+  }
+
+  function renderOnlineVisualHeroDraft(p) {
+    if (!el.onlineDraftChoices) return;
+    var draft = p.draft;
+    var current = draft.current;
+    var worldOrder = [];
+    D.CHARACTERS.forEach(function (c) {
+      if (worldOrder.indexOf(c.world) < 0) worldOrder.push(c.world);
+    });
+    var html = '';
+    worldOrder.forEach(function (world) {
+      var list = [];
+      D.CHARACTERS.forEach(function (c, i) {
+        if (c.world === world) list.push({ c: c, i: i });
+      });
+      html += '<section class="world-group"><h3 class="world-title">' + escapeHtml(D.WORLDS[world]) + '</h3><div class="world-cards">';
+      list.forEach(function (item) {
+        var c = item.c;
+        var ownerIdx = -1;
+        for (var i = 0; i < draft.picks.length; i++) {
+          if (draft.picks[i] === c.id) { ownerIdx = i; break; }
+        }
+        var taken = ownerIdx >= 0;
+        var owner = taken ? p.players[ownerIdx] : null;
+        var badge = taken ? '✓ ВЫБРАН: ' + (owner && owner.nick ? owner.nick : '') : '';
+        var disabled = taken || current !== p.you;
+        html += visualCharacterCardHtml(c, item.i, taken, badge, disabled);
+      });
+      html += '</div></section>';
+    });
+    el.onlineDraftChoices.innerHTML = html;
+    Array.prototype.forEach.call(el.onlineDraftChoices.querySelectorAll('.visual-char-card'), function (btn) {
+      if (btn.disabled) return;
+      btn.addEventListener('click', function () {
+        onlinePickHero(D.CHARACTERS[Number(btn.getAttribute('data-char-index'))].id);
+      });
+    });
   }
 
   function onlinePickHero(charId) {
@@ -894,6 +938,32 @@
     return role;
   }
 
+  function visualCharacterCardHtml(c, index, selected, badgeText, disabled) {
+    var selectedBadge = badgeText || '✓ ВЫБРАН';
+    var statHealthLabel = 'Здоровье ';
+    var statDamageLabel = 'Урон ';
+    var statMentalLabel = 'Менталка ';
+    var statEnergyLabel = 'Энергия ';
+    var statHandLabel = 'Лимит руки ';
+    var statShieldLabel = 'Ёмкость щита ';
+    var passiveLabel = 'Пассивная способность: ';
+    return '<button type="button" class="visual-char-card world-' + c.world + (selected ? ' selected' : '') + '" data-char-index="' + index + '" aria-pressed="' + (selected ? 'true' : 'false') + '"' + (disabled ? ' disabled' : '') + '>' +
+      (selected ? '<span class="visual-char-check">' + escapeHtml(selectedBadge) + '</span>' : '') +
+      '<span class="visual-char-head"><span class="visual-char-avatar">' + escapeHtml(c.name.charAt(0)) + '</span>' +
+      '<span class="visual-char-titles"><span class="visual-char-name">' + escapeHtml(c.name) + '</span>' +
+      '<span class="visual-char-role">' + escapeHtml(visualCharacterRole(c)) + '</span></span></span>' +
+      '<span class="visual-char-stats">' +
+      '<span><span aria-hidden="true">❤</span><span class="visually-hidden">' + statHealthLabel + '</span>' + c.hp + '</span>' +
+      '<span><span aria-hidden="true">💥</span><span class="visually-hidden">' + statDamageLabel + '</span>' + c.dmg + '</span>' +
+      '<span><span aria-hidden="true">🧠</span><span class="visually-hidden">' + statMentalLabel + '</span>' + c.mental + '</span>' +
+      '<span><span aria-hidden="true">⚡</span><span class="visually-hidden">' + statEnergyLabel + '</span>' + c.mana + '</span>' +
+      '<span><span aria-hidden="true">🃏</span><span class="visually-hidden">' + statHandLabel + '</span>' + c.handLimit + '</span>' +
+      '<span><span aria-hidden="true">🛡️</span><span class="visually-hidden">' + statShieldLabel + '</span>' + (c.shieldCap || 5) + '</span>' +
+      '</span>' +
+      '<span class="visual-char-passive">' + passiveLabel + escapeHtml(c.passive) + '</span>' +
+      '</button>';
+  }
+
   function renderVisualCharacters() {
     if (!el.visualStart || !visualMode) return;
     el.visualStart.innerHTML = '';
@@ -903,12 +973,6 @@
     });
     var html = '';
     var selectedBadge = '✓ ВЫБРАН';
-    var statHealthLabel = 'Здоровье ';
-    var statDamageLabel = 'Урон ';
-    var statMentalLabel = 'Менталка ';
-    var statEnergyLabel = 'Энергия ';
-    var statHandLabel = 'Лимит руки ';
-    var statShieldLabel = 'Ёмкость щита ';
     worldOrder.forEach(function (world) {
       var list = [];
       D.CHARACTERS.forEach(function (c, i) {
@@ -918,21 +982,7 @@
       list.forEach(function (item) {
         var c = item.c;
         var selected = chosenIndex === item.i;
-        html += '<button type="button" class="visual-char-card world-' + c.world + (selected ? ' selected' : '') + '" data-char-index="' + item.i + '" aria-pressed="' + (selected ? 'true' : 'false') + '">' +
-          (selected ? '<span class="visual-char-check">' + selectedBadge + '</span>' : '') +
-          '<span class="visual-char-head"><span class="visual-char-avatar">' + escapeHtml(c.name.charAt(0)) + '</span>' +
-          '<span class="visual-char-titles"><span class="visual-char-name">' + escapeHtml(c.name) + '</span>' +
-          '<span class="visual-char-role">' + escapeHtml(visualCharacterRole(c)) + '</span></span></span>' +
-          '<span class="visual-char-stats">' +
-          '<span><span aria-hidden="true">❤</span><span class="visually-hidden">' + statHealthLabel + '</span>' + c.hp + '</span>' +
-          '<span><span aria-hidden="true">💥</span><span class="visually-hidden">' + statDamageLabel + '</span>' + c.dmg + '</span>' +
-          '<span><span aria-hidden="true">🧠</span><span class="visually-hidden">' + statMentalLabel + '</span>' + c.mental + '</span>' +
-          '<span><span aria-hidden="true">⚡</span><span class="visually-hidden">' + statEnergyLabel + '</span>' + c.mana + '</span>' +
-          '<span><span aria-hidden="true">🃏</span><span class="visually-hidden">' + statHandLabel + '</span>' + c.handLimit + '</span>' +
-          '<span><span aria-hidden="true">🛡️</span><span class="visually-hidden">' + statShieldLabel + '</span>' + (c.shieldCap || 5) + '</span>' +
-        '</span>' +
-          '<span class="visual-char-passive">' + 'Пассивная способность: ' + escapeHtml(c.passive) + '</span>' +
-          '</button>';
+        html += visualCharacterCardHtml(c, item.i, selected, selectedBadge, false);
       });
       html += '</div></section>';
     });

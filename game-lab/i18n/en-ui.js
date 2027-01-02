@@ -465,6 +465,7 @@ export default {
   'Случайный персонаж': 'Random character',
   'Сброс артефактов: ': 'Artifact discard: ',
   '✓ ВЫБРАН': '✓ SELECTED',
+  '✓ ВЫБРАН: ': '✓ SELECTED: ',
   'Пассивная способность: ': 'Passive ability: ',
   'Пассивка: урон обычной атаки ': 'Passive: normal attack damage ',
   'Пассивка: лечение ': 'Passive: healing ',
